@@ -56,9 +56,9 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
-import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialog
 import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -198,7 +198,6 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
             )
         }
 
-        val mainVM = koinInject<MainViewModel>()
         val appAnalytics = koinInject<AppAnalytics>()
         val listDetailExperiment = koinInject<ListDetailExperimentAccessor>()
         val listDetailEnabled by listDetailExperiment.enabledFlow.collectAsState(initial = false)
@@ -248,11 +247,7 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
             }
         }
 
-        LaunchedEffect(Unit) {
-            startupDialogs.check(StartupDialog.AppRate, mainVM.shouldShowAppRateDialog)
-        }
-        if (startupDialogsState.isVisible(StartupDialog.AppRate))
-            AppRateDialogWrapper(onClose = { startupDialogs.setOpen(StartupDialog.AppRate, false) })
+        AppRateDialogWrapper(startupDialogs)
 
         CompositionLocalProvider(
             LocalSubscriptionHelper provides localSubscriptionHelper,
@@ -305,7 +300,16 @@ private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
 }
 
 @Composable
-fun AppRateDialogWrapper(onClose: () -> Unit) {
+fun AppRateDialogWrapper(startupDialogs: StartupDialogs) {
+    val appRate = koinInject<AppRate>()
+    LaunchedEffect(Unit) {
+        startupDialogs.check(StartupDialog.AppRate, appRate.shouldShowRateDialogFlow)
+    }
+    val state by startupDialogs.state.collectAsState()
+    if (!state.isVisible(StartupDialog.AppRate))
+        return
+
+    val onClose = { startupDialogs.setOpen(StartupDialog.AppRate, false) }
     val appReviewLauncher = koinInject<AppReviewLauncher>()
     val appRateStorage = koinInject<AppRateStorage>()
 

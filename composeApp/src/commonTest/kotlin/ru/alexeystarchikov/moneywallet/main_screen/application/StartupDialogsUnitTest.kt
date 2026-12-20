@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -36,7 +38,10 @@ class StartupDialogsUnitTest {
     fun setup() = Dispatchers.setMain(dispatcher)
 
     @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        sut.viewModelScope.cancel()
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `What's new opens when nothing else is expected`() {

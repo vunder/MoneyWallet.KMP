@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -349,13 +348,8 @@ fun main() {
             val startupDialogs = koinViewModel<StartupDialogs>()
             val startupDialogsState by startupDialogs.state.collectAsState()
             var versionUpdateInfo by remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
-            val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
             val appUpdateCheck = koinInject<AppUpdateCheck>()
             LaunchedEffect(Unit) {
-                startupDialogs.check(
-                    StartupDialog.AnalyticsConsent,
-                    analyticsPreferenceAccessor.everAskedForTracking.take(1).map { !it }
-                )
                 startupDialogs.check(
                     StartupDialog.VersionUpdate,
                     flow {
@@ -366,10 +360,7 @@ fun main() {
                 )
             }
 
-            if (startupDialogsState.isVisible(StartupDialog.AnalyticsConsent))
-                AppAnalyticsDialogWrapper(
-                    onClose = { startupDialogs.setOpen(StartupDialog.AnalyticsConsent, false) }
-                )
+            AppAnalyticsDialogWrapper(startupDialogs)
 
             versionUpdateInfo
                 ?.takeIf { startupDialogsState.isVisible(StartupDialog.VersionUpdate) }

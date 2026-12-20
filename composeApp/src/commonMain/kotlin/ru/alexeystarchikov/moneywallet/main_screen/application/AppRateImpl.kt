@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -20,6 +23,10 @@ class AppRateImpl(
                 isOverLaunchTimes() &&
                 isOverInstallDate() &&
                 isOverRemindDate()
+
+    override val shouldShowRateDialogFlow: Flow<Boolean> = storage.changesFlow
+        .onStart { emit(Unit) }
+        .map { shouldShowRateDialog() }
 
     private suspend fun isOverLaunchTimes(): Boolean =
         storage.getLaunchTimes() >= LAUNCH_TIMES

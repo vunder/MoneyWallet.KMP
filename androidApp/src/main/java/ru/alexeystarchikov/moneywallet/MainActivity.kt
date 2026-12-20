@@ -25,8 +25,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -37,7 +35,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
@@ -52,8 +49,6 @@ import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialog
 import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
@@ -74,7 +69,6 @@ class MainActivity : ComposableActivityBase() {
     private val appStoreCheck: AppStoreCheck by inject()
 
     private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
-    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
@@ -83,8 +77,6 @@ class MainActivity : ComposableActivityBase() {
     private var passwordProtection = false
     private var lockInBackground = false
 
-    private val appRateStorage: AppRateStorage by inject()
-    private val appRate: AppRate by inject()
     private val serverLicenseService: ServerLicenseService by inject()
     private val licenseService: LicenseService by inject()
     private val crashLogger: CrashLogger by inject()
@@ -278,19 +270,7 @@ class MainActivity : ComposableActivityBase() {
         val startupDialogs = koinViewModel<StartupDialogs>()
         val startupDialogsState by startupDialogs.state.collectAsState()
         val database = koinInject<IMoneyWalletDatabase>()
-        LaunchedEffect(Unit) {
-            startupDialogs.checkDatabaseUpdate(database)
-            startupDialogs.check(
-                StartupDialog.AnalyticsConsent,
-                analyticsPreferenceAccessor.everAskedForTracking.take(1).map { !it }
-            )
-            // The check outlives the activity when it is recreated, so it must not refer to it
-            val appRate = appRate
-            startupDialogs.check(
-                StartupDialog.AppRate,
-                appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() }
-            )
-        }
+        LaunchedEffect(Unit) { startupDialogs.checkDatabaseUpdate(database) }
         LaunchedEffect(wrongStoreDialogOpen.value) {
             startupDialogs.setOpen(StartupDialog.WrongStore, wrongStoreDialogOpen.value)
         }
@@ -301,12 +281,8 @@ class MainActivity : ComposableActivityBase() {
             )
         }
 
-        if (startupDialogsState.isVisible(StartupDialog.AnalyticsConsent))
-            AppAnalyticsDialogWrapper(
-                onClose = { startupDialogs.setOpen(StartupDialog.AnalyticsConsent, false) }
-            )
-        if (startupDialogsState.isVisible(StartupDialog.AppRate))
-            AppRateDialogWrapper(onClose = { startupDialogs.setOpen(StartupDialog.AppRate, false) })
+        AppAnalyticsDialogWrapper(startupDialogs)
+        AppRateDialogWrapper(startupDialogs)
 
         if (databaseUpdateVersion.value.isNotBlank() &&
             startupDialogsState.isVisible(StartupDialog.DatabaseUpdate)
