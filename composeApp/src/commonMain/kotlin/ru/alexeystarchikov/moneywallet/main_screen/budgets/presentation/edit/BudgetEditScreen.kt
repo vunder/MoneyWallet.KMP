@@ -38,7 +38,6 @@ fun BudgetEditScreen(
     onReceiversClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
-
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         topBar = {

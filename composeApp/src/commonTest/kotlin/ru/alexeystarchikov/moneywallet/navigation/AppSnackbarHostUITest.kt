@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
@@ -41,6 +45,7 @@ private data object SnackDialog : NavKey
 
 private const val MESSAGE = "message"
 private const val PANES = "panes"
+private const val FADE_MILLIS = 700
 
 @OptIn(ExperimentalTestApi::class)
 class AppSnackbarHostUITest {
@@ -75,9 +80,14 @@ class AppSnackbarHostUITest {
                         rememberAppListDetailSceneStrategy(twoPanes.value),
                         DialogSceneStrategy()
                     ),
+                    // As the app: a closed entry stays on the screen until it fades out
+                    popTransitionSpec = { fadeIn(tween(FADE_MILLIS)) togetherWith fadeOut(tween(FADE_MILLIS)) },
                     entryProvider = remember {
                         entryProvider {
-                            entry<SnackList>(metadata = ListDetailPanes.listPane(PANES)) { Pane("list") }
+                            // As accounts: the list is full screen until a detail is opened
+                            entry<SnackList>(
+                                metadata = ListDetailPanes.listPane(PANES, detailPlaceholder = null)
+                            ) { Pane("list") }
                             entry<SnackDetail>(metadata = ListDetailPanes.detailPane(PANES)) { Pane("detail") }
                             entry<SnackDetailWithoutHost>(metadata = ListDetailPanes.detailPane(PANES)) {
                                 Pane("detail", hasHost = false)
@@ -128,6 +138,18 @@ class AppSnackbarHostUITest {
         waitForIdle()
 
         assertMessageOnlyIn("list")
+    }
+
+    @Test
+    fun messageStaysInTheTopPaneWhileItIsClosing() = runComposeUiTest {
+        showMessageOver(SnackDetail)
+
+        mainClock.autoAdvance = false
+        backStack.removeLastOrNull()
+        mainClock.advanceTimeBy(FADE_MILLIS / 2L)
+
+        onNodeWithTag("list").assertIsDisplayed()
+        assertMessageOnlyIn("detail")
     }
 
     @Test

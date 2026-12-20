@@ -53,7 +53,6 @@ fun AccountEditScreen(
     unsavedChangesGuard: UnsavedChangesGuard,
     onGoBack: () -> Unit
 ) {
-
     val changedState = viewModel.changed.collectAsState()
     LaunchedEffect(unsavedChangesGuard, changedState.value) {
         unsavedChangesGuard.hasChanges = changedState.value
