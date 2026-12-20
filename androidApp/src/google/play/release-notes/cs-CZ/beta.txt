@@ -1,8 +1,6 @@
 Nový Přehled:
-• období den/týden/měsíc/rok, míra úspor
-• účty, poslední operace, rozpočty s denním limitem
+• období den/týden/měsíc/rok, míra úspor, účty, poslední operace, rozpočty s denním limitem, plán na 7 dní, po splatnosti nahoře
 • grafy: výdaje podle kategorií, tempo, posledních 14 dní
-• plán na 7 dní, po splatnosti nahoře
 • 2–3 sloupce na širokých obrazovkách, tlačítko přidání v postranní liště
 Dynamika v kategoriích: čárový graf
 Chyby obnovy: příčina a kontakt na podporu

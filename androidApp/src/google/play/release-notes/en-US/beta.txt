@@ -1,8 +1,6 @@
 New Dashboard:
-• day/week/month/year periods, savings rate
-• accounts, recent operations, budgets with daily allowance
+• day/week/month/year periods, savings rate, accounts, recent operations, budgets with daily allowance, next 7 days plan, overdue on top
 • charts: expenses by category, spending pace, last 14 days
-• next 7 days plan, overdue on top
 • 2–3 columns on wide screens, add button in the side rail
 Dynamics in categories: line chart view
 Restore errors show the cause and a support button
