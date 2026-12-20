@@ -59,9 +59,9 @@ Example: `3.13` is out, `3.14` starts.
    ```
    It moves `beta.txt` of every locale to `release-notes-archive/<locale>/3.13.txt` and leaves `beta.txt` empty. The version comes from the nearest Line tag, so after tagging it would be archived under the wrong name.
 2. Commit the change and merge it to `master`.
-3. Tag that commit on `master` and push the tag:
+3. Tag that commit on `master` with a message (annotated tag) and push the tag:
    ```bash
-   git tag 3.14
+   git tag -a 3.14 -m "<message>"
    git push origin 3.14
    ```
 
