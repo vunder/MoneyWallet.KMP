@@ -22,6 +22,9 @@ sealed interface MainRoutes : NavKey {
     data object AppAbout : MainRoutes
 
     @Serializable
+    data object WhatsNew : MainRoutes
+
+    @Serializable
     data object Calendar : MainRoutes
 
     @Serializable

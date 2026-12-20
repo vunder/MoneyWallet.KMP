@@ -242,6 +242,13 @@ class ApplicationPreferenceAccessorImpl(
         _preferences.edit { it[APP_VERSION_TO_CHECK] = value }
     }
 
+    override val whatsNewSeenVersionFlow: Flow<String?> = _preferences.data
+        .map { it[WHATS_NEW_SEEN_VERSION] }
+
+    override suspend fun setWhatsNewSeenVersion(value: String) {
+        _preferences.edit { it[WHATS_NEW_SEEN_VERSION] = value }
+    }
+
     override suspend fun readyToRestore() {
         _preferences.edit { it[NEED_RELOAD_KEY] = true }
     }
@@ -393,6 +400,7 @@ class ApplicationPreferenceAccessorImpl(
         val QRCODE_SCAN_ICON_VISIBLE = booleanPreferencesKey("qrcode_scan_icon_visible")
 
         val APP_VERSION_TO_CHECK = stringPreferencesKey("APP_VERSION_TO_CHECK")
+        val WHATS_NEW_SEEN_VERSION = stringPreferencesKey("whats_new_seen_version")
         val NEED_RELOAD_KEY = booleanPreferencesKey(BuildKonfig.APPLICATION_ID + "_needReload")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"
