@@ -43,6 +43,49 @@ The Apple private key is never part of the app: the backend adds the client secr
 scripts/check-no-apple-key.sh androidApp/build/outputs/apk/google/release/*.apk "composeApp/build/compose/binaries/main/app/Money Wallet.app"
 ```
 
+## Release process
+
+Terms are in [GLOSSARY.md](GLOSSARY.md). Every Beta and Release is built from `master`.
+
+### 1. Start a new version line
+
+Skip this for a Hotfix: it stays on the current line and keeps its notes.
+
+Example: `3.13` is out, `3.14` starts.
+
+1. Before tagging, archive the notes of the ending line:
+   ```bash
+   ./gradlew archiveReleaseNotes
+   ```
+   It moves `beta.txt` of every locale to `release-notes-archive/<locale>/3.13.txt` and leaves `beta.txt` empty. The version comes from the nearest Line tag, so after tagging it would be archived under the wrong name.
+2. Commit the change and merge it to `master`.
+3. Tag that commit on `master` and push the tag:
+   ```bash
+   git tag 3.14
+   git push origin 3.14
+   ```
+
+### 2. Write release notes
+
+Add user-visible changes to `androidApp/src/google/play/release-notes/{en-US,ru-RU,cs-CZ}/beta.txt`, under 500 characters per locale.
+
+The same text goes to the stores and to the in-app "What's new", on all platforms. If a change is for one platform only, name the platform.
+
+### 3. Publish a Beta
+
+Run Actions → Publish beta on `master` (details below). Before building anything, it runs `checkReleaseNotes`, which fails if in any locale:
+
+- `beta.txt` is empty
+- the previous version is missing from `release-notes-archive/`
+- `beta.txt` is the same as the previous version's archived notes
+
+To check locally: `./gradlew checkReleaseNotes`.
+
+### 4. Promote a Beta to Release
+
+- **Stores**: promote the tested build by hand in each store's console.
+- **Desktop (direct download)**: run Actions → Publish desktop release, or publish a GitHub release that isn't a pre-release. Either one promotes the current desktop beta.
+
 ## Publish beta (CI)
 
 `.github/workflows/publish-beta.yml` — run manually on `master` (Actions → Publish beta). Input: `targets` (comma-separated, no spaces: `google,huawei,rustore,ios,macappstore,desktop`). Version comes from `git describe` (nearest `MAJOR.MINOR` tag + commits since); CI creates no tags or GitHub releases. Tag a Release by hand.
