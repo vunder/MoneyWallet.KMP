@@ -23,11 +23,12 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SyncConflictResolutionDialog(
     state: State<NotificationSyncConflictResolution?>,
+    visible: Boolean = true,
     onSyncNormal: () -> Unit,
     onSyncRestore: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    if (state.value == null)
+    if (state.value == null || !visible)
         return
 
     AlertDialog(

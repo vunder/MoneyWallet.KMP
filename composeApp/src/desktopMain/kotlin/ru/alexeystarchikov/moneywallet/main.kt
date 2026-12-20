@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,9 +32,11 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -41,6 +44,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
@@ -54,6 +58,8 @@ import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialog
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
 import ru.alexeystarchikov.moneywallet.preferences.database.application.recoverInterruptedRestore
@@ -64,6 +70,10 @@ import java.awt.Desktop
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/** How long What's new waits for the version check, so that a slow network doesn't hold it back. */
+private val VERSION_CHECK_TIMEOUT = 5.seconds
 
 @OptIn(FlowPreview::class)
 fun main() {
@@ -185,11 +195,6 @@ fun main() {
 //        ExternalUriHandler.onNewUri(args.getOrNull(0).toString())
     }
 
-    CoroutineScope(Dispatchers.IO).launch {
-        val appUpdateCheck = koin.get<AppUpdateCheck>()
-        appUpdateCheck.checkForUpdate()
-    }
-
     application {
         FileKit.init(appId = "moneywallet")
 
@@ -236,15 +241,6 @@ fun main() {
                         type = Notification.Type.Error
                     )
                 )
-            }
-        }
-
-        val versionUpdateEventReceiver = remember { EventsReceiver() }
-        var versionUpdateInfo by remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
-        LaunchedEffect(Unit) {
-            versionUpdateEventReceiver.unsubscribe()
-            versionUpdateEventReceiver.subscribe<AppVersionUpdateSuggestion> {
-                versionUpdateInfo = it
             }
         }
 
@@ -349,27 +345,39 @@ fun main() {
 //                }
 //            })
 
-            val showAnalyticsDialog = remember { mutableStateOf(false) }
-            AppAnalyticsDialogWrapper(showAnalyticsDialog)
-            val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
+            val startupDialogs = koinViewModel<StartupDialogs>()
+            val startupDialogsState by startupDialogs.state.collectAsState()
+            var versionUpdateInfo by remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
+            val appUpdateCheck = koinInject<AppUpdateCheck>()
             LaunchedEffect(Unit) {
-                if (!analyticsPreferenceAccessor.everAskedForTracking.first() && !showAnalyticsDialog.value)
-                    showAnalyticsDialog.value = true
-            }
-
-            if (versionUpdateInfo != null) {
-                VersionUpdateDialog(
-                    versionUpdateInfo!!.currentVersion,
-                    versionUpdateInfo!!.newVersion,
-                    onUpdate = {
-                        koin.get<AppServices>().openUrl(versionUpdateInfo!!.url)
-                        versionUpdateInfo = null
+                startupDialogs.check(
+                    StartupDialog.VersionUpdate,
+                    flow {
+                        versionUpdateInfo = withContext(Dispatchers.IO) { appUpdateCheck.checkForUpdate() }
+                        emit(versionUpdateInfo != null)
                     },
-                    onDismiss = { versionUpdateInfo = null }
+                    timeout = VERSION_CHECK_TIMEOUT
                 )
             }
 
-            App(otherDialogOpen = showAnalyticsDialog.value || versionUpdateInfo != null)
+            AppAnalyticsDialogWrapper(startupDialogs)
+
+            versionUpdateInfo
+                ?.takeIf { startupDialogsState.isVisible(StartupDialog.VersionUpdate) }
+                ?.let {
+                    val close = { startupDialogs.setOpen(StartupDialog.VersionUpdate, false) }
+                    VersionUpdateDialog(
+                        it.currentVersion,
+                        it.newVersion,
+                        onUpdate = {
+                            koin.get<AppServices>().openUrl(it.url)
+                            close()
+                        },
+                        onDismiss = close
+                    )
+                }
+
+            App(startupDialogs)
         }
     }
 }

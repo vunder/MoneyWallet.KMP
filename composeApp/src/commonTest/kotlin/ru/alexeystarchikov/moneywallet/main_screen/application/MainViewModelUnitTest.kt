@@ -16,8 +16,6 @@ import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.test.AfterTest
@@ -33,8 +31,6 @@ class MainViewModelUnitTest {
     private lateinit var authWrapper: AuthLayerWrapper
     private lateinit var appAnalytics: AppAnalytics
     private lateinit var syncStatusProvider: SynchronizationStatusProvider
-    private lateinit var appRateStorage: AppRateStorage
-    private lateinit var appRate: AppRate
 
     private lateinit var sut: MainViewModel
 
@@ -62,21 +58,13 @@ class MainViewModelUnitTest {
             every { isRunning } returns false
             everySuspend { manualLaunch(any(), any()) } returns Unit
         }
-        appRateStorage = mock {
-            every { changesFlow } returns flowOf(Unit)
-        }
-        appRate = mock {
-            everySuspend { shouldShowRateDialog() } returns false
-        }
 
         sut = MainViewModel(
             appPrefsAccessor,
             syncPrefsAccessor,
             authWrapper,
             appAnalytics,
-            syncStatusProvider,
-            appRateStorage,
-            appRate
+            syncStatusProvider
         )
     }
 
@@ -122,9 +110,7 @@ class MainViewModelUnitTest {
             syncPrefsAccessor,
             authWrapper,
             appAnalytics,
-            syncStatusProvider,
-            appRateStorage,
-            appRate
+            syncStatusProvider
         )
 
         assertFalse(sut.syncEnabled.value)
@@ -140,9 +126,7 @@ class MainViewModelUnitTest {
             syncPrefsAccessor,
             authWrapper,
             appAnalytics,
-            syncStatusProvider,
-            appRateStorage,
-            appRate
+            syncStatusProvider
         )
 
         assertTrue(sut.isRussian)

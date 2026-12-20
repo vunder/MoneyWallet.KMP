@@ -551,6 +551,14 @@ tasks.matching { it.name == "packageReleasePkg" }.configureEach {
         dependsOn(unquarantineApp)
 }
 
+// CurrentReleaseNotesTest reads these files. Without this input Gradle treats desktopTest as up to date
+// when beta.txt changes but the generated source doesn't, which is the very bug the test looks for
+tasks.withType<Test>().matching { it.name == "desktopTest" }.configureEach {
+    inputs.dir(rootProject.layout.projectDirectory.dir(STORE_RELEASE_NOTES_PATH))
+        .withPropertyName("storeReleaseNotes")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // test.kexe loads MSAL via @rpath/Frameworks, but nothing copies the SPM-built framework there
 tasks.matching { it.name == "iosSimulatorArm64Test" }.configureEach {
     doFirst {

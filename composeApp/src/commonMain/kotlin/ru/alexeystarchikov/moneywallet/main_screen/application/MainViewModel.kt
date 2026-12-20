@@ -6,14 +6,11 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
@@ -23,9 +20,7 @@ class MainViewModel(
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val authWrapper: AuthLayerWrapper,
     private val appAnalytics: AppAnalytics,
-    private val syncStatusProvider: SynchronizationStatusProvider,
-    appRateStorage: AppRateStorage,
-    appRate: AppRate
+    private val syncStatusProvider: SynchronizationStatusProvider
 ) : ViewModel() {
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
@@ -47,6 +42,4 @@ class MainViewModel(
         authWrapper.initialize()
         syncStatusProvider.manualLaunch(authWrapper.userId, authWrapper.authHeader)
     }
-
-    val shouldShowAppRateDialog = appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() }
 }
