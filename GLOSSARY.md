@@ -52,3 +52,6 @@ _Avoid_: review type
 **Transfer** — money moved between two of the user's own accounts. Neither income nor expense; shown with its sign in the transfer colour, together with the other account.
 
 **Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
+
+**What's new** — the user-facing notes of one Short version, shown once after an update and kept in the full history.
+_Avoid_: changelog, release notes (in the UI)

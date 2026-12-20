@@ -38,7 +38,18 @@ file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
         }
     }
 
+val generateReleaseNotes = tasks.register<GenerateReleaseNotesTask>("generateReleaseNotes") {
+    notesDir = rootProject.layout.projectDirectory.dir(STORE_RELEASE_NOTES_PATH)
+    archiveDir = rootProject.layout.projectDirectory.dir(RELEASE_NOTES_ARCHIVE_PATH)
+    version = appVersion
+    outputDir = layout.buildDirectory.dir("generated/releaseNotes/commonMain/kotlin")
+}
+
 kotlin {
+    sourceSets.commonMain {
+        kotlin.srcDir(generateReleaseNotes)
+    }
+
     compilerOptions {
         // To fix compilation in generated DAO files
         freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")

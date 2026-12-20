@@ -45,6 +45,7 @@ import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_about_version
 import moneywallet.composeapp.generated.resources.social_fb
 import moneywallet.composeapp.generated.resources.social_vk
+import moneywallet.composeapp.generated.resources.whats_new
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.BuildKonfig
@@ -64,6 +65,7 @@ fun AppAboutContent(
     onOpenVkPage: () -> Unit = {},
     onOpenFbPage: () -> Unit = {},
     onOpenUserGuide: () -> Unit = {},
+    onOpenWhatsNew: () -> Unit = {},
     onGoBack: (() -> Unit)? = null,
     titleModifier: Modifier = Modifier
 ) {
@@ -140,6 +142,14 @@ fun AppAboutContent(
                                 }
                             )
                         }
+                        Text(
+                            modifier = Modifier
+                                .padding(vertical = 4.dp)
+                                .clickable { onOpenWhatsNew() },
+                            fontWeight = FontWeight.Bold,
+                            color = customColors.colorAccent,
+                            text = stringResource(Res.string.whats_new)
+                        )
                         Row {
                             Text(
                                 style = MaterialTheme.typography.bodySmall,

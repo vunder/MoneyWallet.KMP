@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewMo
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
@@ -107,11 +108,15 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsUseCasesImpl
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewService
+import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewViewModel
+import ru.alexeystarchikov.moneywallet.whatsNew.data.ReleaseNotesReader
 
 expect val platformModule: Module
 
@@ -148,6 +153,15 @@ val sharedModule = module {
         .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
     single<ListDetailExperimentAccessor> { ListDetailExperimentAccessorImpl(get()) }
+    single {
+        WhatsNewService(
+            preferences = get(),
+            reader = ReleaseNotesReader(get()),
+            currentVersion = BuildKonfig.ShortVersion,
+            hasTransactions = { !get<IMoneyWalletDatabase>().transactionDao.noTransactions() }
+        )
+    }
+    viewModelOf(::WhatsNewViewModel)
     singleOf(::DashboardTotalsAccessorFactoryImpl).bind<DashboardTotalsAccessorFactory>()
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()

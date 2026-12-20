@@ -67,8 +67,9 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
 lateinit var localSubscriptionHelper: SubscriptionHelper
 
+/** @param otherDialogOpen whether the platform shows its own startup dialog over the app */
 @Composable
-fun App() {
+fun App(otherDialogOpen: Boolean = false) {
     val appAppearanceVM = koinInject<ApplicationAppearanceViewModel>()
     val isDarkTheme by appAppearanceVM.isDark.collectAsState(null)
 
@@ -243,6 +244,11 @@ fun App() {
             MainNavigation(
                 backStack = backStack,
                 usePinProtection = passwordProtection,
+                otherDialogOpen = otherDialogOpen ||
+                    databaseUpdateVersion.value.isNotBlank() ||
+                    syncConflictOptions.value != null ||
+                    (showListDetailFeedback && isWideWindow) ||
+                    showAppRateDialog.value,
                 onGoBack = { appGoBack = true },
                 tabChangeCallBack = {}
             )

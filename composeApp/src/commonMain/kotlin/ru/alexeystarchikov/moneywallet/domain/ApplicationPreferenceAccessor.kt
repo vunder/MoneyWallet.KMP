@@ -30,6 +30,10 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     // Runtime
     val version: Flow<String>
     suspend fun setVersion(value: String)
+
+    /** Short version whose What's new the user has seen, or null. Device state, not backed up. */
+    val whatsNewSeenVersionFlow: Flow<String?>
+    suspend fun setWhatsNewSeenVersion(value: String)
     suspend fun readyToRestore()
     suspend fun isReadyToRestore(): Boolean
     suspend fun restoreDone()

@@ -276,6 +276,7 @@
     <string name="prefs_about">О программе</string>
     <string name="prefs_about_version">Текущая версия</string>
     <string name="about_user_guide">Руководство пользователя</string>
+    <string name="whats_new">Что нового</string>
     <string name="about_author">Алексей Старчиков</string>
     <string name="about_icons_by">Иконки</string>
     <string name="about_icons_author">Артем Баранов</string>

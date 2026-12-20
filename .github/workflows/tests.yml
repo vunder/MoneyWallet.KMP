@@ -51,6 +51,9 @@ jobs:
           echo "github_user=${{ github.actor }}" >> local.properties
           echo "github_token=${{ secrets.GITHUB_TOKEN }}" >> local.properties
 
+      - name: Run build logic tests
+        run: ./gradlew -Pci --console=plain :buildSrc:test
+
       - name: Run desktop tests
         run: ./gradlew -Pci --console=plain :composeApp:koverXmlReportDesktop
 
