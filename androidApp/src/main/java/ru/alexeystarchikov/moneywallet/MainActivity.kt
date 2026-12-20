@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
@@ -24,7 +25,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -32,8 +32,9 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
-import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
@@ -46,8 +47,8 @@ import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialog
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
@@ -68,7 +69,6 @@ class MainActivity : ComposableActivityBase() {
     private val appStoreCheck: AppStoreCheck by inject()
 
     private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
-    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
@@ -77,14 +77,10 @@ class MainActivity : ComposableActivityBase() {
     private var passwordProtection = false
     private var lockInBackground = false
 
-    private val appRateStorage: AppRateStorage by inject()
-    private val appRate: AppRate by inject()
     private val serverLicenseService: ServerLicenseService by inject()
     private val licenseService: LicenseService by inject()
     private val crashLogger: CrashLogger by inject()
     private lateinit var subscriptionHelper: ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
-
-    private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
@@ -271,23 +267,26 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
-        val showAnalyticsDialog = remember { mutableStateOf(false) }
-        AppAnalyticsDialogWrapper(showAnalyticsDialog)
-        LaunchedEffect(Unit) {
-            if (!analyticsPreferenceAccessor.everAskedForTracking.first() && !showAnalyticsDialog.value)
-                showAnalyticsDialog.value = true
+        val startupDialogs = koinViewModel<StartupDialogs>()
+        val startupDialogsState by startupDialogs.state.collectAsState()
+        val database = koinInject<IMoneyWalletDatabase>()
+        LaunchedEffect(Unit) { startupDialogs.checkDatabaseUpdate(database) }
+        LaunchedEffect(wrongStoreDialogOpen.value) {
+            startupDialogs.setOpen(StartupDialog.WrongStore, wrongStoreDialogOpen.value)
+        }
+        LaunchedEffect(databaseUpdateVersion.value) {
+            startupDialogs.setOpen(
+                StartupDialog.DatabaseUpdate,
+                databaseUpdateVersion.value.isNotBlank()
+            )
         }
 
-        val showAppRateDialog = remember { mutableStateOf(false) }
-        AppRateDialogWrapper(showAppRateDialog)
-        LaunchedEffect(Unit) {
-            shouldShowDialog.collect {
-                if (it && !showAppRateDialog.value)
-                    showAppRateDialog.value = true
-            }
-        }
+        AppAnalyticsDialogWrapper(startupDialogs)
+        AppRateDialogWrapper(startupDialogs)
 
-        if (databaseUpdateVersion.value.isNotBlank()) {
+        if (databaseUpdateVersion.value.isNotBlank() &&
+            startupDialogsState.isVisible(StartupDialog.DatabaseUpdate)
+        ) {
             AlertDialog(
                 properties = DialogProperties(
                     dismissOnBackPress = false,
@@ -325,10 +324,7 @@ class MainActivity : ComposableActivityBase() {
                     backStack = backStack,
                     usePinProtection = passwordProtection && (isRoot || lockInBackground),
                     launchUri = intent.dataString,
-                    otherDialogOpen = wrongStoreDialogOpen.value ||
-                        databaseUpdateVersion.value.isNotBlank() ||
-                        showAnalyticsDialog.value ||
-                        showAppRateDialog.value,
+                    startupDialogs = startupDialogs,
                     onGoBack = { onBackPressedDispatcher.onBackPressed() },
                     tabChangeCallBack = ::cancelExitConfirmation
                 )

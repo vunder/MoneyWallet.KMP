@@ -4,14 +4,19 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 class AppRateStorageImplUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var sut: AppRateStorageImpl
@@ -137,6 +142,13 @@ class AppRateStorageImplUnitTest : PreferenceAccessorImplUnitTest() {
         assertFalse(
             dataStoreMock.data.first().contains(longPreferencesKey("android_rate_install_date"))
         )
+    }
+
+    @Test
+    fun `rate dialog is decided at start although nothing has changed`() = runTest {
+        val appRate = AppRateImpl(sut, mock { every { getTime() } returns 0L })
+
+        assertEquals(false, withTimeoutOrNull(1.seconds) { appRate.shouldShowRateDialogFlow.first() })
     }
 
     @Test

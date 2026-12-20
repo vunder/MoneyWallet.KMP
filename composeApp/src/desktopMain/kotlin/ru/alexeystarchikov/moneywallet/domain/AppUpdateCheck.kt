@@ -5,7 +5,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.flow.first
-import me.kosert.flowbus.GlobalBus
 import org.jetbrains.skiko.OS
 import org.jetbrains.skiko.hostOs
 import ru.alexeystarchikov.moneywallet.BuildKonfig
@@ -23,27 +22,26 @@ class AppUpdateCheck(
         else -> null
     }
 
-    suspend fun checkForUpdate() {
+    /** The newer version to suggest, or null when there is none or it can't be found out. */
+    suspend fun checkForUpdate(): AppVersionUpdateSuggestion? {
         if (BuildKonfig.IGNORE_UPDATES || !connectivity.status().isConnected)
-            return
+            return null
 
-        val os = os ?: return
+        val os = os ?: return null
         val body = try {
             httpClient.get("https://money-wallet.net/files/Distro/latest.json").bodyAsText()
         } catch (_: Throwable) {
-            return
+            return null
         }
-        val latest = pickUpdateEntry(body, channel.betaFlow.first(), os) ?: return
+        val latest = pickUpdateEntry(body, channel.betaFlow.first(), os) ?: return null
         val current = BuildKonfig.FullVersion
         Log.d("AppUpdateCheck", "Latest version is ${latest.version} (current is $current)")
-        if (isNewerVersion(latest.version, current)) {
-            GlobalBus.post(
-                AppVersionUpdateSuggestion(
-                    current.split('.', '-').take(3).joinToString("."),
-                    latest.version,
-                    latest.url
-                )
-            )
-        }
+        if (!isNewerVersion(latest.version, current))
+            return null
+        return AppVersionUpdateSuggestion(
+            current.split('.', '-').take(3).joinToString("."),
+            latest.version,
+            latest.url
+        )
     }
 }

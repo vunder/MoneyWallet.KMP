@@ -9,9 +9,8 @@ class WhatsNewGateUnitTest {
     private fun canShow(
         locked: Boolean = false,
         mainScreenOnTop: Boolean = true,
-        otherDialogOpen: Boolean = false,
         openedForAction: Boolean = false
-    ) = canShowWhatsNew(locked, mainScreenOnTop, otherDialogOpen, openedForAction)
+    ) = canShowWhatsNew(locked, mainScreenOnTop, openedForAction)
 
     @Test
     fun `shown on the unlocked main screen`() = assertTrue(canShow())
@@ -21,9 +20,6 @@ class WhatsNewGateUnitTest {
 
     @Test
     fun `waits for the main screen`() = assertFalse(canShow(mainScreenOnTop = false))
-
-    @Test
-    fun `waits for another dialog to close`() = assertFalse(canShow(otherDialogOpen = true))
 
     @Test
     fun `not shown when the app was opened for an action`() = assertFalse(canShow(openedForAction = true))

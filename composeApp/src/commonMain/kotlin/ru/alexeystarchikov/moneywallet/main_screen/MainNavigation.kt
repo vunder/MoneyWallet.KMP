@@ -108,6 +108,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
 import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewViewModel
 import ru.alexeystarchikov.moneywallet.whatsNew.domain.canShowWhatsNew
 import ru.alexeystarchikov.moneywallet.whatsNew.domain.isOpenedForAction
@@ -119,7 +120,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val TRANSITION_MILLIS = 700
 
 /**
- * @param otherDialogOpen whether a startup dialog is shown over the navigation; What's new waits for it
+ * @param startupDialogs decides when What's new may open among the other startup dialogs
  * @param launchUri data of the Android intent that started the app
  * @param onGoBack called when going back from the first screen of [backStack] (leaves the app)
  */
@@ -127,7 +128,7 @@ private const val TRANSITION_MILLIS = 700
 fun MainNavigation(
     backStack: NavBackStack<NavKey>,
     usePinProtection: Boolean,
-    otherDialogOpen: Boolean,
+    startupDialogs: StartupDialogs,
     launchUri: String? = null,
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
@@ -413,13 +414,14 @@ fun MainNavigation(
             }
 
             val whatsNew by whatsNewViewModel.pending.collectAsState()
-            val whatsNewAllowed = canShowWhatsNew(
+            val whatsNewReady = whatsNew.isNotEmpty() && canShowWhatsNew(
                 locked = locked.value,
                 mainScreenOnTop = backStack.lastOrNull() is MainRoutes.Main,
-                otherDialogOpen = otherDialogOpen,
                 openedForAction = openedForAction.value
             )
-            if (whatsNew.isNotEmpty() && whatsNewAllowed)
+            LaunchedEffect(whatsNewReady) { startupDialogs.setWhatsNewReady(whatsNewReady) }
+            val startupDialogsState by startupDialogs.state.collectAsState()
+            if (whatsNewReady && startupDialogsState.whatsNewOpen)
                 WhatsNewDialog(notes = whatsNew, onDismiss = whatsNewViewModel::dismiss)
         }
     }

@@ -13,17 +13,12 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
-import me.kosert.flowbus.GlobalBus
 import okio.Path.Companion.toPath
 import java.io.File
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.time.Duration.Companion.milliseconds
 
 class AppUpdateCheckTest {
     private val requested = mutableListOf<String>()
@@ -56,15 +51,9 @@ class AppUpdateCheckTest {
         }
         val preference = UpdateChannelPreference(factory)
         preference.setBeta(beta)
-        AppUpdateCheck(connectivity, HttpClient(engine), preference).apply { os = "macos" }.checkForUpdate()
-        return withTimeoutOrNull(500.milliseconds) {
-            GlobalBus.getFlow(AppVersionUpdateSuggestion::class).first()
-        }
-    }
-
-    @BeforeTest
-    fun reset() {
-        GlobalBus.dropEvent(AppVersionUpdateSuggestion::class)
+        return AppUpdateCheck(connectivity, HttpClient(engine), preference)
+            .apply { os = "macos" }
+            .checkForUpdate()
     }
 
     @Test
