@@ -5,8 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -16,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -35,9 +35,10 @@ import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
-import ru.alexeystarchikov.moneywallet.accounts_list_widget.presentation.AccountsListWidgetItem
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.toAccountPickerItems
+import ru.alexeystarchikov.moneywallet.presentation.MultiAccountPicker
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
 
@@ -80,7 +81,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
 //        }
 
         val viewModel = koinViewModel<AccountsListWidgetViewModel>()
-        val selectedItems = remember { mutableStateListOf<Uuid>() }
+        var selectedIds by remember { mutableStateOf(emptySet<Uuid>()) }
 
         LaunchedEffect(Unit) {
             val preferences = AccountsListWidget().getAppWidgetState<Preferences>(
@@ -90,8 +91,9 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
             preferences[AccountsListWidget.ACCOUNTS_LIST_KEY]?.let { json ->
                 if (json.isNotBlank()) {
                     val accounts = Json.decodeFromString<List<AccountModel>>(json)
-                    selectedItems.addAll(accounts.map { it.id.toUUID() })
-                    viewModel.setSelectedItems(selectedItems)
+                    val savedIds = accounts.map { it.id.toUUID() }
+                    selectedIds = savedIds.toSet()
+                    viewModel.setSelectedItems(savedIds)
                 }
             }
         }
@@ -105,7 +107,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                     title = { Text(stringResource(id = R.string.widget_accounts_label)) },
                     actions = {
                         IconButton(
-                            enabled = selectedItems.isNotEmpty(),
+                            enabled = accounts.any { it.id in selectedIds },
                             onClick = {
                                 coroutineScope.launch {
                                     updateAppWidgetState(
@@ -115,7 +117,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                                         preferences[AccountsListWidget.ACCOUNTS_LIST_KEY] =
                                             Json.encodeToString(
                                                 accounts
-                                                    .filter { selectedItems.contains(it.id) }
+                                                    .filter { it.id in selectedIds }
                                                     .map {
                                                         AccountModel(
                                                             id = it.id.asString(),
@@ -153,24 +155,15 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                 )
             }
         ) { contentPadding ->
-            LazyColumn(
+            MultiAccountPicker(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(contentPadding)
-            ) {
-                items(accounts) {
-                    AccountsListWidgetItem(
-                        account = it,
-                        selected = selectedItems.contains(it.id),
-                        onSelectionChange = { selected ->
-                            if (selected)
-                                selectedItems.add(it.id)
-                            else
-                                selectedItems.remove(it.id)
-                        }
-                    )
-                }
-            }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                accounts = remember(accounts) { accounts.toAccountPickerItems() },
+                selectedIds = selectedIds,
+                onSelectionChange = { selectedIds = it }
+            )
         }
     }
 }

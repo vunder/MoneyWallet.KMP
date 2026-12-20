@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.toAccountPickerItems
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
@@ -58,7 +59,7 @@ import ru.alexeystarchikov.moneywallet.navigation.flowScopeRoute
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.AccountPicker
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
@@ -338,14 +339,14 @@ fun EntryProviderScope<NavKey>.transactionEditNavigation(
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val transactionEditViewModel = editorViewModel()
 
-        AccountSelectDialogContent(
-            accounts = accounts,
-            onAccountSelected = {
-                accountListViewModel.setAccountId(it.id)
-                transactionEditViewModel.setAccountId(it.id)
+        AccountPicker(
+            accounts = remember(accounts) { accounts.toAccountPickerItems() },
+            onSelect = {
+                accountListViewModel.setAccountId(it)
+                transactionEditViewModel.setAccountId(it)
                 navigator.navigateUp()
             },
-            selectedAccount = route.id?.toUUID()
+            selectedId = route.id?.toUUID()
         )
     }
 
@@ -371,15 +372,15 @@ fun EntryProviderScope<NavKey>.transactionEditNavigation(
             topCategories = topFrequentCategories,
             categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
-            accounts = accounts,
+            accounts = remember(accounts) { accounts.toAccountPickerItems() },
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 transactionEditViewModel.setCategoryId(it.id)
                 navigator.navigateUp()
             },
             onAccountSelect = {
-                categoriesViewModel.setLastUsedTransferAccountId(it.id)
-                transactionEditViewModel.otherAccountId = it.id
+                categoriesViewModel.setLastUsedTransferAccountId(it)
+                transactionEditViewModel.otherAccountId = it
                 navigator.navigateUp()
             },
             isSearchActive = activateCategorySearch,

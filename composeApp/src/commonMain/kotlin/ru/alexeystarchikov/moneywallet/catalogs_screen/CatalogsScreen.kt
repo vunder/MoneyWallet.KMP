@@ -32,13 +32,14 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_clear_24
-import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
 import moneywallet.composeapp.generated.resources.catalogs_categories
 import moneywallet.composeapp.generated.resources.catalogs_projects
 import moneywallet.composeapp.generated.resources.catalogs_receivers
 import moneywallet.composeapp.generated.resources.catalogs_tags
 import moneywallet.composeapp.generated.resources.search
+import moneywallet.uikit.generated.resources.Res as UikitRes
+import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogScreen
@@ -111,7 +112,7 @@ fun CatalogsScreen(
                             },
                             placeholder = {
                                 if (getSearchText.isEmpty())
-                                    Icon(painterResource(Res.drawable.baseline_search_24), null)
+                                    Icon(painterResource(UikitRes.drawable.baseline_search_24), null)
                             },
                             trailingIcon = {
                                 if (getSearchText.isNotEmpty())
@@ -134,7 +135,7 @@ fun CatalogsScreen(
                     AnimatedVisibility(visible = !searchMode) {
                         IconButton(onClick = { searchMode = true }) {
                             Icon(
-                                painterResource(Res.drawable.baseline_search_24),
+                                painterResource(UikitRes.drawable.baseline_search_24),
                                 stringResource(Res.string.search)
                             )
                         }

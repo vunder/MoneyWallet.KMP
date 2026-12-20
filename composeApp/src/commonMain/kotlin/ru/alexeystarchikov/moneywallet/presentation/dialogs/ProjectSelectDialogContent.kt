@@ -32,7 +32,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
-import moneywallet.composeapp.generated.resources.baseline_search_24
+import moneywallet.uikit.generated.resources.Res as UikitRes
+import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -77,7 +78,7 @@ fun ProjectSelectDialogContent(
                 onQueryChange(it)
             },
             singleLine = true,
-            placeholder = { Icon(painterResource(Res.drawable.baseline_search_24), null) },
+            placeholder = { Icon(painterResource(UikitRes.drawable.baseline_search_24), null) },
             trailingIcon = if (onAddProject != null)
                 { ->
                     IconButton(onAddProject) {

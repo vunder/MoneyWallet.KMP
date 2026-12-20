@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_picker_search">Search accounts</string>
+    <string name="account_picker_check_all">Check all</string>
+    <string name="account_picker_uncheck_all">Uncheck all</string>
+    <string name="account_picker_clear_search">Clear search</string>
+    <string name="account_picker_ok">OK</string>
+    <string name="account_picker_cancel">Cancel</string>
+</resources>

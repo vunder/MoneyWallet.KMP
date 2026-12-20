@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import kotlinx.datetime.LocalDate
@@ -42,6 +43,7 @@ import kotlin.uuid.Uuid
 class BudgetEditViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var budgetFlow: MutableSharedFlow<Budget>
+    private lateinit var accountsFlow: MutableSharedFlow<List<Account>>
     private lateinit var budgetDaoMock: BudgetDao
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var platformMock: Platform
@@ -54,6 +56,7 @@ class BudgetEditViewModelUnitTest {
         savedStateHandleMock = SavedStateHandle()
 
         budgetFlow = MutableSharedFlow(1)
+        accountsFlow = MutableSharedFlow(1)
         budgetDaoMock = mock(MockMode.autofill) {
             every { getLive(any()) } returns budgetFlow
             everySuspend { getCategories(any()) } returns emptyList()
@@ -66,6 +69,7 @@ class BudgetEditViewModelUnitTest {
             every { budgetDao } returns budgetDaoMock
             every { currencyRepo } returns mock {
                 every { mainCurrency } returns MutableSharedFlow()
+                every { observeAll } returns flowOf()
             }
             every { categoryDao } returns mock {
                 every { getStructured() } returns flowOf()
@@ -77,14 +81,16 @@ class BudgetEditViewModelUnitTest {
                 every { all } returns flowOf()
             }
             every { accountRepo } returns AccountRepository(mock {
-                every { all } returns flowOf()
+                every { all } returns accountsFlow
             })
             every { tagDao } returns mock {
                 every { allTagsFlow } returns flowOf()
             }
         }
 
-        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill) {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
         platformMock = mock(MockMode.autofill)
 
         sut = BudgetEditViewModel(
@@ -134,6 +140,26 @@ class BudgetEditViewModelUnitTest {
         sut.setSelectedAccounts(ids)
 
         assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["accounts"])
+    }
+
+    @Test
+    fun `selectedAccounts should have all accounts when all are saved as null`() = runTest {
+        val accounts = listOf(Account(id = Uuid.random()), Account(id = Uuid.random(), isOpen = false))
+        accountsFlow.emit(accounts)
+
+        sut.setSelectedAccounts(null)
+
+        assertEquals(accounts.map { it.id }, sut.selectedAccounts.first())
+    }
+
+    @Test
+    fun `selectedAccounts should have only chosen accounts`() = runTest {
+        val accounts = listOf(Account(id = Uuid.random()), Account(id = Uuid.random()))
+        accountsFlow.emit(accounts)
+
+        sut.setSelectedAccounts(listOf(accounts[1].id))
+
+        assertEquals(listOf(accounts[1].id), sut.selectedAccounts.first())
     }
 
     @Test
