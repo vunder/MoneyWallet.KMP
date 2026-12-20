@@ -3,9 +3,9 @@ New Dashboard:
 • accounts, recent operations, budgets with daily allowance
 • charts: expenses by category, spending pace, last 14 days
 • next 7 days plan, overdue on top
-• 2–3 columns on wide screens, add button in the side rail on all tabs
+• 2–3 columns on wide screens, add button in the side rail
 Dynamics in categories: line chart view
-Restore errors show the exact cause and a Contact support button
-Date pickers preselect and save the correct day in any time zone
-Tablets: messages no longer shown twice
+Restore errors show the cause and a support button
+Date pickers: correct day in any time zone
+Messages shown in Reports, not doubled on tablets
 What's new after each update and in About

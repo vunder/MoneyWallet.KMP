@@ -35,6 +35,7 @@ import moneywallet.reports.generated.resources.title_activity_reports
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
@@ -77,6 +78,7 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            snackbarHost = { AppSnackbarHost() },
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
@@ -182,6 +184,7 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
         }
 
         Scaffold(
+            snackbarHost = { AppSnackbarHost() },
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
@@ -239,6 +242,7 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
         val newReportDialogOpened = remember { mutableStateOf(false) }
 
         Scaffold(
+            snackbarHost = { AppSnackbarHost() },
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),

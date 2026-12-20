@@ -1,11 +1,11 @@
 Nový Přehled:
 • období den/týden/měsíc/rok, míra úspor
 • účty, poslední operace, rozpočty s denním limitem
-• grafy: výdaje podle kategorií, tempo výdajů, posledních 14 dní
+• grafy: výdaje podle kategorií, tempo, posledních 14 dní
 • plán na 7 dní, po splatnosti nahoře
-• 2–3 sloupce na širokých obrazovkách, tlačítko přidání v postranní liště na všech kartách
+• 2–3 sloupce na širokých obrazovkách, tlačítko přidání v postranní liště
 Dynamika v kategoriích: čárový graf
-Chyby obnovy ukazují příčinu a tlačítko pro kontakt s podporou
+Chyby obnovy: příčina a kontakt na podporu
 Výběr data: správný den v každém časovém pásmu
-Tablety: zprávy se už nezobrazují dvakrát
+Hlášení i v reportech, na tabletech už ne dvakrát
 Co je nového po aktualizaci a v About
