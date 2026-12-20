@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
@@ -321,11 +322,13 @@ class MainActivity : ComposableActivityBase() {
             }
 
             if (isRoot || !intent.dataString.isNullOrBlank()) {
+                val updateDialogOpen by appUpdateCheck.updateDialogOpen.collectAsState()
                 MainNavigation(
                     backStack = backStack,
                     usePinProtection = passwordProtection && (isRoot || lockInBackground),
                     launchUri = intent.dataString,
                     otherDialogOpen = wrongStoreDialogOpen.value ||
+                        updateDialogOpen ||
                         databaseUpdateVersion.value.isNotBlank() ||
                         showAnalyticsDialog.value ||
                         showAppRateDialog.value,
