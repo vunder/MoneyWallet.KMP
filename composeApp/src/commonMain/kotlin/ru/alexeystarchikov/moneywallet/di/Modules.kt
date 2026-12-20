@@ -116,6 +116,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewService
 import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
 import ru.alexeystarchikov.moneywallet.whatsNew.data.ReleaseNotesReader
 
 expect val platformModule: Module
@@ -162,6 +163,7 @@ val sharedModule = module {
         )
     }
     viewModelOf(::WhatsNewViewModel)
+    viewModelOf(::StartupDialogs)
     singleOf(::DashboardTotalsAccessorFactoryImpl).bind<DashboardTotalsAccessorFactory>()
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()

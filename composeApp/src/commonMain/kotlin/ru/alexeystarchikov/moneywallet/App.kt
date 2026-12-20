@@ -8,17 +8,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
@@ -36,6 +37,7 @@ import moneywallet.composeapp.generated.resources.list_detail_feedback_text
 import moneywallet.composeapp.generated.resources.list_detail_feedback_like
 import moneywallet.composeapp.generated.resources.list_detail_feedback_dislike
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -55,6 +57,8 @@ import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialog
+import ru.alexeystarchikov.moneywallet.main_screen.application.StartupDialogs
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -67,9 +71,10 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
 lateinit var localSubscriptionHelper: SubscriptionHelper
 
-/** @param otherDialogOpen whether the platform shows its own startup dialog over the app */
+/** @param startupDialogs shared with the platform, which may show its own startup dialogs over the app */
 @Composable
-fun App(otherDialogOpen: Boolean = false) {
+fun App(startupDialogs: StartupDialogs = koinViewModel()) {
+    val startupDialogsState by startupDialogs.state.collectAsState()
     val appAppearanceVM = koinInject<ApplicationAppearanceViewModel>()
     val isDarkTheme by appAppearanceVM.isDark.collectAsState(null)
 
@@ -122,7 +127,21 @@ fun App(otherDialogOpen: Boolean = false) {
             eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
         }
 
-        if (databaseUpdateVersion.value.isNotBlank()) {
+        val database = koinInject<IMoneyWalletDatabase>()
+        LaunchedEffect(Unit) { startupDialogs.checkDatabaseUpdate(database) }
+        LaunchedEffect(databaseUpdateVersion.value) {
+            startupDialogs.setOpen(
+                StartupDialog.DatabaseUpdate,
+                databaseUpdateVersion.value.isNotBlank()
+            )
+        }
+        LaunchedEffect(syncConflictOptions.value) {
+            startupDialogs.setOpen(StartupDialog.SyncConflict, syncConflictOptions.value != null)
+        }
+
+        if (databaseUpdateVersion.value.isNotBlank() &&
+            startupDialogsState.isVisible(StartupDialog.DatabaseUpdate)
+        ) {
             AlertDialog(
                 properties = DialogProperties(
                     dismissOnBackPress = false,
@@ -145,6 +164,7 @@ fun App(otherDialogOpen: Boolean = false) {
         val sp = koinInject<SynchronizationStatusProvider>()
         SyncConflictResolutionDialog(
             state = syncConflictOptions,
+            visible = startupDialogsState.isVisible(StartupDialog.SyncConflict),
             onSyncNormal = {
                 sp.syncWithOptions(syncConflictOptions.value!!.let {
                     NotificationSyncConflictResolution.NormalSync(
@@ -200,11 +220,21 @@ fun App(otherDialogOpen: Boolean = false) {
 
         val isWideWindow = currentWindowAdaptiveInfoV2().windowSizeClass
             .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        val currentIsWideWindow by rememberUpdatedState(isWideWindow)
         var showListDetailFeedback by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
-            showListDetailFeedback = listDetailExperiment.registerSessionAndCheckFeedback()
+            startupDialogs.check(StartupDialog.ListDetailFeedback, flow {
+                showListDetailFeedback = listDetailExperiment.registerSessionAndCheckFeedback()
+                emit(showListDetailFeedback && currentIsWideWindow)
+            })
         }
-        if (showListDetailFeedback && isWideWindow) {
+        LaunchedEffect(showListDetailFeedback, isWideWindow) {
+            startupDialogs.setOpen(
+                StartupDialog.ListDetailFeedback,
+                showListDetailFeedback && isWideWindow
+            )
+        }
+        if (startupDialogsState.isVisible(StartupDialog.ListDetailFeedback)) {
             ListDetailFeedbackDialog { vote ->
                 showListDetailFeedback = false
                 vote?.let {
@@ -218,14 +248,12 @@ fun App(otherDialogOpen: Boolean = false) {
             }
         }
 
-        val showAppRateDialog = remember { mutableStateOf(false) }
-        AppRateDialogWrapper(showAppRateDialog)
         LaunchedEffect(Unit) {
-            mainVM.shouldShowAppRateDialog.collect {
-                if (it && !showAppRateDialog.value)
-                    showAppRateDialog.value = true
-            }
+            startupDialogs.check(StartupDialog.AppRate, mainVM.shouldShowAppRateDialog)
         }
+        if (startupDialogsState.isVisible(StartupDialog.AppRate))
+            AppRateDialogWrapper(onClose = { startupDialogs.setOpen(StartupDialog.AppRate, false) })
+
         CompositionLocalProvider(
             LocalSubscriptionHelper provides localSubscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
@@ -244,11 +272,7 @@ fun App(otherDialogOpen: Boolean = false) {
             MainNavigation(
                 backStack = backStack,
                 usePinProtection = passwordProtection,
-                otherDialogOpen = otherDialogOpen ||
-                    databaseUpdateVersion.value.isNotBlank() ||
-                    syncConflictOptions.value != null ||
-                    (showListDetailFeedback && isWideWindow) ||
-                    showAppRateDialog.value,
+                startupDialogs = startupDialogs,
                 onGoBack = { appGoBack = true },
                 tabChangeCallBack = {}
             )
@@ -281,29 +305,27 @@ private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
 }
 
 @Composable
-fun AppRateDialogWrapper(state: MutableState<Boolean>) {
-    if (state.value) {
-        val appReviewLauncher = koinInject<AppReviewLauncher>()
-        val appRateStorage = koinInject<AppRateStorage>()
+fun AppRateDialogWrapper(onClose: () -> Unit) {
+    val appReviewLauncher = koinInject<AppReviewLauncher>()
+    val appRateStorage = koinInject<AppRateStorage>()
 
-        AppRateDialog(
-            onDismiss = { state.value = false },
-            onLaunchReview = {
-                state.value = false
-                appReviewLauncher.launchReview()
-            },
-            onDeclineReview = {
-                state.value = false
-                CoroutineScope(Dispatchers.IO).launch {
-                    appRateStorage.setAgreeShowDialog(false)
-                }
-            },
-            onReviewLater = {
-                state.value = false
-                CoroutineScope(Dispatchers.IO).launch {
-                    appRateStorage.setRemindInterval()
-                }
+    AppRateDialog(
+        onDismiss = onClose,
+        onLaunchReview = {
+            onClose()
+            appReviewLauncher.launchReview()
+        },
+        onDeclineReview = {
+            onClose()
+            CoroutineScope(Dispatchers.IO).launch {
+                appRateStorage.setAgreeShowDialog(false)
             }
-        )
-    }
+        },
+        onReviewLater = {
+            onClose()
+            CoroutineScope(Dispatchers.IO).launch {
+                appRateStorage.setRemindInterval()
+            }
+        }
+    )
 }
