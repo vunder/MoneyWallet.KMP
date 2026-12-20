@@ -111,6 +111,17 @@ class StartupDialogsUnitTest {
     }
 
     @Test
+    fun `What's new gives way to the store's update dialog and returns when it closes`() {
+        sut.setWhatsNewReady(true)
+
+        sut.setOpen(StartupDialog.StoreUpdate, true)
+        assertFalse(whatsNewOpen)
+
+        sut.setOpen(StartupDialog.StoreUpdate, false)
+        assertTrue(whatsNewOpen)
+    }
+
+    @Test
     fun `a slow check stops holding What's new back after its time limit`() = test {
         sut.check(StartupDialog.VersionUpdate, flow { awaitCancellation() }, timeout = 5.seconds)
         sut.setWhatsNewReady(true)

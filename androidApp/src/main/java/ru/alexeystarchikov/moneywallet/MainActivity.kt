@@ -274,6 +274,10 @@ class MainActivity : ComposableActivityBase() {
         LaunchedEffect(wrongStoreDialogOpen.value) {
             startupDialogs.setOpen(StartupDialog.WrongStore, wrongStoreDialogOpen.value)
         }
+        val updateDialogOpen by appUpdateCheck.updateDialogOpen.collectAsState()
+        LaunchedEffect(updateDialogOpen) {
+            startupDialogs.setOpen(StartupDialog.StoreUpdate, updateDialogOpen)
+        }
         LaunchedEffect(databaseUpdateVersion.value) {
             startupDialogs.setOpen(
                 StartupDialog.DatabaseUpdate,

@@ -1,15 +1,27 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
+import android.app.Application
 import android.content.Intent
 import com.huawei.hms.jos.AppUpdateClient
 import com.huawei.hms.jos.JosApps
 import com.huawei.updatesdk.service.appmgr.bean.ApkUpgradeInfo
+import com.huawei.updatesdk.service.otaupdate.AppUpdateActivity
 import com.huawei.updatesdk.service.otaupdate.CheckUpdateCallBack
 import com.huawei.updatesdk.service.otaupdate.UpdateKey
+import kotlinx.coroutines.flow.StateFlow
 import java.lang.ref.WeakReference
 
-class ApplicationUpdateChecker : AppUpdateCheck {
+class ApplicationUpdateChecker(
+    application: Application
+) : AppUpdateCheck {
+    // The SDK shows its dialog as a separate activity and keeps the callback only weakly,
+    // so the callback can't be relied on to tell that the dialog was closed
+    private val updateDialogTracker = ActivityOpenTracker(AppUpdateActivity::class.java)
+        .also(application::registerActivityLifecycleCallbacks)
+
+    override val updateDialogOpen: StateFlow<Boolean> = updateDialogTracker.isOpen
+
     override suspend fun checkForUpdate(activity: Activity) {
         val client: AppUpdateClient = JosApps.getAppUpdateClient(activity)
         client.checkAppUpdate(activity, UpdateCallBack(client, activity))

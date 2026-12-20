@@ -19,7 +19,10 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import kotlin.time.Duration
 
 enum class StartupDialog {
-    WrongStore, DatabaseUpdate, SyncConflict, AnalyticsConsent, AppRate, ListDetailFeedback, VersionUpdate
+    WrongStore, DatabaseUpdate, SyncConflict, AnalyticsConsent, AppRate, ListDetailFeedback, VersionUpdate,
+
+    /** Shown by the store's SDK over the app, so it can't wait for What's new to close */
+    StoreUpdate
 }
 
 /**
@@ -42,8 +45,10 @@ data class StartupDialogsState(
         checking = checking,
         open = open,
         whatsNewReady = whatsNewReady,
-        // Once on screen, What's new stays until it is no longer ready; other dialogs queue behind it
-        whatsNewOpen = whatsNewReady && (whatsNewOpen || (checking.isEmpty() && open.isEmpty()))
+        // Once on screen, What's new stays until it is no longer ready; other dialogs queue behind it,
+        // except the store's one, which opens over the app regardless
+        whatsNewOpen = whatsNewReady && StartupDialog.StoreUpdate !in open &&
+            (whatsNewOpen || (checking.isEmpty() && open.isEmpty()))
     )
 
     internal fun withChecking(dialog: StartupDialog) = with(checking = checking + dialog)
@@ -58,7 +63,7 @@ data class StartupDialogsState(
 
 /**
  * Decides which startup dialogs may be on screen: What's new waits for all the others,
- * and the ones needed after it has opened wait for it to close.
+ * and the ones needed after it has opened wait for it to close, except [StartupDialog.StoreUpdate].
  */
 class StartupDialogs : ViewModel() {
     private val started = mutableSetOf<StartupDialog>()
