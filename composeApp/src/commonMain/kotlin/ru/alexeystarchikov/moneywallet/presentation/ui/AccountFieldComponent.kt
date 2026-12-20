@@ -23,8 +23,10 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.toAccountPickerItems
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.AccountPickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
@@ -56,13 +58,14 @@ fun AccountFieldComponent(
             }
 
             if (showAccountSelector) {
-                AccountSelectDialog(
-                    accounts = accounts,
-                    onSelect = {
+                AccountPickerDialog(
+                    accounts = remember(accounts) { accounts.toAccountPickerItems() },
+                    onSelect = { id ->
                         showAccountSelector = false
-                        onSelect(it)
+                        accounts.firstOrNull { it.id == id }?.let(onSelect)
                     },
-                    onDismiss = { showAccountSelector = false }
+                    onDismiss = { showAccountSelector = false },
+                    selectedId = selectedAccount.id
                 )
             }
         }

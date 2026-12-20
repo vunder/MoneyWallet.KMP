@@ -21,7 +21,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.application.observeAccountPickerItems
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -37,7 +40,9 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReportSettingsViewModel(
-    private val database: IMoneyWalletDatabase
+    private val database: IMoneyWalletDatabase,
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
 ) : ViewModel() {
     private val _type = MutableStateFlow(ReportClassType.None)
     private val _configuration = MutableStateFlow<ReportConfiguration?>(null)
@@ -171,6 +176,8 @@ class ReportSettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val allAccounts = database.accountRepo.all
+    val accountPickerItems =
+        database.observeAccountPickerItems(platform, preferenceAccessor.preserveDecimalsFlow)
     val allCategories = database.categoryDao.getStructured()
     val allProjects = database.projectDao.getStructured()
     val allReceivers = database.receiverDao.all.map { it.toImmutableList() }

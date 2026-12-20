@@ -10,6 +10,9 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+    }
 
     // Target declarations - add or remove as needed below. These define
     // which platforms this KMP module supports.
@@ -80,7 +83,12 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.test.kotlin)
+                implementation(libs.test.compose.uiTest)
             }
+        }
+
+        getByName("desktopTest").dependencies {
+            implementation(compose.desktop.currentOs)
         }
 
         androidMain {
@@ -117,4 +125,12 @@ kotlin {
 
 compose.resources {
     publicResClass = true
+}
+
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) {
+        filter {
+            excludeTestsMatching("*UITest")
+        }
+    }
 }

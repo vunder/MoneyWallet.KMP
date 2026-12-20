@@ -70,6 +70,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.test.kotlin)
+                implementation(libs.test.coroutines)
                 implementation(libs.test.compose.uiTest)
             }
         }

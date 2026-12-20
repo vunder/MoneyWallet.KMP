@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.toAccountPickerItems
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
@@ -63,7 +64,7 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.AccountPicker
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
@@ -300,13 +301,13 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.ShortcutEdit>())
-            AccountSelectDialogContent(
-                accounts = accounts,
-                onAccountSelected = { account ->
-                    shortcutEditViewModel.setAccountId(account.id)
+            AccountPicker(
+                accounts = remember(accounts) { accounts.toAccountPickerItems() },
+                onSelect = {
+                    shortcutEditViewModel.setAccountId(it)
                     navigator.popBackStack()
                 },
-                selectedAccount = accountId
+                selectedId = accountId
             )
         }
 

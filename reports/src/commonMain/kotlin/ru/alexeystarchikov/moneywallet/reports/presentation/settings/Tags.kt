@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_clear_24
-import moneywallet.reports.generated.resources.baseline_search_24
 import moneywallet.reports.generated.resources.dialog_cancel
 import moneywallet.reports.generated.resources.dialog_ok
 import moneywallet.reports.generated.resources.report_settings_check_all
@@ -45,6 +44,8 @@ import moneywallet.reports.generated.resources.report_settings_tags_with_or_with
 import moneywallet.reports.generated.resources.report_settings_tags_without_tags
 import moneywallet.reports.generated.resources.report_settings_tags_without_tags_state
 import moneywallet.reports.generated.resources.report_settings_uncheck_all
+import moneywallet.uikit.generated.resources.Res as UikitRes
+import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Tag
@@ -146,7 +147,7 @@ fun TagsSelectionDialog(
                             onValueChange = { searchText = it },
                             leadingIcon = {
                                 Icon(
-                                    painterResource(Res.drawable.baseline_search_24),
+                                    painterResource(UikitRes.drawable.baseline_search_24),
                                     contentDescription = null
                                 )
                             },
