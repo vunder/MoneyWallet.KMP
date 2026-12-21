@@ -13,7 +13,7 @@ A subdivision of a Transaction that assigns a portion of its amount to a differe
 _Avoid_: sub-transaction, line item, detail
 
 **Receiver**:
-The counterparty in a Transaction — the person or organisation paid or received from. User-defined and reusable across transactions.
+The counterparty in a Transaction — the person or organisation paid or received from. User-defined, hierarchical and reusable across transactions. The full path from root to leaf is its `FullName`.
 _Avoid_: payee, merchant, vendor, contact
 
 **Category**:

@@ -45,12 +45,13 @@ data class Receiver(
     @Ignore
     constructor(name: String, parent: Receiver?) : this() {
         this.name = name
+        moveTo(parent)
+    }
+
+    /** Sets the parent and the matching [fullName]; descendants have to be updated separately */
+    fun moveTo(parent: Receiver?) {
         parentId = parent?.id
-        fullName = if (parent == null) {
-            name
-        } else {
-            parent.displayName + ":" + name
-        }
+        fullName = if (parent == null) name else parent.displayName + ":" + name
     }
 
     override fun equals(other: Any?): Boolean {

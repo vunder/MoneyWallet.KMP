@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.displayName
 import kotlin.uuid.Uuid
 
 class ExportDataResolver private constructor(
@@ -17,7 +18,7 @@ class ExportDataResolver private constructor(
     private val accountNames = accounts.associate { it.id to it.name }.toMutableMap()
     private val projectNames = projects.associate { it.id to it.fullName }.toMutableMap()
     private val categoryNames = categories.associate { it.id to it.fullName }.toMutableMap()
-    private val receiverNames = receivers.associate { it.id to it.name }.toMutableMap()
+    private val receiverNames = receivers.associate { it.id to it.displayName }.toMutableMap()
 
     fun resolveAccount(accountId: Uuid): String =
         accountNames.getOrPut(

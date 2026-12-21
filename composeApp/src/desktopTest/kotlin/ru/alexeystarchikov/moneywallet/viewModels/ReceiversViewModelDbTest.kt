@@ -173,6 +173,18 @@ class ReceiversViewModelDbTest {
     }
 
     @Test
+    fun childrenOfSameNamedReceiversAreNotMixed() = runTest {
+        add("Desk", add("Shop"))
+        add("Till", add("Shop"))
+
+        val list = sut.uiState.first().receivers.map { it as ReceiverUiModel.SimpleReceiverUiModel }
+
+        assertEquals(listOf(0, 1, 0, 1), list.map { it.level })
+        assertEquals(list[0].id, list[1].parentId)
+        assertEquals(list[2].id, list[3].parentId)
+    }
+
+    @Test
     fun receiverWithMissingParentIsListedAsRoot() = runTest {
         database.receiverDao.add(Receiver(id = Uuid.random(), name = "Lost", parentId = Uuid.random()))
 

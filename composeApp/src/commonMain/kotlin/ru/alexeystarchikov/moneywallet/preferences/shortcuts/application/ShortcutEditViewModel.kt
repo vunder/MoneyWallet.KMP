@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -136,7 +137,7 @@ class ShortcutEditViewModel(
     val receiverText = savedStateHandle.getStateFlow<String?>("receiverId", null)
         .map { it?.toUUID() }
         .map { if (it != null) database.receiverDao.get(it) else null }
-        .map { it?.name }
+        .map { it?.displayName }
     val projectText = savedStateHandle.getStateFlow<String?>("projectId", null)
         .map { it?.toUUID() }
         .map { if (it != null) database.projectDao.get(it) else null }

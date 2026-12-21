@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -176,8 +175,7 @@ class ReceiversViewModel(
     /** Attaches children of [receiverId] to [parent] and recalculates full names of the whole branch */
     private suspend fun updateChildren(receiverId: Uuid, parent: Receiver?) {
         for (child in database.receiverDao.getChildren(receiverId)) {
-            child.parentId = parent?.id
-            child.fullName = if (parent == null) child.name else parent.displayName + ":" + child.name
+            child.moveTo(parent)
             database.receiverDao.update(child)
             updateChildren(child.id, child)
         }

@@ -180,12 +180,13 @@ class ExportDataResolverUnitTest {
         every { receiverDaoMock.all } returns flowOf(
             listOf(
                 Receiver(id = receiver1Id, name = "R1"),
-                Receiver(id = receiver2Id, name = "R2")
+                Receiver(id = receiver2Id, name = "R2", fullName = "R1:R2")
             )
         )
         val sut = ExportDataResolver.create(databaseMock)
 
-        assertEquals("R2", sut.resolveReceiver(receiver2Id))
+        assertEquals("R1", sut.resolveReceiver(receiver1Id))
+        assertEquals("R1:R2", sut.resolveReceiver(receiver2Id))
     }
 
     @Test

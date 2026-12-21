@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.displayName
 import java.util.Date
 import kotlin.uuid.Uuid
 
@@ -325,7 +326,7 @@ class ExcelDataExporter(
         if (receiverId == null) return ""
         if (!receiverNames.containsKey(receiverId)) {
             val receiver = database.receiverDao.get(receiverId)
-            receiverNames[receiverId] = receiver?.name
+            receiverNames[receiverId] = receiver?.displayName
                 ?: "(receiver with id $receiverId does not exists)"
         }
         return receiverNames[receiverId]

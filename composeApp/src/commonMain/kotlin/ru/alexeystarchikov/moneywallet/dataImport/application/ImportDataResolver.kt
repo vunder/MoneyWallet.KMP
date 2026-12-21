@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.displayName
 import kotlin.uuid.Uuid
 
 class ImportDataResolver private constructor(
@@ -48,13 +49,22 @@ class ImportDataResolver private constructor(
         if (name.isNullOrBlank())
             return null
 
-        val receiver = receivers.find { it.name.equals(name, true) } ?: run {
-            val newReceiver = Receiver(id = Uuid.new(), name = name, fullName = name)
-            database.receiverDao.add(newReceiver)
-            receivers.add(newReceiver)
-            newReceiver
+        val known = receivers.find { it.displayName.equals(name, true) }
+            // Files exported before the receivers hierarchy have short names
+            ?: receivers.find { it.name.equals(name, true) }
+        if (known != null)
+            return known.id
+
+        var parent: Receiver? = null
+        for (part in name.split(":").filter { it.isNotBlank() }) {
+            parent = receivers.find { it.parentId == parent?.id && it.name.equals(part, true) }
+                ?: Receiver(part, parent).also {
+                    it.id = Uuid.new()
+                    database.receiverDao.add(it)
+                    receivers.add(it)
+                }
         }
-        return receiver.id
+        return parent?.id
     }
 
     suspend fun resolveProjectId(name: String?, database: IMoneyWalletDatabase): Uuid? {

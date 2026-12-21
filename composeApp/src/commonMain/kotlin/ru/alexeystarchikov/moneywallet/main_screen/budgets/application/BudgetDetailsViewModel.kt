@@ -356,7 +356,7 @@ class BudgetDetailsViewModel(
                 Account.Name AS AccountName,
                 Account.Type AS AccountType,
                 Account.CurrencyCurrencyID AS AccountCurrencyID,
-                Receiver.Name AS ReceiverName,
+                COALESCE(Receiver.FullName, Receiver.Name) AS ReceiverName,
                 Category.FullName AS CategoryName,
                 Project.FullName AS ProjectName,
                 OtherAccount.Name AS OtherAccountName,
