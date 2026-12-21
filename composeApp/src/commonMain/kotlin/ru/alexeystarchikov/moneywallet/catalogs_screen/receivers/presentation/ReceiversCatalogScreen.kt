@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.domain.possibleParentsOf
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -22,8 +23,10 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
         EditReceiverDialog(
             n = "",
             d = "",
-            onConfirm = { name, description ->
-                viewModel.add(name, description) {
+            parentId = null,
+            possibleParents = remember(uiState) { uiState.receivers.possibleParentsOf(null) },
+            onConfirm = { name, description, parentId ->
+                viewModel.add(name, description, parentId) {
                     newReceiverDialog = false
                 }
             },
@@ -35,11 +38,14 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
         EditReceiverDialog(
             n = receiver2Edit!!.name,
             d = receiver2Edit!!.description ?: "",
-            onConfirm = { name, description ->
+            parentId = receiver2Edit!!.parentId,
+            possibleParents = remember(uiState, receiver2Edit) { uiState.receivers.possibleParentsOf(receiver2Edit?.id) },
+            onConfirm = { name, description, parentId ->
                 viewModel.update(
                     id = receiver2Edit!!.id,
                     name = name,
-                    description = description
+                    description = description,
+                    parentId = parentId
                 )
                 receiver2Edit = null
             },

@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
@@ -259,7 +260,7 @@ abstract class TransactionEditViewModelBase(
         .map { it?.toUUID() }
         .map {
             if (it != null)
-                database.receiverDao.get(it)?.name
+                database.receiverDao.get(it)?.displayName
             else
                 null
         }

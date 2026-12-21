@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.displayName
 import kotlin.uuid.Uuid
 
 @Composable
@@ -146,7 +147,7 @@ fun ReceiversSelectDialog(
                 }
 
                 items(
-                    items = receivers.filter { it.name.contains(searchText, true) },
+                    items = receivers.filter { it.displayName.contains(searchText, true) },
                     key = { it.id }) { item ->
                     Row(
                         modifier = Modifier
@@ -171,7 +172,7 @@ fun ReceiversSelectDialog(
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = item.name
+                            text = item.displayName
                         )
                     }
                 }

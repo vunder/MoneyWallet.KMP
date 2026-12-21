@@ -64,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogCo
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
+import ru.alexeystarchikov.moneywallet.domain.possibleParentsOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
@@ -477,10 +478,12 @@ fun EntryProviderScope<NavKey>.transactionEditNavigation(
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
         val transactionEditViewModel = editorViewModel()
 
+        val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
+
         EditReceiverDialog(
-            "", "",
-            onConfirm = { name, description ->
-                receiversViewModel.add(name, description) { receiver ->
+            "", "", null, remember(uiState) { uiState.receivers.possibleParentsOf(null) },
+            onConfirm = { name, description, parentId ->
+                receiversViewModel.add(name, description, parentId) { receiver ->
                     transactionEditViewModel.setReceiverId(receiver.id)
                     navigator.popBackStack(
                         TransactionEditRoutes.Editor::class,

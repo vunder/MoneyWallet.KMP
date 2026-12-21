@@ -606,6 +606,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="receiver_edit_receiver">Editace příjemce</string>
     <string name="receiver_name">Jméno</string>
     <string name="receiver_description">Popis</string>
+    <string name="receiver_parent">Nadřazený příjemce</string>
 
     <!-- Project editor -->
     <string name="project_new_project">New project</string>
@@ -643,7 +644,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="catalogs_tags">Tags</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
-    <string name="receiver_delete_message">Deleting receiver "%1$s" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_message">Smazáním příjemce "%1$s" se jeho platby a podřízení příjemci přesunou k nadřazenému příjemci. Pokud žádný nemá, příjemce se v těchto platbách vymaže.</string>
     <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_delete">Delete</string>
     <string name="category_delete_title">Deleting category</string>

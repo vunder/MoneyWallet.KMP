@@ -49,7 +49,7 @@ class ImportDataResolver private constructor(
             return null
 
         val receiver = receivers.find { it.name.equals(name, true) } ?: run {
-            val newReceiver = Receiver(id = Uuid.new(), name = name)
+            val newReceiver = Receiver(id = Uuid.new(), name = name, fullName = name)
             database.receiverDao.add(newReceiver)
             receivers.add(newReceiver)
             newReceiver

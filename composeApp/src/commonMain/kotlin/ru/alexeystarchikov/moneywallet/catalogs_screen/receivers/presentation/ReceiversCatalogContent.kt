@@ -27,6 +27,7 @@ import moneywallet.composeapp.generated.resources.baseline_add_24
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.domain.treeLevel
 
 @Composable
 fun ReceiversCatalogContent(
@@ -45,7 +46,8 @@ fun ReceiversCatalogContent(
     ) { contentPadding ->
         val groups = remember(receivers) {
             receivers.groupBy {
-                if (it.name.first().isLetter()) it.name.first().toString() else "#"
+                // By the root name, so children stay with their parent
+                it.fullName.firstOrNull()?.takeIf(Char::isLetter)?.toString() ?: "#"
             }
         }
         LazyColumn(modifier = Modifier) {
@@ -83,7 +85,9 @@ fun ReceiversCatalogContent(
                             .animateItem()
                     ) {
                         Text(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = (it.treeLevel * 16).dp),
                             text = it.name,
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = 18.sp

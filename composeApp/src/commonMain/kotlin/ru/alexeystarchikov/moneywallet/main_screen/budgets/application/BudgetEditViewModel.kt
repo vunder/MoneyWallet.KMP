@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -281,7 +282,7 @@ class BudgetEditViewModel(
                 val set = receivers.toSet()
                 database.receiverDao.all().filter { set.contains(it.id) }
             }
-            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + list.map { it.name }
+            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + list.map { it.displayName }
         }
     }
         .map { it.joinToString(", ") }

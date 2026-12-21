@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
+import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -47,13 +49,16 @@ class ReceiversViewModelUnitTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         daoMock = mock {
-            every { all } returns flowOf(emptyList())
+            every { getStructured() } returns flowOf(emptyList())
             every { getAll(any()) } returns flowOf(emptyList())
+            everySuspend { get(any<Uuid>()) } returns null
+            everySuspend { getChildren(any()) } returns emptyList()
             everySuspend { update(any()) } returns Unit
             everySuspend { delete(any()) } returns Unit
         }
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { receiverDao } returns daoMock
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body() }
         }
 
         preferenceAccessorMock = mock {
@@ -83,7 +88,7 @@ class ReceiversViewModelUnitTest {
     fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
         sut.uiState.firstOrNull()
 
-        verify { daoMock.all }
+        verify { daoMock.getStructured() }
     }
 
     @Test
@@ -91,7 +96,6 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("foo")
         sut.uiState.firstOrNull()
 
-        verify(VerifyMode.not) { daoMock.all }
         verify { daoMock.getAll("foo*") }
     }
 
@@ -101,26 +105,26 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("")
         sut.uiState.firstOrNull()
 
-        verify { daoMock.all }
+        verify { daoMock.getStructured() }
     }
 
     @Test
     fun `update should call dao without description when description is empty`() = runTest {
-        sut.update(Uuid.random(), "name", "").join()
+        sut.update(Uuid.random(), "name", "", null).join()
 
         verifySuspend { daoMock.update(matches { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao without description when description is blank`() = runTest {
-        sut.update(Uuid.random(), "name", "").join()
+        sut.update(Uuid.random(), "name", "", null).join()
 
         verifySuspend { daoMock.update(matches { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao`() = runTest {
-        sut.update(Uuid.random(), "name", "foo").join()
+        sut.update(Uuid.random(), "name", "foo", null).join()
 
         verifySuspend { daoMock.update(matches { it.name == "name" && it.description == "foo" }) }
     }
@@ -230,7 +234,7 @@ class ReceiversViewModelUnitTest {
     @Test
     fun `uiState should map receivers to simple models`() = runTest {
         val id = Uuid.random()
-        every { daoMock.all } returns flowOf(listOf(Receiver(name = "foo").apply { this.id = id }))
+        every { daoMock.getStructured() } returns flowOf(listOf(ReceiverWithLevel(level = 0, name = "foo").apply { this.id = id }))
 
         val result = sut.uiState.first()
 

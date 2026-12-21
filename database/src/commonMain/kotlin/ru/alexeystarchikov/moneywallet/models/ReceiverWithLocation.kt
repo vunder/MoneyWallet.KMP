@@ -15,6 +15,9 @@ data class ReceiverWithLocation(
     @ColumnInfo(name = "Name")
     var name: String? = null,
 
+    @ColumnInfo(name = "FullName")
+    var fullName: String? = null,
+
     @ColumnInfo(name = "Description")
     var description: String? = null,
 

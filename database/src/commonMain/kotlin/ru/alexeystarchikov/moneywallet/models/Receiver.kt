@@ -9,13 +9,13 @@ import androidx.room3.PrimaryKey
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.uuid.Uuid
 
 @Serializable
 @Entity(
     tableName = "Receiver",
     indices = [
+        Index(name = "ReceiverIndex", value = ["ParentReceiverReceiverID"]),
         Index(name = "ReceiverIdIndex", value = ["ReceiverID"])
     ]
 )
@@ -40,7 +40,7 @@ data class Receiver(
     var parentId: Uuid? = null
 ) : SyncModel() {
     @Ignore
-    constructor(name: String) : this(id = emptyGuid(), name = name)
+    constructor(name: String) : this(name, null)
 
     @Ignore
     constructor(name: String, parent: Receiver?) : this() {
@@ -49,7 +49,7 @@ data class Receiver(
         fullName = if (parent == null) {
             name
         } else {
-            parent.fullName + ":" + name
+            parent.displayName + ":" + name
         }
     }
 
@@ -61,3 +61,7 @@ data class Receiver(
 
     override fun hashCode(): Int = super.hashCode()
 }
+
+/** [Receiver.fullName] is empty when the receiver came from a client or a server that does not know about it */
+val Receiver.displayName: String
+    get() = fullName ?: name
