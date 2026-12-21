@@ -127,7 +127,7 @@ object Triggers {
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_update AFTER UPDATE ON Account BEGIN DELETE FROM AccountFts WHERE id = old.AccountID; INSERT INTO AccountFts(id, Name) VALUES(new.AccountID, new.Name); END")
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_delete AFTER DELETE ON Account BEGIN DELETE FROM AccountFts WHERE id = old.AccountID; END")
         // Receiver
-        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_insert AFTER INSERT ON Receiver BEGIN INSERT INTO ReceiverFts(id, Name) VALUES(new.ReceiverID, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_insert AFTER INSERT ON Receiver BEGIN INSERT INTO ReceiverFts(id, Name, FullName) VALUES(new.ReceiverID, COALESCE(new.FullName, new.Name)); END")
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_update AFTER UPDATE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; INSERT INTO ReceiverFts(id, Name) VALUES(new.ReceiverID, new.Name); END")
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_delete AFTER DELETE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; END")
         // Tag
@@ -182,7 +182,7 @@ object Triggers {
 
     private fun txFtsTextFromNew(): String =
         "COALESCE(new.Memo,'') || ' ' || COALESCE(new.Contact,'') || ' ' || COALESCE(new.Number,'') || " +
-        "' ' || COALESCE((SELECT r.Name FROM Receiver r WHERE r.ReceiverID=new.ReceiverReceiverID),'') || " +
+                "' ' || COALESCE((SELECT r.FullName FROM Receiver r WHERE r.ReceiverID=new.ReceiverReceiverID),'') || " +
         "' ' || COALESCE((SELECT c.FullName FROM Category c WHERE c.CategoryID=new.CategoryCategoryID),'') || " +
         "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=new.ProjectProjectID),'') || " +
         "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=new.AccountAccountID),'') || " +
@@ -192,7 +192,7 @@ object Triggers {
 
     private fun txFtsTextFromT(): String =
         "COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') || " +
-        "' ' || COALESCE((SELECT r.Name FROM Receiver r WHERE r.ReceiverID=t.ReceiverReceiverID),'') || " +
+                "' ' || COALESCE((SELECT r.FullName FROM Receiver r WHERE r.ReceiverID=t.ReceiverReceiverID),'') || " +
         "' ' || COALESCE((SELECT c.FullName FROM Category c WHERE c.CategoryID=t.CategoryCategoryID),'') || " +
         "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=t.ProjectProjectID),'') || " +
         "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=t.AccountAccountID),'') || " +

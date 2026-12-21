@@ -9,6 +9,7 @@ import androidx.room3.PrimaryKey
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.uuid.Uuid
 
 @Serializable
@@ -28,19 +29,29 @@ data class Receiver(
     @ColumnInfo(name = "Name")
     var name: String = "",
 
-    //    public String getFullName() {
-    //        return mFullName;
-    //    }
-    //    public void setFullName(String fullName) {
-    //        mFullName = fullName;
-    //    }
-    //    @ColumnInfo(name = "FullName")
-    //    private String mFullName;
+    @ColumnInfo(name = "FullName")
+    var fullName: String? = null,
+
     @ColumnInfo(name = "Description")
-    var description: String? = null
+    var description: String? = null,
+
+    @Serializable(with = UuidSerializer::class)
+    @ColumnInfo(name = "ParentReceiverReceiverID")
+    var parentId: Uuid? = null
 ) : SyncModel() {
     @Ignore
     constructor(name: String) : this(id = emptyGuid(), name = name)
+
+    @Ignore
+    constructor(name: String, parent: Receiver?) : this() {
+        this.name = name
+        parentId = parent?.id
+        fullName = if (parent == null) {
+            name
+        } else {
+            parent.fullName + ":" + name
+        }
+    }
 
     override fun equals(other: Any?): Boolean {
         if (other == null) return false
