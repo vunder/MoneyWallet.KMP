@@ -32,6 +32,9 @@ interface WorkDao {
     @Query("SELECT * FROM Work WHERE Status!=0 AND Name=:name ORDER BY StartDate DESC LIMIT 1")
     suspend fun lastTaskWorkSingle(name: String): Work?
 
+    @Query("SELECT * FROM Work WHERE Status=1 AND Name=:name ORDER BY StartDate DESC LIMIT 1")
+    fun lastSuccessfulTaskWork(name: String): Flow<Work?>
+
     @ColumnTypeConverters(DateTypeConverter::class)
     @Query("SELECT StartDate FROM Work WHERE Name=:name AND Status<>0 ORDER BY StartDate DESC LIMIT 1")
     suspend fun getLastRun(name: String): LocalDateTime?
