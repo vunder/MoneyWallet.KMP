@@ -1,0 +1,1 @@
+Nové nastavení „Použít datum při výběru“: datum v kalendáři vyberete jedním klepnutím, bez OK

@@ -219,6 +219,13 @@ class ApplicationPreferenceAccessorImpl(
     override val extendedPreferencesFlow: Flow<Boolean> = _preferences.data
         .map { it[APP_EXTENDED_PREFERENCES] ?: false }
 
+    override val applyDateOnSelectionFlow: Flow<Boolean> = _preferences.data
+        .map { it[APPLY_DATE_ON_SELECTION] ?: platform.isDesktop }
+
+    override suspend fun setApplyDateOnSelection(value: Boolean) {
+        _preferences.edit { it[APPLY_DATE_ON_SELECTION] = value }
+    }
+
     override suspend fun setTransactionOperations(value: TransactionOperations) {
         _preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
     }
@@ -383,6 +390,7 @@ class ApplicationPreferenceAccessorImpl(
             intPreferencesKey("yearly_values_on_dashboard_month")
         val APP_EXTENDED_PREFERENCES =
             booleanPreferencesKey("application_extended_preferences")
+        val APPLY_DATE_ON_SELECTION = booleanPreferencesKey("apply_date_on_selection")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
         val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
         val DASHBOARD_CHART_MODE = stringPreferencesKey("dashboard_chart_mode")

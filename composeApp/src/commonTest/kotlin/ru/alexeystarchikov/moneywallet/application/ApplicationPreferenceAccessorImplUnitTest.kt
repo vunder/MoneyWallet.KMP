@@ -85,6 +85,37 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     }
 
     @Test
+    fun `applyDateOnSelectionFlow should be on by default only on desktop`() = runTest {
+        listOf(false, true).forEach { isDesktop ->
+            every { platformMock.isDesktop } returns isDesktop
+
+            assertEquals(isDesktop, sut.applyDateOnSelectionFlow.first())
+        }
+    }
+
+    @Test
+    fun `setApplyDateOnSelection should override the platform default`() = runTest {
+        listOf(false, true).forEach { isDesktop ->
+            every { platformMock.isDesktop } returns isDesktop
+
+            sut.setApplyDateOnSelection(!isDesktop)
+
+            assertEquals(!isDesktop, sut.applyDateOnSelectionFlow.first())
+        }
+    }
+
+    @Test
+    fun `applyDateOnSelection should not be in the backup and should survive a restore`() = runTest {
+        sut.setApplyDateOnSelection(true)
+
+        val backup = sut.backup()
+        sut.restore(emptyList())
+
+        assertTrue(backup.isEmpty())
+        assertTrue(sut.applyDateOnSelectionFlow.first())
+    }
+
+    @Test
     fun `whatsNewSeenVersionFlow should be null by default`() = runTest {
         assertEquals(null, sut.whatsNewSeenVersionFlow.first())
     }

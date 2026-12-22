@@ -22,6 +22,8 @@ import moneywallet.composeapp.generated.resources.baseline_app_settings_alt_24
 import moneywallet.composeapp.generated.resources.baseline_color_lens_24
 import moneywallet.composeapp.generated.resources.baseline_language_24
 import moneywallet.composeapp.generated.resources.baseline_schema_24
+import moneywallet.composeapp.generated.resources.prefs_app_apply_date_on_selection
+import moneywallet.composeapp.generated.resources.prefs_app_apply_date_on_selection_description
 import moneywallet.composeapp.generated.resources.prefs_app_balance_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_extended_preferences
@@ -66,6 +68,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
     val listDetail = viewModel.listDetail.collectAsState()
+    val applyDateOnSelection = viewModel.applyDateOnSelection.collectAsState()
 
     Column(
         modifier = modifier
@@ -108,6 +111,13 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
             description = stringResource(Res.string.prefs_app_list_detail_description),
             state = listDetail,
             onClick = { viewModel.setListDetail(!listDetail.value) }
+        )
+
+        SettingsSwitch(
+            name = stringResource(Res.string.prefs_app_apply_date_on_selection),
+            description = stringResource(Res.string.prefs_app_apply_date_on_selection_description),
+            state = applyDateOnSelection,
+            onClick = { viewModel.setApplyDateOnSelection(!applyDateOnSelection.value) }
         )
 
         PrefsDivider()

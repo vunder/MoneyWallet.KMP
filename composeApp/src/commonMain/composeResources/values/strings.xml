@@ -785,6 +785,8 @@ Or you can restore all data from server</string>
     <string name="app_update_download">Download</string>
     <string name="prefs_app_list_detail">Two-pane layout (beta)</string>
     <string name="prefs_app_list_detail_description">On wide screens, open details next to the list</string>
+    <string name="prefs_app_apply_date_on_selection">Apply date on selection</string>
+    <string name="prefs_app_apply_date_on_selection_description">A click on a day in the calendar applies the date without OK</string>
     <string name="list_detail_feedback_title">How do you like the two-pane layout?</string>
     <string name="list_detail_feedback_text">On wide screens, details now open next to the list. You can turn this off in Settings.</string>
     <string name="list_detail_feedback_like">Like it</string>
