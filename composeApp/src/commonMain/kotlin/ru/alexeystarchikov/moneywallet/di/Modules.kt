@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.FileKitSaveFileDialog
 import ru.alexeystarchikov.moneywallet.application.ListDetailExperimentAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
@@ -55,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
-import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
@@ -136,8 +134,14 @@ val sharedModule = module {
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
-    singleOf(::FileKitSaveFileDialog).bind<SaveFileDialog>()
-    single { TempFileSaver(dialog = get(), crashLogger = get()) }
+    single {
+        TempFileSaver(
+            dialog = get(),
+            databasePreferences = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
 //    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()

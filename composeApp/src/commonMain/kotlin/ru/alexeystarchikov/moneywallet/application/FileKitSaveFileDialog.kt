@@ -7,10 +7,11 @@ import io.github.vinceglb.filekit.dialogs.openFileSaver
 import io.github.vinceglb.filekit.write
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
+import ru.alexeystarchikov.moneywallet.domain.SavedFileKind
 import ru.alexeystarchikov.moneywallet.helpers.nameWithoutExtension
 
 class FileKitSaveFileDialog : SaveFileDialog {
-    override suspend fun saveCopy(source: Path): Boolean {
+    override suspend fun saveCopy(source: Path, kind: SavedFileKind): Boolean {
         val target = FileKit.openFileSaver(
             suggestedName = source.nameWithoutExtension,
             defaultExtension = source.name.substringAfterLast('.'),

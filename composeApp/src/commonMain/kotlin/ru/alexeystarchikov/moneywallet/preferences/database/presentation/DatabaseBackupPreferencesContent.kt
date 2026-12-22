@@ -67,9 +67,9 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.SavedFileKind
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -85,7 +85,6 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.TempFileSaver
-import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import kotlin.uuid.Uuid
@@ -104,8 +103,6 @@ fun DatabaseBackupPreferencesContent() {
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
         val fileManager = koinInject<FileManager>()
         val syncPreferences = koinInject<SynchronizationPreferenceAccessor>()
-        val databasePreferences = koinInject<DatabasePreferenceAccessor>()
-        val timeService = koinInject<TimeService>()
         val crashLogger = koinInject<CrashLogger>()
         val tempFileSaver = koinInject<TempFileSaver>()
         val snackbar = LocalSnackbarHostState.current
@@ -125,8 +122,6 @@ fun DatabaseBackupPreferencesContent() {
                             storageProvider = storageProvider,
                             fileManager = fileManager,
                             syncEnabled = syncPreferences.syncEnabledFlow.first(),
-                            databasePreferenceAccessor = databasePreferences,
-                            timeService = timeService,
                             crashLogger = crashLogger,
                             tempFileSaver = tempFileSaver
                         ) { error ->
@@ -372,8 +367,6 @@ private suspend fun backupToOtherApp(
     storageProvider: CustomReportStorageProvider,
     fileManager: FileManager,
     syncEnabled: Boolean,
-    databasePreferenceAccessor: DatabasePreferenceAccessor,
-    timeService: TimeService,
     crashLogger: CrashLogger,
     tempFileSaver: TempFileSaver,
     onError: (String) -> Unit
@@ -430,13 +423,7 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    if (tempFileSaver.save(outfile, "Error saving backup")) {
-        try {
-            databasePreferenceAccessor.setLastBackupDate(timeService.getLocalDateTime())
-        } catch (ex: Exception) {
-            crashLogger.logError(ex, "DatabaseBackupPreferencesContent.backupToOtherApp")
-        }
-    }
+    tempFileSaver.save(outfile, SavedFileKind.Backup)
 }
 
 @Preview

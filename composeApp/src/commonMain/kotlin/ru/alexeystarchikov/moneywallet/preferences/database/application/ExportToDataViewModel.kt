@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.dataExport.buildExcelDataExporter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.SavedFileKind
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -431,8 +432,9 @@ class ExportToDataViewModel(
     /** Offers the exported file for saving once, however many times the UI asks for it. */
     fun saveExportedFile(completed: DataExportState.ExportCompleted) {
         if (_dataExportStateFlow.compareAndSet(completed, DataExportState.None))
-            viewModelScope.launch {
-                tempFileSaver.save(completed.file, "Error saving file")
+            // Not viewModelScope: Android may destroy the screen while the save dialog is open
+            CoroutineScope(Dispatchers.Main).launch {
+                tempFileSaver.save(completed.file, SavedFileKind.Export)
             }
     }
 

@@ -66,10 +66,12 @@ class ExportToDataViewModelDbTest {
             },
             crashLogger = mock(MockMode.autofill),
             tempFileSaver = TempFileSaver(
-                dialog = {
-                    offeredFiles.add(it)
+                dialog = { file, _ ->
+                    offeredFiles.add(file)
                     dialogResult.await()
                 },
+                databasePreferences = mock(MockMode.autofill),
+                timeService = mock(MockMode.autofill),
                 crashLogger = mock(MockMode.autofill),
                 showError = {}
             )
@@ -87,12 +89,7 @@ class ExportToDataViewModelDbTest {
     @Test
     fun `completed export should be offered for saving once and stay pending until the dialog closes`() {
         runBlocking {
-            viewModel.launchCsvExport()
-            val completed = withTimeout(30.seconds) {
-                viewModel.dataExportState.first {
-                    it is DataExportState.ExportCompleted || it is DataExportState.ExportError
-                }
-            } as DataExportState.ExportCompleted
+            val completed = exportToCsv()
 
             viewModel.saveExportedFile(completed)
             viewModel.saveExportedFile(completed)
@@ -105,5 +102,28 @@ class ExportToDataViewModelDbTest {
 
             assertFalse(File(completed.file.toString()).exists())
         }
+    }
+
+    @Test
+    fun `leaving the export screen should not abort a pending save`() {
+        runBlocking {
+            val completed = exportToCsv()
+            viewModel.saveExportedFile(completed)
+
+            viewModel.viewModelScope.cancel()
+
+            assertTrue(File(completed.file.toString()).exists())
+            dialogResult.complete(true)
+            assertFalse(File(completed.file.toString()).exists())
+        }
+    }
+
+    private suspend fun exportToCsv(): DataExportState.ExportCompleted {
+        viewModel.launchCsvExport()
+        return withTimeout(30.seconds) {
+            viewModel.dataExportState.first {
+                it is DataExportState.ExportCompleted || it is DataExportState.ExportError
+            }
+        } as DataExportState.ExportCompleted
     }
 }
