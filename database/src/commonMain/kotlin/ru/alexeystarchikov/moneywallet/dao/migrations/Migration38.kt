@@ -27,7 +27,9 @@ object Migration38 {
 
             createReceiverTriggers(connection)
             createTransactionFtsTriggers(connection)
-            addColumnsToSyncTrigger(connection)
+            addColumnsToSyncTrigger(connection, "Receiver", listOf("FullName", "ParentReceiverReceiverID"))
+            // Migration36 columns: Budget triggers provisioned before it miss them (#168)
+            addColumnsToSyncTrigger(connection, "Budget", listOf("PeriodStart", "PeriodEnd"))
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
@@ -47,20 +49,21 @@ object Migration38 {
      * The sync library tracks an update only when one of the columns listed in its trigger has changed, and it does not
      * recreate an existing trigger. Runs after the prefill: every client fills the same values, no need to upload them.
      */
-    private fun addColumnsToSyncTrigger(connection: SQLiteConnection) {
-        val sql = connection.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='$SYNC_TRIGGER'")
+    private fun addColumnsToSyncTrigger(connection: SQLiteConnection, table: String, columns: List<String>) {
+        val trigger = "${table}_update_trigger"
+        val sql = connection.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='$trigger'")
             .use { if (it.step()) it.getText(0) else return }
-        if (sql.contains("[new].[ParentReceiverReceiverID]")) return
-        val newColumns = listOf("FullName", "ParentReceiverReceiverID").joinToString("") {
+        val missing = columns.filterNot { sql.contains("[new].[$it]") }
+        if (missing.isEmpty()) return
+        val newColumns = missing.joinToString("") {
             "IFNULL(NULLIF([old].[$it], [new].[$it]), NULLIF([new].[$it], [old].[$it])) IS NOT NULL\n\t OR "
         }
-        connection.execSQL("DROP TRIGGER `$SYNC_TRIGGER`")
+        connection.execSQL("DROP TRIGGER `$trigger`")
         // If the trigger looks different, leave it dropped: the library creates a missing one on the next sync
         if (FIRST_CONDITION.containsMatchIn(sql))
             connection.execSQL(FIRST_CONDITION.replace(sql) { it.groupValues[1] + newColumns + it.groupValues[2] })
     }
 
-    private const val SYNC_TRIGGER = "Receiver_update_trigger"
     private val FIRST_CONDITION = Regex("(AND \\(\\s*)(IFNULL\\()")
 
     private fun createReceiverTriggers(connection: SQLiteConnection) {
