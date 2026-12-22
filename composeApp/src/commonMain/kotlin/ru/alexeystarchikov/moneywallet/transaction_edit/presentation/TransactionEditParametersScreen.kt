@@ -2,13 +2,10 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
@@ -33,9 +29,8 @@ import moneywallet.composeapp.generated.resources.splits_reset_ask
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -145,32 +140,11 @@ fun TransactionEditParametersScreen(
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = date.value.value.date.toEpochMilliseconds()
+        AppDatePickerDialog(
+            initialDate = date.value.value.date,
+            onDateSelected = viewModel::setDate,
+            onDismiss = { requestDate = false }
         )
-        DatePickerDialog(
-            onDismissRequest = { requestDate = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        requestDate = false
-                        viewModel.setDate(
-                            LocalDate.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
-                        )
-                    },
-                    enabled = dateState.selectedDateMillis != null
-                ) {
-                    Text(stringResource(Res.string.dialog_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { requestDate = false }) {
-                    Text(stringResource(Res.string.dialog_cancel))
-                }
-            }
-        ) {
-            DatePicker(state = dateState)
-        }
     }
 
     var requestTime by remember { mutableStateOf(false) }

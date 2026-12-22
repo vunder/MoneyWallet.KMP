@@ -85,6 +85,40 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     }
 
     @Test
+    fun `applyDateOnSelectionFlow should be off by default`() = runTest {
+        assertFalse(sut.applyDateOnSelectionFlow.first())
+    }
+
+    @Test
+    fun `setApplyDateOnSelection should keep the value`() = runTest {
+        listOf(true, false).forEach { value ->
+            sut.setApplyDateOnSelection(value)
+
+            assertEquals(value, sut.applyDateOnSelectionFlow.first())
+        }
+    }
+
+    @Test
+    fun `applyDateOnSelection should be restored from the backup`() = runTest {
+        sut.setApplyDateOnSelection(true)
+        val backup = sut.backup()
+        sut.setApplyDateOnSelection(false)
+
+        sut.restore(backup)
+
+        assertTrue(sut.applyDateOnSelectionFlow.first())
+    }
+
+    @Test
+    fun `restore should reset applyDateOnSelection when the backup does not have it`() = runTest {
+        sut.setApplyDateOnSelection(true)
+
+        sut.restore(emptyList())
+
+        assertFalse(sut.applyDateOnSelectionFlow.first())
+    }
+
+    @Test
     fun `whatsNewSeenVersionFlow should be null by default`() = runTest {
         assertEquals(null, sut.whatsNewSeenVersionFlow.first())
     }

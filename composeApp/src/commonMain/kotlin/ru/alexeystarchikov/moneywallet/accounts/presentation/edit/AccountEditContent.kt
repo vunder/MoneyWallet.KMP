@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -24,9 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +59,6 @@ import moneywallet.composeapp.generated.resources.account_edit_name
 import moneywallet.composeapp.generated.resources.account_edit_state
 import moneywallet.composeapp.generated.resources.baseline_clear_24
 import moneywallet.composeapp.generated.resources.baseline_date_range_24
-import moneywallet.composeapp.generated.resources.dialog_cancel
-import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -73,12 +67,11 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
@@ -369,66 +362,18 @@ fun AccountEditContent(
             var requestEndDate by remember { mutableStateOf(false) }
 
             if (requestStartDate) {
-                val dateState =
-                    rememberDatePickerState(
-                        initialSelectedDateMillis = startDate.date.date.toEpochMilliseconds()
-                    )
-                DatePickerDialog(
-                    onDismissRequest = { requestStartDate = false },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                requestStartDate = false
-                                onStartDateChange(
-                                    LocalDate.fromEpochMilliseconds(
-                                        dateState.selectedDateMillis ?: 0
-                                    )
-                                )
-                            },
-                            enabled = dateState.selectedDateMillis != null
-                        ) {
-                            Text(stringResource(Res.string.dialog_ok))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { requestStartDate = false }) {
-                            Text(stringResource(Res.string.dialog_cancel))
-                        }
-                    }
-                ) {
-                    DatePicker(state = dateState)
-                }
+                AppDatePickerDialog(
+                    initialDate = startDate.date.date,
+                    onDateSelected = onStartDateChange,
+                    onDismiss = { requestStartDate = false }
+                )
             }
             if (requestEndDate) {
-                val dateState =
-                    rememberDatePickerState(
-                        initialSelectedDateMillis = endDate.date.date.toEpochMilliseconds()
-                    )
-                DatePickerDialog(
-                    onDismissRequest = { requestEndDate = false },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                requestEndDate = false
-                                onEndDateChange(
-                                    LocalDate.fromEpochMilliseconds(
-                                        dateState.selectedDateMillis ?: 0
-                                    )
-                                )
-                            },
-                            enabled = dateState.selectedDateMillis != null
-                        ) {
-                            Text(stringResource(Res.string.dialog_ok))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { requestEndDate = false }) {
-                            Text(stringResource(Res.string.dialog_cancel))
-                        }
-                    }
-                ) {
-                    DatePicker(state = dateState)
-                }
+                AppDatePickerDialog(
+                    initialDate = endDate.date.date,
+                    onDateSelected = onEndDateChange,
+                    onDismiss = { requestEndDate = false }
+                )
             }
 
             Column(modifier = Modifier.fillMaxWidth()) {

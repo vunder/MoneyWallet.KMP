@@ -1,1 +1,2 @@
+• New setting "Apply date on selection": pick a date in the calendar with one tap, without OK
 • Amount editor: numpad ENTER now confirms the amount like the OK button

@@ -66,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
 import ru.alexeystarchikov.moneywallet.navigation.screenInfo
 import ru.alexeystarchikov.moneywallet.navigation.topEntries
+import ru.alexeystarchikov.moneywallet.presentation.LocalApplyDateOnSelection
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
@@ -249,9 +250,14 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
 
         AppRateDialogWrapper(startupDialogs)
 
+        val applyDateOnSelectionFlow =
+            koinInject<ApplicationPreferenceAccessor>().applyDateOnSelectionFlow
+        val applyDateOnSelection by applyDateOnSelectionFlow
+            .collectAsState(initial = false)
         CompositionLocalProvider(
             LocalSubscriptionHelper provides localSubscriptionHelper,
-            LocalSnackbarHostState provides snackbarHostState
+            LocalSnackbarHostState provides snackbarHostState,
+            LocalApplyDateOnSelection provides applyDateOnSelection
         ) {
             val securityPreferenceAccessor = koinInject<SecurityPreferenceAccessor>()
             val passwordProtection = runBlocking {

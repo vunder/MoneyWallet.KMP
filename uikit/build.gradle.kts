@@ -58,6 +58,7 @@ kotlin {
 
         commonMain {
             dependencies {
+                implementation(project(":core"))
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
                 api(libs.compose.runtime)

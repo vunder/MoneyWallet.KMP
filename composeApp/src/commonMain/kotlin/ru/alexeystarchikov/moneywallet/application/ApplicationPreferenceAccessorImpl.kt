@@ -54,6 +54,9 @@ class ApplicationPreferenceAccessorImpl(
             data[TRANSACTION_OPERATIONS]?.let {
                 Option("application.transactionoperations", it.toString())
             },
+            data[APPLY_DATE_ON_SELECTION]?.let {
+                Option("application.applydateonselection", it.toString())
+            },
 
             data[LAST_USED_CATEGORY_ID]?.let {
                 Option("application.lastusedcategoryid", it)
@@ -109,6 +112,9 @@ class ApplicationPreferenceAccessorImpl(
             options.firstOrNull { it.name == "application.transactionoperations" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_OPERATIONS] = it.value!!.toInt() }
                 ?: run { data.safeDelete(TRANSACTION_OPERATIONS) }
+            options.firstOrNull { it.name == "application.applydateonselection" && !it.value.isNullOrBlank() }
+                ?.let { data[APPLY_DATE_ON_SELECTION] = it.value.toBoolean() }
+                ?: run { data.safeDelete(APPLY_DATE_ON_SELECTION) }
 
             options.firstOrNull { it.name == "application.lastusedcategoryid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_CATEGORY_ID] = it.value!! }
@@ -218,6 +224,13 @@ class ApplicationPreferenceAccessorImpl(
 
     override val extendedPreferencesFlow: Flow<Boolean> = _preferences.data
         .map { it[APP_EXTENDED_PREFERENCES] ?: false }
+
+    override val applyDateOnSelectionFlow: Flow<Boolean> = _preferences.data
+        .map { it[APPLY_DATE_ON_SELECTION] ?: false }
+
+    override suspend fun setApplyDateOnSelection(value: Boolean) {
+        _preferences.edit { it[APPLY_DATE_ON_SELECTION] = value }
+    }
 
     override suspend fun setTransactionOperations(value: TransactionOperations) {
         _preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
@@ -383,6 +396,7 @@ class ApplicationPreferenceAccessorImpl(
             intPreferencesKey("yearly_values_on_dashboard_month")
         val APP_EXTENDED_PREFERENCES =
             booleanPreferencesKey("application_extended_preferences")
+        val APPLY_DATE_ON_SELECTION = booleanPreferencesKey("apply_date_on_selection")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
         val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
         val DASHBOARD_CHART_MODE = stringPreferencesKey("dashboard_chart_mode")

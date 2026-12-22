@@ -6,4 +6,6 @@
     <string name="account_picker_clear_search">Очистить поиск</string>
     <string name="account_picker_ok">OK</string>
     <string name="account_picker_cancel">Отмена</string>
+    <string name="date_picker_ok">OK</string>
+    <string name="date_picker_cancel">Отмена</string>
 </resources>
