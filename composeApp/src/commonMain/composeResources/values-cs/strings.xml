@@ -191,10 +191,10 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the automatic run</string>
     <string name="prefs_database_check_not_available_without_accounts">Database check not available since there are no accounts</string>
-    <string name="prefs_database_backup_select_target_title">Save database backup to…</string>
+    <string name="prefs_database_backup_select_target_title">Uložit zálohu databáze do…</string>
     <string-array name="prefs_database_backup_target">
-        <item>cloud storage</item>
-        <item>file</item>
+        <item>cloudového úložiště</item>
+        <item>souboru</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Automatically back up</string>
     <string name="prefs_database_backup_period">Backup period</string>
