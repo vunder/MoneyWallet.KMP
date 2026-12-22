@@ -253,7 +253,7 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
         val applyDateOnSelectionFlow =
             koinInject<ApplicationPreferenceAccessor>().applyDateOnSelectionFlow
         val applyDateOnSelection by applyDateOnSelectionFlow
-            .collectAsState(initial = currentPlatform.isDesktop)
+            .collectAsState(initial = false)
         CompositionLocalProvider(
             LocalSubscriptionHelper provides localSubscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState,

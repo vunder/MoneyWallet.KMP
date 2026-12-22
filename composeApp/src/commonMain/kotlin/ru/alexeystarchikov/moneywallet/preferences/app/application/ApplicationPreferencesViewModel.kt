@@ -86,7 +86,7 @@ class ApplicationPreferencesViewModel(
     }
 
     val applyDateOnSelection = preferenceAccessor.applyDateOnSelectionFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, platform.isDesktop)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setApplyDateOnSelection(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setApplyDateOnSelection(value)

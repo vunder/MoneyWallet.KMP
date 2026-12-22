@@ -65,7 +65,6 @@ fun AppDatePickerDialog(
  * DatePicker writes [selectedDateMillis] only on user input, so opening the dialog or switching months
  * reports nothing. Typed dates are not reported either: they still need "OK".
  */
-@OptIn(ExperimentalMaterial3Api::class)
 private class ApplyOnSelectionState(
     private val state: DatePickerState,
     private val onSelected: (Long) -> Unit

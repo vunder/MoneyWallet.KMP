@@ -220,7 +220,7 @@ class ApplicationPreferenceAccessorImpl(
         .map { it[APP_EXTENDED_PREFERENCES] ?: false }
 
     override val applyDateOnSelectionFlow: Flow<Boolean> = _preferences.data
-        .map { it[APPLY_DATE_ON_SELECTION] ?: platform.isDesktop }
+        .map { it[APPLY_DATE_ON_SELECTION] ?: false }
 
     override suspend fun setApplyDateOnSelection(value: Boolean) {
         _preferences.edit { it[APPLY_DATE_ON_SELECTION] = value }
