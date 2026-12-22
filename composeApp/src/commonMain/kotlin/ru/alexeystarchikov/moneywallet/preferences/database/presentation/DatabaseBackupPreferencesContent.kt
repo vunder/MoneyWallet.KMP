@@ -79,6 +79,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.nameWithoutExtension
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -429,7 +430,7 @@ private suspend fun backupToOtherApp(
     }
 
     val file = FileKit.openFileSaver(
-        suggestedName = outfile.name,
+        suggestedName = outfile.nameWithoutExtension,
         defaultExtension = "sqlite",
         dialogSettings = FileKitDialogSettings.createDefault()
     )

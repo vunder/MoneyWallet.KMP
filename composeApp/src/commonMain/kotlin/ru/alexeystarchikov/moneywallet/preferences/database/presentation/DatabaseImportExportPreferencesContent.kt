@@ -45,6 +45,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
+import ru.alexeystarchikov.moneywallet.helpers.nameWithoutExtension
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
@@ -162,7 +163,7 @@ fun DatabaseImportExportPreferencesContent(
 
             CoroutineScope(Dispatchers.IO).launch {
                 val file = FileKit.openFileSaver(
-                    suggestedName = state.file.name,
+                    suggestedName = state.file.nameWithoutExtension,
                     defaultExtension = type,
                     dialogSettings = FileKitDialogSettings.createDefault()
                 )
