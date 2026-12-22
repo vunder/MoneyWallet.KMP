@@ -372,7 +372,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_all_accounts">All accounts</string>
     <string name="prefs_database_export_csv_start_date">Start date</string>
     <string name="prefs_database_export_csv_end_date">End date</string>
-    <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Fields order</string>
     <string name="prefs_database_export_csv_error">Error while exporting data to CSV. Please contact support\n%1$s</string>
     <string name="prefs_database_export_csv_data_format">Data format</string>

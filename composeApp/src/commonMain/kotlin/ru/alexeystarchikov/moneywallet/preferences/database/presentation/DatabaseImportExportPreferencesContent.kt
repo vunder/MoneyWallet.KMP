@@ -11,12 +11,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.openFileSaver
+import io.github.vinceglb.filekit.write
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
+import kotlinx.io.files.SystemFileSystem
+import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_import_export_24
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_error
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_all
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_single_account
-import moneywallet.composeapp.generated.resources.prefs_database_export_csv_select_target_title
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_summary
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_title
 import moneywallet.composeapp.generated.resources.prefs_database_export_excel_error
@@ -32,8 +42,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
@@ -142,17 +153,36 @@ fun DatabaseImportExportPreferencesContent(
 
         is DataExportState.ExportCompleted -> {
             snackbarHostState.currentSnackbarData?.dismiss()
-            val appServices = koinInject<AppServices>()
+            val crashLogger = koinInject<CrashLogger>()
             val state = exportState as DataExportState.ExportCompleted
             val type = when (state.exportType) {
-                ExportType.CsvExport -> "text/csv"
-                ExportType.ExcelExport -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ExportType.CsvExport -> "csv"
+                ExportType.ExcelExport -> "xlsx"
             }
-            appServices.shareFile(
-                fullPath = state.file.toString(),
-                title = stringResource(Res.string.prefs_database_export_csv_select_target_title),
-                mediaType = type
-            )
+
+            CoroutineScope(Dispatchers.IO).launch {
+                val file = FileKit.openFileSaver(
+                    suggestedName = state.file.name,
+                    defaultExtension = type,
+                    dialogSettings = FileKitDialogSettings.createDefault()
+                )
+                try {
+                    file?.write(PlatformFile(state.file))
+                    SystemFileSystem.delete(state.file)
+                } catch (ex: Throwable) {
+                    GlobalBus.post(
+                        ToastMessageEvent(
+                            "Error saving file\n" + (ex.message ?: ""),
+                            ToastMessageEvent.ToastDurationType.SHORT
+                        )
+                    )
+                    crashLogger.logError(
+                        ex,
+                        "DatabaseImportExportPreferencesContent.DataExportState.ExportCompleted"
+                    )
+                }
+            }
+
             exportViewModel.finishExport()
         }
 

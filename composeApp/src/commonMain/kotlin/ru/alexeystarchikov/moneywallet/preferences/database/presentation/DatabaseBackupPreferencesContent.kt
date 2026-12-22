@@ -31,6 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.openFileSaver
+import io.github.vinceglb.filekit.write
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -40,6 +45,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_upload_24
 import moneywallet.composeapp.generated.resources.baseline_login_24
@@ -55,7 +61,6 @@ import moneywallet.composeapp.generated.resources.prefs_database_section_backup
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -66,11 +71,12 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -84,6 +90,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import kotlin.uuid.Uuid
@@ -101,8 +108,9 @@ fun DatabaseBackupPreferencesContent() {
         val reportEnumerator = getKoin().get<ReportEnumerator>()
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
         val fileManager = koinInject<FileManager>()
-        val appServices = koinInject<AppServices>()
         val syncPreferences = koinInject<SynchronizationPreferenceAccessor>()
+        val databasePreferences = koinInject<DatabasePreferenceAccessor>()
+        val timeService = koinInject<TimeService>()
         val crashLogger = koinInject<CrashLogger>()
         val snackbar = LocalSnackbarHostState.current
 
@@ -120,9 +128,9 @@ fun DatabaseBackupPreferencesContent() {
                             reportEnumerator = reportEnumerator,
                             storageProvider = storageProvider,
                             fileManager = fileManager,
-                            appServices = appServices,
                             syncEnabled = syncPreferences.syncEnabledFlow.first(),
-                            launchScope = coroutineScope,
+                            databasePreferenceAccessor = databasePreferences,
+                            timeService = timeService,
                             crashLogger = crashLogger
                         ) { error ->
                             coroutineScope.launch {
@@ -362,9 +370,9 @@ private suspend fun backupToOtherApp(
     reportEnumerator: ReportEnumerator,
     storageProvider: CustomReportStorageProvider,
     fileManager: FileManager,
-    appServices: AppServices,
     syncEnabled: Boolean,
-    launchScope: CoroutineScope,
+    databasePreferenceAccessor: DatabasePreferenceAccessor,
+    timeService: TimeService,
     crashLogger: CrashLogger,
     onError: (String) -> Unit
 ) {
@@ -420,11 +428,24 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    launchScope.launch {
-        appServices.shareFile(
-            fullPath = outfile.toString(),
-            title = getString(Res.string.prefs_database_backup_select_target_title)
+    val file = FileKit.openFileSaver(
+        suggestedName = outfile.name,
+        defaultExtension = "sqlite",
+        dialogSettings = FileKitDialogSettings.createDefault()
+    )
+    try {
+        file?.write(PlatformFile(outfile))
+        if (file != null)
+            databasePreferenceAccessor.setLastBackupDate(timeService.getLocalDateTime())
+        SystemFileSystem.delete(outfile)
+    } catch (ex: Throwable) {
+        GlobalBus.post(
+            ToastMessageEvent(
+                "Error saving backup\n" + (ex.message ?: ""),
+                ToastMessageEvent.ToastDurationType.SHORT
+            )
         )
+        crashLogger.logError(ex, "DatabaseBackupPreferencesContent.backupToOtherApp")
     }
 }
 

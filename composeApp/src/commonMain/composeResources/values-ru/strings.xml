@@ -364,7 +364,6 @@
     <string name="prefs_database_export_csv_all_accounts">Все счета</string>
     <string name="prefs_database_export_csv_start_date">С</string>
     <string name="prefs_database_export_csv_end_date">По</string>
-    <string name="prefs_database_export_csv_select_target_title">Отправить csv файл в…</string>
     <string name="prefs_database_export_csv_fields_order">Порядок полей</string>
     <string name="prefs_database_export_csv_error">Ошибка экспорта в CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_csv_data_format">Формат данных</string>
