@@ -85,22 +85,16 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     }
 
     @Test
-    fun `applyDateOnSelectionFlow should be on by default only on desktop`() = runTest {
-        listOf(false, true).forEach { isDesktop ->
-            every { platformMock.isDesktop } returns isDesktop
-
-            assertEquals(isDesktop, sut.applyDateOnSelectionFlow.first())
-        }
+    fun `applyDateOnSelectionFlow should be off by default`() = runTest {
+        assertFalse(sut.applyDateOnSelectionFlow.first())
     }
 
     @Test
-    fun `setApplyDateOnSelection should override the platform default`() = runTest {
-        listOf(false, true).forEach { isDesktop ->
-            every { platformMock.isDesktop } returns isDesktop
+    fun `setApplyDateOnSelection should keep the value`() = runTest {
+        listOf(true, false).forEach { value ->
+            sut.setApplyDateOnSelection(value)
 
-            sut.setApplyDateOnSelection(!isDesktop)
-
-            assertEquals(!isDesktop, sut.applyDateOnSelectionFlow.first())
+            assertEquals(value, sut.applyDateOnSelectionFlow.first())
         }
     }
 

@@ -6,7 +6,6 @@ interface Platform {
     /** Device model, blank when the platform cannot tell. */
     val deviceName: String
     val platform: String
-    val isDesktop: Boolean get() = false
 
     val language: String
     val country: String
