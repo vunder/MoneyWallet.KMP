@@ -105,6 +105,7 @@ class DatabaseBackupProcessorUnitTest {
 
         verifySuspend(exactly(3)) { uploader.uploadBytesToSession(any(), any(), any(), any(), any()) }
         verifySuspend { preferences.setAutoBackupFailures(0) }
+        verifySuspend { preferences.setLastBackupDate(LocalDateTime(2026, 12, 2, 10, 20, 30)) }
         assertFalse(SystemFileSystem.exists(backupFile))
     }
 
@@ -134,6 +135,7 @@ class DatabaseBackupProcessorUnitTest {
         assertEquals(BackupOutcome.QuotaError, process())
 
         verifySuspend(not) { uploader.createUploadSession(any(), any()) }
+        verifySuspend(not) { preferences.setLastBackupDate(any()) }
         verifySuspend { notifier.quotaError(any(), any()) }
         assertFalse(SystemFileSystem.exists(backupFile))
     }
@@ -155,6 +157,7 @@ class DatabaseBackupProcessorUnitTest {
         assertEquals(BackupOutcome.Retry, process())
 
         verifySuspend(exactly(4)) { uploader.uploadBytesToSession(any(), any(), any(), any(), any()) }
+        verifySuspend(not) { preferences.setLastBackupDate(any()) }
         verifySuspend { uploader.cancelUploadSession("https://upload/session") }
         assertFalse(SystemFileSystem.exists(backupFile))
     }

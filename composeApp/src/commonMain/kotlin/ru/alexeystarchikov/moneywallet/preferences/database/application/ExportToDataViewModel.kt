@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
 class ExportToDataViewModel(
@@ -56,7 +57,8 @@ class ExportToDataViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory,
     private val fileManager: FileManager,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val tempFileSaver: TempFileSaver
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
@@ -426,7 +428,13 @@ class ExportToDataViewModel(
         }
     }
 
-    fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
+    /** Offers the exported file for saving once, however many times the UI asks for it. */
+    fun saveExportedFile(completed: DataExportState.ExportCompleted) {
+        if (_dataExportStateFlow.compareAndSet(completed, DataExportState.None))
+            viewModelScope.launch {
+                tempFileSaver.save(completed.file, "Error saving file")
+            }
+    }
 
     fun getPath(path: Path): String =
         (path.parent?.let { getPath(it) + SystemPathSeparator } ?: "") + path.name

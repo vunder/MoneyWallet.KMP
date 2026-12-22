@@ -17,6 +17,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -139,10 +140,14 @@ class DatabasePreferencesViewModel(
         backupJob.launchPeriodically(value.days)
     }
 
-    val lastFinishedWorkFlow =
-        workDb.workDao.lastTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")//BackupWorker::class.java.name)
-            .map { lastFinishedWork ->
-                lastFinishedWork?.let {
+    // Backups made before the date was stored are only known from the Android work log
+    val lastBackupDateFlow =
+        combine(
+            dbPreferenceAccessor.lastBackupDateFlow,
+            workDb.workDao.lastSuccessfulTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")
+        ) { stored, work -> stored ?: work?.startDate }
+            .map { date ->
+                date?.let {
                     LocalDateTime.Format {
                         day()
                         char(' ')
@@ -156,7 +161,7 @@ class DatabasePreferencesViewModel(
                         char(':')
                         second()
                     }
-                        .format(it.startDate)
+                        .format(it)
                 }
             }
 

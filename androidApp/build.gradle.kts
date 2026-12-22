@@ -236,6 +236,7 @@ dependencies {
     implementation(libs.navigation3.runtime)
 
     implementation(libs.startup.runtime)
+    implementation(libs.filekit.dialogs.compose)
 
     // Koin (IoC)
     implementation(libs.koin.android)

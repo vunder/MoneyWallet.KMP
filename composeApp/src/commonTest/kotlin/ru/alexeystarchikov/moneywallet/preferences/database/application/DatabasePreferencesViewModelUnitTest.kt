@@ -420,22 +420,36 @@ class DatabasePreferencesViewModelUnitTest {
     }
 
     @Test
-    fun `lastFinishedWorkFlow should format start date of the last backup`() = runTest {
-        every { platformMock.getShortMonthNames() } returns (1..12).map { "month$it" }
-        every {
-            workDaoMock.lastTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")
-        } returns flowOf(Work(startDate = LocalDateTime(2024, 3, 5, 14, 7, 9)))
-        createSut()
+    fun `lastBackupDateFlow should format the stored date`() = runTest {
+        givenBackupDates(
+            stored = LocalDateTime(2026, 12, 2, 10, 20, 30),
+            workLog = LocalDateTime(2024, 3, 5, 14, 7, 9)
+        )
 
-        assertEquals("05 month3 2024 14:07:09", sut.lastFinishedWorkFlow.first())
+        assertEquals("02 month12 2026 10:20:30", sut.lastBackupDateFlow.first())
     }
 
     @Test
-    fun `lastFinishedWorkFlow should be null when there was no backup`() = runTest {
-        every { workDaoMock.lastTaskWork(any()) } returns flowOf(null)
-        createSut()
+    fun `lastBackupDateFlow should fall back to the work log when no date is stored`() = runTest {
+        givenBackupDates(stored = null, workLog = LocalDateTime(2024, 3, 5, 14, 7, 9))
 
-        assertNull(sut.lastFinishedWorkFlow.first())
+        assertEquals("05 month3 2024 14:07:09", sut.lastBackupDateFlow.first())
+    }
+
+    @Test
+    fun `lastBackupDateFlow should be null when there was no backup`() = runTest {
+        givenBackupDates(stored = null, workLog = null)
+
+        assertNull(sut.lastBackupDateFlow.first())
+    }
+
+    private fun givenBackupDates(stored: LocalDateTime?, workLog: LocalDateTime?) {
+        every { platformMock.getShortMonthNames() } returns (1..12).map { "month$it" }
+        every { databasePrefsAccessorMock.lastBackupDateFlow } returns flowOf(stored)
+        every {
+            workDaoMock.lastSuccessfulTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")
+        } returns flowOf(workLog?.let { Work(startDate = it) })
+        createSut()
     }
 
     private suspend fun initCloudStorage(states: Flow<AuthState>): Boolean {

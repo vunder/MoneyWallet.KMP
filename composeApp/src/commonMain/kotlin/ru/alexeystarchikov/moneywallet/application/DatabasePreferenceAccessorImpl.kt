@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -91,6 +92,13 @@ class DatabasePreferenceAccessorImpl(
     override val autoBackupFailuresFlow: Flow<Int> = _preferences.data
         .map { it[DATABASE_AUTO_BACKUP_FAILURES] ?: 0 }
 
+    override suspend fun setLastBackupDate(value: LocalDateTime) {
+        _preferences.edit { it[LAST_BACKUP_DATE] = value.toString() }
+    }
+
+    override val lastBackupDateFlow: Flow<LocalDateTime?> = _preferences.data
+        .map { it[LAST_BACKUP_DATE]?.let(LocalDateTime.Formats.ISO::parseOrNull) }
+
     override suspend fun setAutoRunDatabaseCheck(value: Boolean) {
         _preferences.edit { it[AUTORUN_DATABASE_CHECK] = value }
     }
@@ -116,6 +124,7 @@ class DatabasePreferenceAccessorImpl(
         val DATABASE_AUTO_BACKUP_PERIOD = stringPreferencesKey("auto_backup_period")
         val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = stringPreferencesKey("auto_backup_auth_provider")
         val DATABASE_AUTO_BACKUP_FAILURES = intPreferencesKey("auto_backup_failures")
+        val LAST_BACKUP_DATE = stringPreferencesKey("last_backup_date")
         val RESET_DATABASE_SETTINGS = stringPreferencesKey("clear_database")
 
         const val DATABASE_PREFS_NAME = "DatabasePreferences"
