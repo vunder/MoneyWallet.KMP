@@ -1,3 +1,2 @@
 • New setting "Apply date on selection": pick a date in the calendar with one tap, without OK
 • Amount editor: numpad ENTER now confirms the amount like the OK button
-• Fixed: a backup or export could be saved as an empty file if the screen was rotated or the app was closed by the system

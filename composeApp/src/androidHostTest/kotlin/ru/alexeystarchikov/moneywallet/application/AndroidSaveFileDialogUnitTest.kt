@@ -144,6 +144,29 @@ class AndroidSaveFileDialogUnitTest {
     }
 
     @Test
+    fun `saves waiting for the same activity should open their dialogs one by one`() = runTest {
+        val process = Process()
+        val export = File(dir, "export.csv").apply { writeText("export") }
+        val exportTarget = File(dir, "chosen.csv")
+        val activity = AndroidSaveFileDialog.Host { opened.add(it) }
+        val backupSaved = process.save(this, SavedFileKind.Backup)
+        val exportSaved = async(Dispatchers.Main) {
+            process.saver.save(Path(export.path), SavedFileKind.Export)
+        }
+
+        process.dialog.attach(activity)
+        assertEquals(listOf(SavedFileKind.Backup), opened.map { it.kind })
+        process.dialog.onResult(opened[0], target.path, process.saver)
+        process.dialog.attach(activity)
+        process.dialog.onResult(opened[1], exportTarget.path, process.saver)
+
+        assertTrue(backupSaved.await())
+        assertTrue(exportSaved.await())
+        assertEquals("content", target.readText())
+        assertEquals("export", exportTarget.readText())
+    }
+
+    @Test
     fun `failure to open the dialog should show an error and delete the temp file`() = runTest {
         val process = Process()
         process.dialog.attach { throw IOException("no file picker") }

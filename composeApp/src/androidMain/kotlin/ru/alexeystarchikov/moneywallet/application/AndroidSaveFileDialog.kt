@@ -35,7 +35,7 @@ class AndroidSaveFileDialog(
             val result = CompletableDeferred<String?>()
             waiting[source] = result
             try {
-                host.filterNotNull().first().open(PendingSave(source, kind))
+                openDialog(PendingSave(source, kind))
                 result.await()
             } finally {
                 waiting.remove(source)
@@ -43,6 +43,22 @@ class AndroidSaveFileDialog(
         } ?: return false
         writeCopy(source, target)
         return true
+    }
+
+    /** A host opens one dialog per attach, i.e. per resume: it can keep only one pending save. */
+    private suspend fun openDialog(pending: PendingSave) {
+        while (true) {
+            val current = host.filterNotNull().first()
+            if (!host.compareAndSet(current, null)) continue
+            try {
+                current.open(pending)
+            } catch (ex: Throwable) {
+                // No dialog was opened, so the activity stays resumed and can open another one
+                host.compareAndSet(null, current)
+                throw ex
+            }
+            return
+        }
     }
 
     fun attach(host: Host) {

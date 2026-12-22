@@ -49,8 +49,8 @@ class SaveFileDialogHost(
     override fun onPause(owner: LifecycleOwner) = dialog.detach(this)
 
     override fun open(pending: PendingSave) {
-        this.pending = pending
         launcher.launch(pending.file.name)
+        this.pending = pending
     }
 
     private fun onResult(target: Uri?) {
@@ -98,9 +98,12 @@ class SaveFileDialogHost(
 /** Writes a copy of [source] to the document [target] created by the system save dialog. */
 suspend fun writeToDocument(context: Context, source: Path, target: String) {
     withContext(Dispatchers.IO) {
-        // "t": the user may have chosen to overwrite a longer file
-        val output = context.contentResolver.openOutputStream(target.toUri(), "wt")
-            ?: throw IOException("Can't open the chosen file")
-        output.use { out -> File(source.toString()).inputStream().use { it.copyTo(out) } }
+        // The source first: if it is missing, a file chosen for overwriting must stay untouched
+        File(source.toString()).inputStream().use { input ->
+            // "t": the user may have chosen to overwrite a longer file
+            val output = context.contentResolver.openOutputStream(target.toUri(), "wt")
+                ?: throw IOException("Can't open the chosen file")
+            output.use { input.copyTo(it) }
+        }
     }
 }
