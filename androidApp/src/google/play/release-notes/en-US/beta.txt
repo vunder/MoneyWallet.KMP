@@ -1,0 +1,1 @@
+• Amount editor: numpad ENTER now confirms the amount like the OK button
