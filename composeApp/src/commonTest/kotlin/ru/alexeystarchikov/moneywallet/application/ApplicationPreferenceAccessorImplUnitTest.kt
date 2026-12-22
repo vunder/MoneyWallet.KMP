@@ -99,14 +99,23 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     }
 
     @Test
-    fun `applyDateOnSelection should not be in the backup and should survive a restore`() = runTest {
+    fun `applyDateOnSelection should be restored from the backup`() = runTest {
+        sut.setApplyDateOnSelection(true)
+        val backup = sut.backup()
+        sut.setApplyDateOnSelection(false)
+
+        sut.restore(backup)
+
+        assertTrue(sut.applyDateOnSelectionFlow.first())
+    }
+
+    @Test
+    fun `restore should reset applyDateOnSelection when the backup does not have it`() = runTest {
         sut.setApplyDateOnSelection(true)
 
-        val backup = sut.backup()
         sut.restore(emptyList())
 
-        assertTrue(backup.isEmpty())
-        assertTrue(sut.applyDateOnSelectionFlow.first())
+        assertFalse(sut.applyDateOnSelectionFlow.first())
     }
 
     @Test

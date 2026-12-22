@@ -54,6 +54,9 @@ class ApplicationPreferenceAccessorImpl(
             data[TRANSACTION_OPERATIONS]?.let {
                 Option("application.transactionoperations", it.toString())
             },
+            data[APPLY_DATE_ON_SELECTION]?.let {
+                Option("application.applydateonselection", it.toString())
+            },
 
             data[LAST_USED_CATEGORY_ID]?.let {
                 Option("application.lastusedcategoryid", it)
@@ -109,6 +112,9 @@ class ApplicationPreferenceAccessorImpl(
             options.firstOrNull { it.name == "application.transactionoperations" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_OPERATIONS] = it.value!!.toInt() }
                 ?: run { data.safeDelete(TRANSACTION_OPERATIONS) }
+            options.firstOrNull { it.name == "application.applydateonselection" && !it.value.isNullOrBlank() }
+                ?.let { data[APPLY_DATE_ON_SELECTION] = it.value.toBoolean() }
+                ?: run { data.safeDelete(APPLY_DATE_ON_SELECTION) }
 
             options.firstOrNull { it.name == "application.lastusedcategoryid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_CATEGORY_ID] = it.value!! }
