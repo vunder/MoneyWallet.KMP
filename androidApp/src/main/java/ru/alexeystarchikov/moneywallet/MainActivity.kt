@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.dialogs.init
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -102,6 +104,8 @@ class MainActivity : ComposableActivityBase() {
             overridePendingTransition(0, 0)
         }
         super.onCreate(savedInstanceState)
+        // Dialogs opened outside of Compose need the activity
+        FileKit.init(this)
     }
 
     @Deprecated("")
