@@ -31,11 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.vinceglb.filekit.FileKit
-import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
-import io.github.vinceglb.filekit.dialogs.openFileSaver
-import io.github.vinceglb.filekit.write
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -45,7 +40,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
-import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_upload_24
 import moneywallet.composeapp.generated.resources.baseline_login_24
@@ -77,10 +71,8 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.nameWithoutExtension
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -92,6 +84,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
@@ -114,6 +107,7 @@ fun DatabaseBackupPreferencesContent() {
         val databasePreferences = koinInject<DatabasePreferenceAccessor>()
         val timeService = koinInject<TimeService>()
         val crashLogger = koinInject<CrashLogger>()
+        val tempFileSaver = koinInject<TempFileSaver>()
         val snackbar = LocalSnackbarHostState.current
 
         BackupDialog(
@@ -133,7 +127,8 @@ fun DatabaseBackupPreferencesContent() {
                             syncEnabled = syncPreferences.syncEnabledFlow.first(),
                             databasePreferenceAccessor = databasePreferences,
                             timeService = timeService,
-                            crashLogger = crashLogger
+                            crashLogger = crashLogger,
+                            tempFileSaver = tempFileSaver
                         ) { error ->
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
@@ -380,6 +375,7 @@ private suspend fun backupToOtherApp(
     databasePreferenceAccessor: DatabasePreferenceAccessor,
     timeService: TimeService,
     crashLogger: CrashLogger,
+    tempFileSaver: TempFileSaver,
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
@@ -434,24 +430,12 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    val file = FileKit.openFileSaver(
-        suggestedName = outfile.nameWithoutExtension,
-        defaultExtension = "sqlite",
-        dialogSettings = FileKitDialogSettings.createDefault()
-    )
-    try {
-        file?.write(PlatformFile(outfile))
-        if (file != null)
+    if (tempFileSaver.save(outfile, "Error saving backup")) {
+        try {
             databasePreferenceAccessor.setLastBackupDate(timeService.getLocalDateTime())
-        SystemFileSystem.delete(outfile)
-    } catch (ex: Throwable) {
-        GlobalBus.post(
-            ToastMessageEvent(
-                "Error saving backup\n" + (ex.message ?: ""),
-                ToastMessageEvent.ToastDurationType.SHORT
-            )
-        )
-        crashLogger.logError(ex, "DatabaseBackupPreferencesContent.backupToOtherApp")
+        } catch (ex: Exception) {
+            crashLogger.logError(ex, "DatabaseBackupPreferencesContent.backupToOtherApp")
+        }
     }
 }
 

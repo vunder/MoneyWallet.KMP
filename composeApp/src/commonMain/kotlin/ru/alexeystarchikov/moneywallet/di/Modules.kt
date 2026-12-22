@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.FileKitSaveFileDialog
 import ru.alexeystarchikov.moneywallet.application.ListDetailExperimentAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
@@ -54,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
@@ -93,6 +95,7 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
@@ -133,6 +136,8 @@ val sharedModule = module {
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
+    singleOf(::FileKitSaveFileDialog).bind<SaveFileDialog>()
+    single { TempFileSaver(dialog = get(), crashLogger = get()) }
 //    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()

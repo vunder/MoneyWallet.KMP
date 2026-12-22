@@ -11,17 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
-import io.github.vinceglb.filekit.FileKit
-import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
-import io.github.vinceglb.filekit.dialogs.openFileSaver
-import io.github.vinceglb.filekit.write
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.launch
-import kotlinx.io.files.SystemFileSystem
-import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_import_export_24
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_error
@@ -40,12 +29,8 @@ import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.nameWithoutExtension
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
@@ -154,37 +139,10 @@ fun DatabaseImportExportPreferencesContent(
 
         is DataExportState.ExportCompleted -> {
             snackbarHostState.currentSnackbarData?.dismiss()
-            val crashLogger = koinInject<CrashLogger>()
             val state = exportState as DataExportState.ExportCompleted
-            val type = when (state.exportType) {
-                ExportType.CsvExport -> "csv"
-                ExportType.ExcelExport -> "xlsx"
+            LaunchedEffect(state) {
+                exportViewModel.saveExportedFile(state)
             }
-
-            CoroutineScope(Dispatchers.IO).launch {
-                val file = FileKit.openFileSaver(
-                    suggestedName = state.file.nameWithoutExtension,
-                    defaultExtension = type,
-                    dialogSettings = FileKitDialogSettings.createDefault()
-                )
-                try {
-                    file?.write(PlatformFile(state.file))
-                    SystemFileSystem.delete(state.file)
-                } catch (ex: Throwable) {
-                    GlobalBus.post(
-                        ToastMessageEvent(
-                            "Error saving file\n" + (ex.message ?: ""),
-                            ToastMessageEvent.ToastDurationType.SHORT
-                        )
-                    )
-                    crashLogger.logError(
-                        ex,
-                        "DatabaseImportExportPreferencesContent.DataExportState.ExportCompleted"
-                    )
-                }
-            }
-
-            exportViewModel.finishExport()
         }
 
         is DataExportState.ExportError -> {
