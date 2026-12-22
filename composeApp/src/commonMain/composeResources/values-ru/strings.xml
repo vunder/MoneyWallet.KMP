@@ -114,10 +114,10 @@
     <string name="prefs_security_incorrect_pin">Неверный ПИН</string>
     <string name="prefs_security_pins_not_equal">ПИНы не совпадают</string>
     <string name="prefs_app_description">Общие настройки приложений</string>
-    <string name="prefs_database_backup_select_target_title">Отправить архив базы данных в…</string>
+    <string name="prefs_database_backup_select_target_title">Сохранить архив базы данных в…</string>
     <string-array name="prefs_database_backup_target">
         <item>облачное хранилище</item>
-        <item>другое приложение…</item>
+        <item>файл</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Автоматическая архивация</string>
     <string name="prefs_database_backup_period">Период архивации</string>
@@ -312,6 +312,7 @@
     <string name="prefs_database_section_backup">Архивация</string>
     <string name="prefs_backup">Архивация</string>
     <string name="prefs_backup_description">Создать архивную копию базы данных</string>
+    <string name="prefs_backup_last_date">Последняя архивация: %1$s</string>
     <string name="prefs_database_section_restoring">Восстановление</string>
     <string name="prefs_restore">Восстановить</string>
     <string name="prefs_restore_description">Восстановить базу данных из файла архива</string>

@@ -52,6 +52,7 @@ import moneywallet.composeapp.generated.resources.baseline_login_24
 import moneywallet.composeapp.generated.resources.baseline_logout_24
 import moneywallet.composeapp.generated.resources.prefs_backup
 import moneywallet.composeapp.generated.resources.prefs_backup_description
+import moneywallet.composeapp.generated.resources.prefs_backup_last_date
 import moneywallet.composeapp.generated.resources.prefs_database_backup_auto_backup
 import moneywallet.composeapp.generated.resources.prefs_database_backup_period
 import moneywallet.composeapp.generated.resources.prefs_database_backup_period_titles
@@ -182,14 +183,14 @@ fun DatabaseBackupPreferencesContent() {
             }
         )
 
-        BackupComponent {
-            isDialogShown = true
-        }
+        val lastBackupDate by viewModel.lastBackupDateFlow.collectAsState(initial = null)
+        BackupComponent(
+            lastBackupDate = lastBackupDate,
+            onClick = { isDialogShown = true }
+        )
 
-        val lastBackupDate = viewModel.lastBackupDateFlow.collectAsState(initial = null)
         AutoBackupComponent(
             value = autoBackup,
-            lastBackupDate = lastBackupDate,
             onChange = viewModel::setAutoBackup
         )
 
@@ -203,10 +204,16 @@ fun DatabaseBackupPreferencesContent() {
 }
 
 @Composable
-fun BackupComponent(onClick: () -> Unit) {
+fun BackupComponent(
+    lastBackupDate: String?,
+    onClick: () -> Unit
+) {
     SettingsClickable(
         name = stringResource(Res.string.prefs_backup),
-        description = stringResource(Res.string.prefs_backup_description),
+        description = listOfNotNull(
+            stringResource(Res.string.prefs_backup_description),
+            lastBackupDate?.let { stringResource(Res.string.prefs_backup_last_date, it) }
+        ).joinToString("\n"),
         onClick = onClick
     )
 }
@@ -281,12 +288,10 @@ fun BackupDialog(
 @Composable
 fun AutoBackupComponent(
     value: State<Boolean>,
-    lastBackupDate: State<String?>,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         name = stringResource(Res.string.prefs_database_backup_auto_backup),
-        description = if (value.value) lastBackupDate.value else null,
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -462,7 +467,7 @@ private fun PreviewBackupDialog() {
 @Composable
 private fun PreviewBackupComponent() {
     AppTheme {
-        BackupComponent {}
+        BackupComponent(lastBackupDate = "02 Dec 2026 10:20:30", onClick = {})
     }
 }
 
@@ -472,7 +477,6 @@ private fun PreviewAutoBackupComponent() {
     AppTheme {
         AutoBackupComponent(
             value = remember { mutableStateOf(true) },
-            lastBackupDate = remember { mutableStateOf("") },
             onChange = {}
         )
     }
