@@ -2,13 +2,10 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,15 +13,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.flow.first
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.SplitText
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.dialog_ok
@@ -33,13 +30,13 @@ import moneywallet.composeapp.generated.resources.splits_reset_ask
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,9 +53,11 @@ fun TransactionEditParametersScreen(
     val date = viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
     val amountText = viewModel.amountText.collectAsState()
-    val category = viewModel.category.collectAsState()
+    val category by viewModel.category.collectAsState()
+    val categoryText = rememberUpdatedState(category?.displayText())
     val receiver = viewModel.receiverName.collectAsState()
-    val project = viewModel.project.collectAsState()
+    val project by viewModel.project.collectAsState()
+    val projectText = rememberUpdatedState(project?.displayText())
     val confirmed = viewModel.confirmed.collectAsState()
     val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
     val useLocation = viewModel.useLocation.collectAsState(initial = false)
@@ -68,7 +67,7 @@ fun TransactionEditParametersScreen(
     val number = viewModel.numberText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
-    val fieldsOrder = viewModel.fieldsOrder.collectAsState()
+    val fieldsOrder by viewModel.fieldsOrder.collectAsState()
 
     val permissionsController = koinInject<PermissionsController>()
 
@@ -113,64 +112,18 @@ fun TransactionEditParametersScreen(
         )
     }
 
-    LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
-        viewModel.setCanReadContacts(permissionsController.hasContactsPermission())
-    }
-    var askedForContacts by rememberSaveable { mutableStateOf(false) }
-    var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(askedForContacts) {
-        if (viewModel.useContacts.first() && askedForContacts && !permissionsController.hasContactsPermission()) {
-            permissionsController.requestContactsPermission(
-                granted = { viewModel.setCanReadContacts(true) },
-                declined = { showRational ->
-                    viewModel.setCanReadContacts(false)
-                    showContactsRationalDialog = showRational
-                }
-            )
-        }
-    }
-    if (showContactsRationalDialog) {
-        ContactsPermissionRationaleDialog(
-            onDismiss = { showContactsRationalDialog = false },
-            onRequest = {
-                showContactsRationalDialog = false
-                permissionsController.requestContactsPermission(
-                    granted = { viewModel.setCanReadContacts(true) },
-                    declined = { viewModel.setCanReadContacts(false) }
-                )
-            },
-            onDeny = { showContactsRationalDialog = false }
-        )
-    }
+    val requestContacts = rememberContactsPermissionRequest(
+        useContacts = viewModel.useContacts,
+        onCanReadContactsChange = viewModel::setCanReadContacts
+    )
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = date.value.value.date.toEpochMilliseconds()
+        AppDatePickerDialog(
+            initialDate = date.value.value.date,
+            onDateSelected = viewModel::setDate,
+            onDismiss = { requestDate = false }
         )
-        DatePickerDialog(
-            onDismissRequest = { requestDate = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        requestDate = false
-                        viewModel.setDate(
-                            LocalDate.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
-                        )
-                    },
-                    enabled = dateState.selectedDateMillis != null
-                ) {
-                    Text(stringResource(Res.string.dialog_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { requestDate = false }) {
-                    Text(stringResource(Res.string.dialog_cancel))
-                }
-            }
-        ) {
-            DatePicker(state = dateState)
-        }
     }
 
     var requestTime by remember { mutableStateOf(false) }
@@ -222,16 +175,24 @@ fun TransactionEditParametersScreen(
         )
     }
 
-    TransactionEditParametersContent(
+    TransactionEditForm(
         modifier = modifier.padding(16.dp),
-        fieldsOrderState = fieldsOrder,
-        isRecurring = isRecurring,
-        date = date,
-        onDateClick = { requestDate = true },
-        onTimeClick = { requestTime = true },
+        mode = EditFormMode.Transaction(
+            isRecurring = isRecurring,
+            date = date,
+            onDateClick = { requestDate = true },
+            onTimeClick = { requestTime = true },
+            canChangeUseLocation = canChangeUseLocation,
+            useLocation = useLocation,
+            onUseLocationChange = viewModel::setUseLocation,
+            numberText = number,
+            onNumberChange = viewModel::setNumber,
+            onGenerateNumber = { viewModel.generateNumber() }
+        ),
+        fieldsOrder = fieldsOrder,
         amountText = amountText,
         onAmountChangeRequest = onAmountChangeRequest,
-        category = category,
+        categoryText = categoryText,
         onCategoryChangeRequest = {
             if (viewModel.hasSplits)
                 actionToClearSplits = onCategoryChangeRequest
@@ -244,7 +205,7 @@ fun TransactionEditParametersScreen(
             else
                 viewModel.clearCategory()
         },
-        receiver = receiver,
+        receiverText = receiver,
         onReceiverChangeRequest = onReceiverChangeRequest,
         onReceiverClear = { viewModel.setReceiverId(null) },
         accountNameText = account.name,
@@ -252,12 +213,9 @@ fun TransactionEditParametersScreen(
         onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = confirmed,
         onConfirmedChange = viewModel::setConfirmed,
-        canChangeUseLocation = canChangeUseLocation,
-        useLocation = useLocation,
-        onUseLocationChange = viewModel::setUseLocation,
         memoText = memo,
         onMemoChange = viewModel::setMemo,
-        project = project,
+        projectText = projectText,
         onProjectChangeRequest = {
             if (viewModel.hasSplits)
                 actionToClearSplits = onProjectSelectRequest
@@ -270,9 +228,6 @@ fun TransactionEditParametersScreen(
             else
                 viewModel.projectId = null
         },
-        numberText = number,
-        onNumberChange = viewModel::setNumber,
-        onGenerateNumber = viewModel::generateNumber,
         contactText = contact,
         onContactChange = viewModel::setContact,
         tags = tags,
@@ -280,6 +235,19 @@ fun TransactionEditParametersScreen(
         onAddTag = viewModel::addTag,
         onRemoveTag = viewModel::removeTag,
         contactSuggestions = contacts,
-        onGetContactSuggestions = { askedForContacts = true }
+        onGetContactSuggestions = requestContacts
     )
+}
+
+@Composable
+private fun CategoryData.displayText(): String = when (this) {
+    is CategoryData.Category -> value.fullName
+    is CategoryData.Transfer -> "[${account.name}]"
+    is CategoryData.Splits -> stringResource(Res.string.SplitText)
+}
+
+@Composable
+private fun ProjectData.displayText(): String = when (this) {
+    is ProjectData.Project -> fullName
+    is ProjectData.Splits -> stringResource(Res.string.SplitText)
 }

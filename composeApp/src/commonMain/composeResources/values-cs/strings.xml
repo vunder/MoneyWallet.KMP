@@ -191,10 +191,10 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the automatic run</string>
     <string name="prefs_database_check_not_available_without_accounts">Database check not available since there are no accounts</string>
-    <string name="prefs_database_backup_select_target_title">Send database backup to…</string>
+    <string name="prefs_database_backup_select_target_title">Uložit zálohu databáze do…</string>
     <string-array name="prefs_database_backup_target">
-        <item>cloud storage</item>
-        <item>other application…</item>
+        <item>cloudového úložiště</item>
+        <item>souboru</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Automatically back up</string>
     <string name="prefs_database_backup_period">Backup period</string>
@@ -308,6 +308,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_database_section_backup">Zálohovat data</string>
     <string name="prefs_backup">Zálohovat data</string>
     <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>
+    <string name="prefs_backup_last_date">Poslední záloha: %1$s</string>
     <string name="prefs_database_section_restoring">Obnova</string>
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
@@ -360,7 +361,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_all_accounts">Všechny účty</string>
     <string name="prefs_database_export_csv_start_date">Od</string>
     <string name="prefs_database_export_csv_end_date">Do</string>
-    <string name="prefs_database_export_csv_select_target_title">Send csv file to…</string>
     <string name="prefs_database_export_csv_fields_order">Pořadí polí</string>
     <string name="prefs_database_export_csv_error">Error while exporting data to CSV. Please contact support\n%1$s</string>
     <string name="prefs_database_export_csv_data_format">Data format</string>
@@ -771,8 +771,10 @@ Or you can restore all data from server</string>
     <string name="app_update_text2">K dispozici je aktualizace %1$s</string>
     <string name="app_update_text3">Stáhnout instalační program aplikace?</string>
     <string name="app_update_download">Stáhnout</string>
-    <string name="prefs_app_list_detail">Dvoupanelové zobrazení (beta)</string>
+    <string name="prefs_app_list_detail">Dvoupanelové zobrazení</string>
     <string name="prefs_app_list_detail_description">Na širokých obrazovkách se podrobnosti otevírají vedle seznamu</string>
+    <string name="prefs_app_apply_date_on_selection">Použít datum při výběru</string>
+    <string name="prefs_app_apply_date_on_selection_description">Kliknutí na den v kalendáři použije datum bez tlačítka OK</string>
     <string name="list_detail_feedback_title">Jak se vám líbí dvoupanelové zobrazení?</string>
     <string name="list_detail_feedback_text">Na širokých obrazovkách se podrobnosti nyní otevírají vedle seznamu. Můžete ho vypnout v Nastavení.</string>
     <string name="list_detail_feedback_like">Líbí se mi</string>

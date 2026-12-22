@@ -34,6 +34,8 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
+import ru.alexeystarchikov.moneywallet.application.AndroidSaveFileDialog
+import ru.alexeystarchikov.moneywallet.application.SaveFileDialogHost
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -57,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.navigation.topEntries
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
@@ -80,6 +83,8 @@ class MainActivity : ComposableActivityBase() {
     private val serverLicenseService: ServerLicenseService by inject()
     private val licenseService: LicenseService by inject()
     private val crashLogger: CrashLogger by inject()
+    private val saveFileDialog: AndroidSaveFileDialog by inject()
+    private val tempFileSaver: TempFileSaver by inject()
     private lateinit var subscriptionHelper: ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
@@ -102,6 +107,7 @@ class MainActivity : ComposableActivityBase() {
             overridePendingTransition(0, 0)
         }
         super.onCreate(savedInstanceState)
+        SaveFileDialogHost(this, saveFileDialog, tempFileSaver)
     }
 
     @Deprecated("")

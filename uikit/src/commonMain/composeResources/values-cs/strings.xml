@@ -6,4 +6,6 @@
     <string name="account_picker_clear_search">Vymazat hledání</string>
     <string name="account_picker_ok">OK</string>
     <string name="account_picker_cancel">Zrušit</string>
+    <string name="date_picker_ok">OK</string>
+    <string name="date_picker_cancel">Zrušit</string>
 </resources>

@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.JVMCrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
+import ru.alexeystarchikov.moneywallet.application.FileKitSaveFileDialog
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
@@ -51,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.domain.UpdateChannelPreference
 import ru.alexeystarchikov.moneywallet.preferences.UpdatesPreferenceSection
@@ -82,6 +84,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 
 actual val platformModule = module {
+    singleOf(::FileKitSaveFileDialog).bind<SaveFileDialog>()
     singleOf(::JVMCrashLogger).bind<CrashLogger>()
     factoryOf(::JVMAppServices).bind<AppServices>()
     factoryOf(::JVMFileManager).bind<FileManager>()

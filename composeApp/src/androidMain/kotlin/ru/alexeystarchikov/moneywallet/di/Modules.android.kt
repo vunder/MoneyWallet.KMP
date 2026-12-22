@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import android.content.Context
 import dev.jordond.connectivity.AndroidConnectivity
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
@@ -37,11 +38,13 @@ import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
 import ru.alexeystarchikov.moneywallet.application.AndroidPermissionsController
+import ru.alexeystarchikov.moneywallet.application.AndroidSaveFileDialog
 import ru.alexeystarchikov.moneywallet.application.AndroidScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
+import ru.alexeystarchikov.moneywallet.application.writeToDocument
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
@@ -65,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -89,6 +93,10 @@ import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpd
 
 @OptIn(ExperimentalCoroutinesApi::class)
 actual val platformModule = module {
+    single {
+        val context = get<Context>()
+        AndroidSaveFileDialog { source, target -> writeToDocument(context, source, target) }
+    }.bind<SaveFileDialog>()
     singleOf(::AndroidCrashLogger).bind<CrashLogger>()
     factoryOf(::AndroidAppServices).bind<AppServices>()
     factoryOf(::AndroidFileManager).bind<FileManager>()

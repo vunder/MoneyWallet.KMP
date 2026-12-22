@@ -301,6 +301,7 @@ class DatabaseBackupProcessor(
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
             SystemFileSystem.delete(Path(filePath))
             preferences.setAutoBackupFailures(0)
+            preferences.setLastBackupDate(timeService.getLocalDateTime())
             return BackupOutcome.Success
         } catch (exception: Throwable) {
             filePath?.let {

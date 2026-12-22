@@ -1,1 +1,3 @@
 Příjemci: nadřazení a podřízení příjemci ve stromu, hledání podle nadřazeného
+Nové nastavení „Použít datum při výběru“: datum v kalendáři vyberete jedním klepnutím, bez OK
+Editor částky: ENTER na numerické klávesnici nyní potvrdí částku jako tlačítko OK

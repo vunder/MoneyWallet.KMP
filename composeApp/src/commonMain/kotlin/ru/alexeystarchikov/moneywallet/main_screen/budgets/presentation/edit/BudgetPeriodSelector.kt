@@ -4,14 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,11 +21,8 @@ import kotlinx.datetime.format.char
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_period_end
 import moneywallet.composeapp.generated.resources.budget_period_start
-import moneywallet.composeapp.generated.resources.dialog_cancel
-import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 
 private val periodDateFormat = LocalDate.Format {
     day()
@@ -55,7 +47,6 @@ fun BudgetPeriodSelector(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PeriodDateButton(title: String, date: LocalDate, onChanged: (LocalDate) -> Unit) {
     var isPickerVisible by remember { mutableStateOf(false) }
@@ -70,30 +61,10 @@ private fun PeriodDateButton(title: String, date: LocalDate, onChanged: (LocalDa
     }
 
     if (isPickerVisible) {
-        // DatePicker works with UTC midnight milliseconds
-        val state = rememberDatePickerState(initialSelectedDateMillis = date.toEpochMilliseconds())
-        DatePickerDialog(
-            onDismissRequest = { isPickerVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        isPickerVisible = false
-                        state.selectedDateMillis?.let {
-                            onChanged(LocalDate.fromEpochMilliseconds(it))
-                        }
-                    },
-                    enabled = state.selectedDateMillis != null
-                ) {
-                    Text(stringResource(Res.string.dialog_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { isPickerVisible = false }) {
-                    Text(stringResource(Res.string.dialog_cancel))
-                }
-            }
-        ) {
-            DatePicker(state = state)
-        }
+        AppDatePickerDialog(
+            initialDate = date,
+            onDateSelected = onChanged,
+            onDismiss = { isPickerVisible = false }
+        )
     }
 }

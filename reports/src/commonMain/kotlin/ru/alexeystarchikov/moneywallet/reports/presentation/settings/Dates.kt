@@ -8,16 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,8 +44,7 @@ import moneywallet.reports.generated.resources.report_settings_dates_year
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 
@@ -73,7 +68,6 @@ fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatesSelectDialog(
     dateRange: ReportDateRange,
@@ -176,62 +170,18 @@ fun DatesSelectDialog(
                     }
 
                     if (requestStartDate) {
-                        val dateState =
-                            rememberDatePickerState(
-                                initialSelectedDateMillis = startDateState.toEpochMilliseconds()
-                            )
-                        DatePickerDialog(
-                            onDismissRequest = { requestStartDate = false },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        requestStartDate = false
-                                        startDateState = LocalDate.fromEpochMilliseconds(
-                                            dateState.selectedDateMillis ?: 0
-                                        )
-                                    },
-                                    enabled = dateState.selectedDateMillis != null
-                                ) {
-                                    Text(stringResource(Res.string.dialog_ok))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { requestStartDate = false }) {
-                                    Text(stringResource(Res.string.dialog_cancel))
-                                }
-                            }
-                        ) {
-                            DatePicker(state = dateState)
-                        }
+                        AppDatePickerDialog(
+                            initialDate = startDateState,
+                            onDateSelected = { startDateState = it },
+                            onDismiss = { requestStartDate = false }
+                        )
                     }
                     if (requestEndDate) {
-                        val dateState =
-                            rememberDatePickerState(
-                                initialSelectedDateMillis = endDateState.toEpochMilliseconds()
-                            )
-                        DatePickerDialog(
-                            onDismissRequest = { requestEndDate = false },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        requestEndDate = false
-                                        endDateState = LocalDate.fromEpochMilliseconds(
-                                            dateState.selectedDateMillis ?: 0
-                                        )
-                                    },
-                                    enabled = dateState.selectedDateMillis != null
-                                ) {
-                                    Text(stringResource(Res.string.dialog_ok))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { requestEndDate = false }) {
-                                    Text(stringResource(Res.string.dialog_cancel))
-                                }
-                            }
-                        ) {
-                            DatePicker(state = dateState)
-                        }
+                        AppDatePickerDialog(
+                            initialDate = endDateState,
+                            onDateSelected = { endDateState = it },
+                            onDismiss = { requestEndDate = false }
+                        )
                     }
                 }
             }
