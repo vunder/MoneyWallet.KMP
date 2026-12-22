@@ -13,14 +13,16 @@ object Migration38 {
             // CREATE TRIGGER IF NOT EXISTS keeps the old body, so all changed triggers are dropped first
             CHANGED_TRIGGERS.forEach { connection.execSQL("DROP TRIGGER IF EXISTS `$it`") }
 
-            connection.execSQL("ALTER TABLE `Receiver` ADD COLUMN `FullName` TEXT")
-            connection.execSQL("ALTER TABLE `Receiver` ADD COLUMN `ParentReceiverReceiverID` BLOB")
+            if (connection.hasNotColumn("Receiver", "FullName"))
+                connection.execSQL("ALTER TABLE `Receiver` ADD COLUMN `FullName` TEXT")
+            if (connection.hasNotColumn("Receiver", "ParentReceiverReceiverID"))
+                connection.execSQL("ALTER TABLE `Receiver` ADD COLUMN `ParentReceiverReceiverID` BLOB")
             connection.execSQL("CREATE INDEX IF NOT EXISTS `ReceiverIndex` ON `Receiver` (ParentReceiverReceiverID)")
-            connection.execSQL("UPDATE Receiver SET FullName = Name")
+            connection.execSQL("UPDATE Receiver SET FullName = Name WHERE FullName IS NULL")
 
             // TransactionFts keeps its content: FullName equals Name for every receiver here
             connection.execSQL("DROP TABLE IF EXISTS ReceiverFts")
-            connection.execSQL("CREATE VIRTUAL TABLE ReceiverFts USING fts5(id, FullName, tokenize='unicode61 remove_diacritics 2')")
+            connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, FullName, tokenize='unicode61 remove_diacritics 2')")
             connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, COALESCE(FullName, Name) FROM Receiver")
 
             createReceiverTriggers(connection)
@@ -48,6 +50,7 @@ object Migration38 {
     private fun addColumnsToSyncTrigger(connection: SQLiteConnection) {
         val sql = connection.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='$SYNC_TRIGGER'")
             .use { if (it.step()) it.getText(0) else return }
+        if (sql.contains("[new].[ParentReceiverReceiverID]")) return
         val newColumns = listOf("FullName", "ParentReceiverReceiverID").joinToString("") {
             "IFNULL(NULLIF([old].[$it], [new].[$it]), NULLIF([new].[$it], [old].[$it])) IS NOT NULL\n\t OR "
         }
