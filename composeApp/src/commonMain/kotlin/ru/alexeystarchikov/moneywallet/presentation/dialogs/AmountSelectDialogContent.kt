@@ -180,7 +180,7 @@ private fun AmountSelectDialogContentInternal(
                             Key.Escape ->
                                 onDismiss()
 
-                            Key.Enter ->
+                            Key.Enter, Key.NumPadEnter ->
                                 onAmountSelected()
 
                             else -> {
