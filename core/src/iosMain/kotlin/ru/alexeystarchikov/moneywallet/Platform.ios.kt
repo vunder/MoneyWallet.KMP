@@ -92,7 +92,8 @@ class IOSPlatform : Platform {
 
     override val firstDayOfWeek: Int
         get() {
-            return getFirstDayOfWeek(language)
+            // The first day depends on the region: en-US starts on Sunday, en-GB on Monday
+            return getFirstDayOfWeek("$language-$country")
         }
 
     override fun getFirstDayOfWeek(locale: String): Int {

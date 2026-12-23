@@ -1,1 +1,6 @@
+New setting "Apply date on selection"
+Amount editor: numpad ENTER now confirms the amount like the OK button
+Weeks starting on Sunday: weekly totals, charts and weekly budgets now use the correct week
+Yearly budgets that span New Year no longer disappear from January until their end month
+Yearly budgets with the same start and end month now last one month, not 13
 Receivers: parent and child receivers, shown as a tree; search by the parent name

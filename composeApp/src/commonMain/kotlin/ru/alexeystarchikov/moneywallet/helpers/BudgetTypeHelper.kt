@@ -4,7 +4,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
@@ -89,32 +88,27 @@ class BudgetTypeHelper {
         if (mBudgetType === BudgetType.Weekly) {
             mStart = min(7, max(1, mStart!!))
             mEnd = min(7, max(1, mEnd!!))
-            //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
             val fdow =
                 if (mLocale.isBlank())
                     currentPlatform.firstDayOfWeek
                 else
                     currentPlatform.getFirstDayOfWeek(mLocale)
-            val dow = date.dayOfWeek.isoDayNumber
-            val someDate = date.date.plus(-dow + fdow, DateTimeUnit.DAY)
-//            if (fdow != 7 && dow == 7) {
-//                someDate = someDate.minus(1, DateTimeUnit.WEEK)
-//            }
-            setDateEnd(someDate.plus(mEnd!!, DateTimeUnit.DAY))
+            val weekStart = date.date.startOfWeek(fdow)
+            setDateEnd(weekStart.plus(mEnd!!, DateTimeUnit.DAY))
             if (mEnd!! > mStart!!) {
-                setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY))
+                setDateStart(weekStart.plus(mStart!! - 1, DateTimeUnit.DAY))
             } else {
-                if (dow > mEnd!!) {
-                    setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY))
+                if (date.date >= dateEnd.date) {
+                    setDateStart(weekStart.plus(mStart!! - 1, DateTimeUnit.DAY))
                     setDateEnd(
                         dateEnd.date
                             .plus(1, DateTimeUnit.WEEK)
                     )
                 } else {
                     setDateStart(
-                        someDate
-                            .plus(-dow, DateTimeUnit.DAY)
-                            .plus(-(7 - mStart!!), DateTimeUnit.DAY)
+                        weekStart
+                            .minus(1, DateTimeUnit.WEEK)
+                            .plus(mStart!! - 1, DateTimeUnit.DAY)
                     )
                 }
             }
@@ -162,14 +156,14 @@ class BudgetTypeHelper {
             mStart = min(12, max(1, mStart!!))
             mEnd = min(12, max(1, mEnd!!))
             setDateEnd(LocalDate(date.year, mEnd!!, 1).plus(1, DateTimeUnit.MONTH))
-            if (mEnd!! > mStart!!) {
+            if (mEnd!! >= mStart!!) {
                 setDateStart(LocalDate(date.year, mStart!!, 1))
             } else {
                 if (date.month.number > mEnd!!) {
                     setDateStart(LocalDate(date.year, mStart!!, 1))
                     setDateEnd(dateEnd.date.plus(1, DateTimeUnit.YEAR))
                 } else {
-                    setDateStart(LocalDate(date.year, mStart!!, 1))
+                    setDateStart(LocalDate(date.year - 1, mStart!!, 1))
                 }
             }
         }

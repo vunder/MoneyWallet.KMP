@@ -10,5 +10,4 @@ Features:
  * scheduled transactions
  * weekly, monthly and yearly budgets
  * database backup/restore (Microsoft OneDrive)
- * CSV/Excel data export
- * CSV data import
+ * CSV/Excel data import/export

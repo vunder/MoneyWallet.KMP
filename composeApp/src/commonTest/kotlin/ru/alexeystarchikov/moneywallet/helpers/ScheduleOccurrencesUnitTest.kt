@@ -53,7 +53,7 @@ class ScheduleOccurrencesUnitTest {
 
     @Test
     fun lastHistoryDateDrivesTheSecondOccurrence() {
-        val result = schedule(ScheduleType.EveryDay, d(6, 3)).occurrences(until = d(6, 8), lastPaidDate = d(6, 5), now = now)
+        val result = schedule(ScheduleType.EveryDay, d(6, 3)).occurrences(until = d(6, 8), lastScheduledDate = d(6, 5), now = now)
         assertEquals(listOf(d(6, 3), d(6, 6), d(6, 7)), result)
     }
 

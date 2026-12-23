@@ -112,9 +112,9 @@ class AccountProjectionViewModel(
                                 otherItem.isBusinessDaysOnly
                         }
                 }
-                val lastPaid = database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id).first()?.nextPayDate
+                val lastScheduled = database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id).first()?.nextPayDate
                 val base = item.transaction
-                if (!base.isNothingToExecute()) base.occurrences(maxDate, lastPaid).forEachIndexed { i, date ->
+                if (!base.isNothingToExecute()) base.occurrences(maxDate, lastScheduled).forEachIndexed { i, date ->
                     list.add(item.copy(transaction = base.copy(date = date, nextPayDate = date, payedCount = base.payedCount + i)))
                 }
             }

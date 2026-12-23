@@ -1,34 +1,30 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_save_24
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.EditFormMode
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditForm
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.rememberContactsPermissionRequest
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import kotlin.uuid.Uuid
 
@@ -43,8 +39,9 @@ fun ShortcutEditPreferencesScreen(
     onProjectSelectRequest: (Uuid?) -> Unit,
     onGoBack: () -> Unit
 ) {
-    val shortText = remember { mutableStateOf(viewModel.shortText) }
-    val longText = remember { mutableStateOf(viewModel.longText) }
+    val shortText = viewModel.shortText.collectAsState()
+    val longText = viewModel.longText.collectAsState()
+    val fieldsOrder by viewModel.fieldsOrder.collectAsState()
     val account by viewModel.account.collectAsState(initial = null)
     val accountName by viewModel.accountName.collectAsState(initial = "")
     val accountBalance by viewModel.accountBalance.collectAsState(initial = "")
@@ -52,30 +49,19 @@ fun ShortcutEditPreferencesScreen(
     val categoryText = viewModel.categoryText.collectAsState(initial = null)
     val receiverText = viewModel.receiverText.collectAsState(initial = null)
     val projectText = viewModel.projectText.collectAsState(initial = null)
-    val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
-    val memoText = remember { mutableStateOf(viewModel.memoText) }
-    val contactText = remember { mutableStateOf(viewModel.contactText) }
+    val confirmed = viewModel.confirmed.collectAsState()
+    val memoText = viewModel.memoText.collectAsState()
+    val contactText = viewModel.contactText.collectAsState()
     val contacts = viewModel.systemContacts.collectAsState()
     val tags by viewModel.tags.collectAsState()
     val allTags by viewModel.allTags.collectAsState()
 
-    val coroutineScope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                if (shortText.value.isEmpty())
-                    return@FloatingActionButton
-
-                coroutineScope.launch {
-                    viewModel.saveShortcut(
-                        shortText.value,
-                        longText.value,
-                        memoText.value,
-                        contactText.value
-                    )
+                if (viewModel.saveShortcut())
                     onGoBack()
-                }
             }) {
                 Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
@@ -99,44 +85,22 @@ fun ShortcutEditPreferencesScreen(
             }
         }
 
-        val permissionsController = koinInject<PermissionsController>()
-        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
-            viewModel.setCanReadContacts(permissionsController.hasContactsPermission())
-        }
+        val requestContacts = rememberContactsPermissionRequest(
+            useContacts = viewModel.useContacts,
+            onCanReadContactsChange = viewModel::setCanReadContacts
+        )
 
-        var askedForContacts by rememberSaveable { mutableStateOf(false) }
-        var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(askedForContacts) {
-            if (viewModel.useContacts.first() && askedForContacts && !permissionsController.hasContactsPermission()) {
-                permissionsController.requestContactsPermission(
-                    granted = { viewModel.setCanReadContacts(true) },
-                    declined = { showRational ->
-                        viewModel.setCanReadContacts(false)
-                        showContactsRationalDialog = showRational
-                    }
-                )
-            }
-        }
-
-        if (showContactsRationalDialog) {
-            ContactsPermissionRationaleDialog(
-                onDismiss = { showContactsRationalDialog = false },
-                onRequest = {
-                    showContactsRationalDialog = false
-                    permissionsController.requestContactsPermission(
-                        granted = { viewModel.setCanReadContacts(true) },
-                        declined = { viewModel.setCanReadContacts(false) }
-                    )
-                },
-                onDeny = { showContactsRationalDialog = false }
-            )
-        }
-
-        ShortcutEditPreferencesContent(
+        TransactionEditForm(
             modifier = Modifier
-                .fillMaxSize(),
-            shortTitleText = shortText,
-            longTitleText = longText,
+                .fillMaxSize()
+                .padding(16.dp),
+            mode = EditFormMode.Shortcut(
+                shortTitle = shortText,
+                onShortTitleChange = viewModel::setShortText,
+                longTitle = longText,
+                onLongTitleChange = viewModel::setLongText
+            ),
+            fieldsOrder = fieldsOrder,
             amountText = amountText,
             onAmountChangeRequest = {
                 amountDialog = true
@@ -150,18 +114,21 @@ fun ShortcutEditPreferencesScreen(
             accountNameText = accountName,
             accountBalanceText = accountBalance,
             onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
-            confirmedValue = confirmation,
+            confirmedValue = confirmed,
+            onConfirmedChange = viewModel::setConfirmed,
             memoText = memoText,
+            onMemoChange = viewModel::setMemo,
             projectText = projectText,
             onProjectChangeRequest = { onProjectSelectRequest(viewModel.getProjectId()) },
             onProjectClear = { viewModel.setProjectId(null) },
             contactText = contactText,
+            onContactChange = viewModel::setContact,
             tags = tags,
             allTags = allTags,
             onAddTag = viewModel::addTag,
             onRemoveTag = viewModel::removeTag,
             contactSuggestions = contacts,
-            onGetContactSuggestions = { askedForContacts = true }
+            onGetContactSuggestions = requestContacts
         )
     }
 }

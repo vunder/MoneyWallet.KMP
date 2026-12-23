@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.dataExport.buildExcelDataExporter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.SavedFileKind
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
 class ExportToDataViewModel(
@@ -56,7 +58,8 @@ class ExportToDataViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory,
     private val fileManager: FileManager,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val tempFileSaver: TempFileSaver
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
@@ -426,7 +429,14 @@ class ExportToDataViewModel(
         }
     }
 
-    fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
+    /** Offers the exported file for saving once, however many times the UI asks for it. */
+    fun saveExportedFile(completed: DataExportState.ExportCompleted) {
+        if (_dataExportStateFlow.compareAndSet(completed, DataExportState.None))
+            // Not viewModelScope: Android may destroy the screen while the save dialog is open
+            CoroutineScope(Dispatchers.Main).launch {
+                tempFileSaver.save(completed.file, SavedFileKind.Export)
+            }
+    }
 
     fun getPath(path: Path): String =
         (path.parent?.let { getPath(it) + SystemPathSeparator } ?: "") + path.name

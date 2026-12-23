@@ -24,6 +24,10 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val dashboardChartModeFlow: Flow<DashboardChartMode>
     suspend fun setExtendedPreferences(value: Boolean)
     val extendedPreferencesFlow: Flow<Boolean>
+
+    /** Whether a click on a day in the date picker applies it without "OK". */
+    val applyDateOnSelectionFlow: Flow<Boolean>
+    suspend fun setApplyDateOnSelection(value: Boolean)
     suspend fun setTransactionOperations(value: TransactionOperations)
     val transactionOperationsFlow: Flow<TransactionOperations>
 

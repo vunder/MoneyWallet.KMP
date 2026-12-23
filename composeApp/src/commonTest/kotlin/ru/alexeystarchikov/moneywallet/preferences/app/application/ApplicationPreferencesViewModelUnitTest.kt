@@ -181,6 +181,15 @@ class ApplicationPreferencesViewModelUnitTest {
     }
 
     @Test
+    fun `setApplyDateOnSelection should set preference value`() = runTest {
+        listOf(false, true).forEach { value ->
+            sut.setApplyDateOnSelection(value).join()
+
+            verifySuspend { preferenceAccessorMock.setApplyDateOnSelection(value) }
+        }
+    }
+
+    @Test
     fun `setListDetail should save the choice`() = runTest {
         listOf(false, true).forEach { value ->
             sut.setListDetail(value).join()
@@ -199,6 +208,7 @@ class ApplicationPreferencesViewModelUnitTest {
         every { preferenceAccessorMock.transactionOperationsFlow } returns
                 flowOf(TransactionOperations.ChangeCategory)
         every { preferenceAccessorMock.extendedPreferencesFlow } returns flowOf(true)
+        every { preferenceAccessorMock.applyDateOnSelectionFlow } returns flowOf(true)
         createSut()
 
         // Waits for the stored value, which differs from the initial one
@@ -209,6 +219,7 @@ class ApplicationPreferencesViewModelUnitTest {
         sut.yearlyValuesMonth.first { it == 4 }
         sut.transactionOperations.first { it == TransactionOperations.ChangeCategory }
         sut.extendedPreferences.first { it }
+        sut.applyDateOnSelection.first { it }
     }
 
     @Test

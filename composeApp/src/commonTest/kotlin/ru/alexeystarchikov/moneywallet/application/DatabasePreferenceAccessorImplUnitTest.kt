@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.application
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
@@ -122,6 +124,40 @@ class DatabasePreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() 
         sut.setResetDatabaseSettings("foo-boo")
 
         assertEquals("foo-boo", sut.resetDatabaseSettingsFlow.first())
+    }
+
+    @Test
+    fun `lastBackupDate should be null until a backup is recorded`() = runTest {
+        assertNull(sut.lastBackupDateFlow.first())
+    }
+
+    @Test
+    fun `setLastBackupDate should change lastBackupDate`() = runTest {
+        listOf(
+            LocalDateTime(2026, 12, 2, 10, 20, 30),
+            LocalDateTime(2026, 12, 3, 0, 0)
+        ).forEach { value ->
+            sut.setLastBackupDate(value)
+
+            assertEquals(value, sut.lastBackupDateFlow.first())
+        }
+    }
+
+    @Test
+    fun `lastBackupDate should be null when the stored value is unreadable`() = runTest {
+        dataStoreMock.edit { it[stringPreferencesKey("last_backup_date")] = "foo" }
+
+        assertNull(sut.lastBackupDateFlow.first())
+    }
+
+    @Test
+    fun `restoring preferences keeps the last backup date`() = runTest {
+        val date = LocalDateTime(2026, 12, 2, 10, 20, 30)
+        sut.setLastBackupDate(date)
+
+        sut.restore(emptyList())
+
+        assertEquals(date, sut.lastBackupDateFlow.first())
     }
 
     @Test

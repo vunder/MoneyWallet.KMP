@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 38,
-    "identityHash": "2bbcc8e757228540e17f5d583c9084b8",
+    "identityHash": "24e7c3d001a27ab20e4dc5f321f8bf94",
     "entities": [
       {
         "tableName": "Account",
@@ -1057,7 +1057,7 @@
       },
       {
         "tableName": "Receiver",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` BLOB NOT NULL, `Name` TEXT NOT NULL, `FullName` TEXT, `Description` TEXT, `ParentReceiverReceiverID` BLOB, `UserId` TEXT, PRIMARY KEY(`ReceiverID`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` BLOB NOT NULL, `Name` TEXT NOT NULL, `Description` TEXT, `UserId` TEXT, PRIMARY KEY(`ReceiverID`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -1072,19 +1072,9 @@
             "notNull": true
           },
           {
-            "fieldPath": "fullName",
-            "columnName": "FullName",
-            "affinity": "TEXT"
-          },
-          {
             "fieldPath": "description",
             "columnName": "Description",
             "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "parentId",
-            "columnName": "ParentReceiverReceiverID",
-            "affinity": "BLOB"
           },
           {
             "fieldPath": "userId",
@@ -1099,15 +1089,6 @@
           ]
         },
         "indices": [
-          {
-            "name": "ReceiverIndex",
-            "unique": false,
-            "columnNames": [
-              "ParentReceiverReceiverID"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `ReceiverIndex` ON `${TABLE_NAME}` (`ParentReceiverReceiverID`)"
-          },
           {
             "name": "ReceiverIdIndex",
             "unique": false,
@@ -2454,7 +2435,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2bbcc8e757228540e17f5d583c9084b8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '24e7c3d001a27ab20e4dc5f321f8bf94')"
     ]
   }
 }

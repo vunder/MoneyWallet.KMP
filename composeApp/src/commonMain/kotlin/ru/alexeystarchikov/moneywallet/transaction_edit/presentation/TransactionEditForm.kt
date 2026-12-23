@@ -18,36 +18,31 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
+import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
 import ru.alexeystarchikov.moneywallet.presentation.ConfirmationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ContactComponent
 import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
+import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 
+/** The form shared by the transaction and the shortcut editors, see [EditFormMode] */
 @Composable
-fun TransactionEditParametersContent(
+fun TransactionEditForm(
     modifier: Modifier = Modifier,
-    fieldsOrderState: State<List<String>>,
-    isRecurring: Boolean,
-    date: State<TransactionDate>,
-    onDateClick: () -> Unit,
-    onTimeClick: () -> Unit,
+    mode: EditFormMode,
+    fieldsOrder: List<String>,
     amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
-    category: State<CategoryData?>,
+    categoryText: State<String?>,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
-    receiver: State<String?>,
+    receiverText: State<String?>,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
     accountNameText: String,
@@ -55,17 +50,11 @@ fun TransactionEditParametersContent(
     onAccountChangeRequest: () -> Unit,
     confirmedValue: State<Boolean>,
     onConfirmedChange: (Boolean) -> Unit,
-    canChangeUseLocation: State<Boolean>,
-    useLocation: State<Boolean>,
-    onUseLocationChange: (Boolean) -> Unit,
     memoText: State<String>,
     onMemoChange: (String) -> Unit,
-    project: State<ProjectData?>,
+    projectText: State<String?>,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
-    numberText: State<String>,
-    onNumberChange: (String) -> Unit,
-    onGenerateNumber: () -> Unit,
     contactText: State<String>,
     onContactChange: (String) -> Unit,
     contactSuggestions: State<ImmutableList<String>>,
@@ -79,21 +68,35 @@ fun TransactionEditParametersContent(
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
-        fieldsOrderState.value
+        if (mode is EditFormMode.Shortcut) {
+            ShortTitleEditComponent(
+                value = mode.shortTitle.value,
+                onChange = mode.onShortTitleChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+            LongTitleEditComponent(
+                value = mode.longTitle.value,
+                onChange = mode.onLongTitleChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+        }
+        fieldsOrder
+            .filter { mode is EditFormMode.Transaction || it !in transactionOnlyFields }
             .forEach { field ->
                 when (field) {
-                    "DatePicker" -> {
+                    "DatePicker" -> if (mode is EditFormMode.Transaction) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            DateComponent(date) {
+                            DateComponent(mode.date) {
                                 focusManager.clearFocus()
-                                onDateClick()
+                                mode.onDateClick()
                             }
-                            TimeComponent(date) {
+                            TimeComponent(mode.date) {
                                 focusManager.clearFocus()
-                                onTimeClick()
+                                mode.onTimeClick()
                             }
                         }
                     }
@@ -109,9 +112,9 @@ fun TransactionEditParametersContent(
                     }
 
                     "CategorySelect" -> {
-                        TransactionCategoryComponent(
+                        CategoryComponent(
                             modifier = Modifier.fillMaxWidth(),
-                            value = category,
+                            valueText = categoryText,
                             onClick = {
                                 focusManager.clearFocus()
                                 onCategoryChangeRequest()
@@ -125,7 +128,7 @@ fun TransactionEditParametersContent(
 
                     "ReceiverSelect" -> {
                         ReceiverComponent(
-                            value = receiver,
+                            value = receiverText,
                             onClick = {
                                 focusManager.clearFocus()
                                 onReceiverChangeRequest()
@@ -162,12 +165,15 @@ fun TransactionEditParametersContent(
                                 },
 //                            modifier = Modifier.padding(vertical = 8.dp)
                             )
-                            if (canChangeUseLocation.value && !isRecurring) {
+                            if (mode is EditFormMode.Transaction
+                                && mode.canChangeUseLocation.value
+                                && !mode.isRecurring
+                            ) {
                                 UseLocationComponent(
-                                    value = useLocation,
+                                    value = mode.useLocation,
                                     onChange = {
                                         focusManager.clearFocus()
-                                        onUseLocationChange(it)
+                                        mode.onUseLocationChange(it)
                                     }
                                 )
                             }
@@ -183,9 +189,9 @@ fun TransactionEditParametersContent(
                     }
 
                     "ProjectSelect" -> {
-                        TransactionProjectComponent(
+                        ProjectComponent(
                             modifier = Modifier.fillMaxWidth(),
-                            value = project,
+                            valueText = projectText,
                             onClick = {
                                 focusManager.clearFocus()
                                 onProjectChangeRequest()
@@ -197,14 +203,14 @@ fun TransactionEditParametersContent(
                         )
                     }
 
-                    "NumberEdit" -> {
+                    "NumberEdit" -> if (mode is EditFormMode.Transaction) {
                         NumberComponent(
                             modifier = Modifier.fillMaxWidth(),
-                            value = numberText,
-                            onChange = onNumberChange,
+                            value = mode.numberText,
+                            onChange = mode.onNumberChange,
                             onGenerate = {
                                 focusManager.clearFocus()
-                                onGenerateNumber()
+                                mode.onGenerateNumber()
                             }
                         )
                     }
@@ -238,37 +244,28 @@ fun TransactionEditParametersContent(
     }
 }
 
+private val transactionOnlyFields = setOf("DatePicker", "NumberEdit")
+
 @Preview
 @Composable
-private fun PreviewTransactionEditParametersContent() {
+private fun PreviewTransactionEditForm() {
     AppTheme {
-        TransactionEditParametersContent(
-            fieldsOrderState = remember { mutableStateOf(emptyList()) },
-            isRecurring = false,
-            date = remember {
-                mutableStateOf(
-                    TransactionDate.Unknown.copy(
-                        dateText = "29.05.2024",
-                        timeText = "18:55"
-                    )
+        TransactionEditForm(
+            mode = remember {
+                EditFormMode.Shortcut(
+                    shortTitle = mutableStateOf("Short"),
+                    onShortTitleChange = {},
+                    longTitle = mutableStateOf("Long long long"),
+                    onLongTitleChange = {}
                 )
             },
-            onDateClick = {},
-            onTimeClick = {},
+            fieldsOrder = listOf("AmountTextBox", "CategorySelect", "AccountSelect", "MemoEdit"),
             amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
-            category = remember {
-                mutableStateOf(
-                    CategoryData.Category(
-                        CategoryUiModel.ExpenseCategoryUiModel(
-                            emptyGuid(), "", "", "Cat1:Cat2"
-                        )
-                    )
-                )
-            },
+            categoryText = remember { mutableStateOf("Cat1:Cat2") },
             onCategoryChangeRequest = {},
             onCategoryClear = {},
-            receiver = remember { mutableStateOf("Some receiver") },
+            receiverText = remember { mutableStateOf("Some receiver") },
             onReceiverChangeRequest = {},
             onReceiverClear = {},
             accountNameText = "Bank account",
@@ -276,17 +273,11 @@ private fun PreviewTransactionEditParametersContent() {
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
             onConfirmedChange = {},
-            canChangeUseLocation = remember { mutableStateOf(true) },
-            useLocation = remember { mutableStateOf(true) },
-            onUseLocationChange = {},
             memoText = remember { mutableStateOf("Some memo\nNew line") },
             onMemoChange = {},
-            project = remember { mutableStateOf(ProjectData.Project("Home")) },
+            projectText = remember { mutableStateOf("Home") },
             onProjectChangeRequest = {},
             onProjectClear = {},
-            numberText = remember { mutableStateOf("123") },
-            onNumberChange = {},
-            onGenerateNumber = {},
             contactText = remember { mutableStateOf("John Smith") },
             onContactChange = {},
             tags = persistentListOf("Foo", "Boo", "Goo"),

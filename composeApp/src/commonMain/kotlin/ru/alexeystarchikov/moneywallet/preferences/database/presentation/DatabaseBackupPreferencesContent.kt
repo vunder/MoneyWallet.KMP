@@ -46,6 +46,7 @@ import moneywallet.composeapp.generated.resources.baseline_login_24
 import moneywallet.composeapp.generated.resources.baseline_logout_24
 import moneywallet.composeapp.generated.resources.prefs_backup
 import moneywallet.composeapp.generated.resources.prefs_backup_description
+import moneywallet.composeapp.generated.resources.prefs_backup_last_date
 import moneywallet.composeapp.generated.resources.prefs_database_backup_auto_backup
 import moneywallet.composeapp.generated.resources.prefs_database_backup_period
 import moneywallet.composeapp.generated.resources.prefs_database_backup_period_titles
@@ -55,7 +56,6 @@ import moneywallet.composeapp.generated.resources.prefs_database_section_backup
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -66,10 +66,10 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.SavedFileKind
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -84,6 +84,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import kotlin.uuid.Uuid
@@ -101,9 +102,9 @@ fun DatabaseBackupPreferencesContent() {
         val reportEnumerator = getKoin().get<ReportEnumerator>()
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
         val fileManager = koinInject<FileManager>()
-        val appServices = koinInject<AppServices>()
         val syncPreferences = koinInject<SynchronizationPreferenceAccessor>()
         val crashLogger = koinInject<CrashLogger>()
+        val tempFileSaver = koinInject<TempFileSaver>()
         val snackbar = LocalSnackbarHostState.current
 
         BackupDialog(
@@ -120,10 +121,9 @@ fun DatabaseBackupPreferencesContent() {
                             reportEnumerator = reportEnumerator,
                             storageProvider = storageProvider,
                             fileManager = fileManager,
-                            appServices = appServices,
                             syncEnabled = syncPreferences.syncEnabledFlow.first(),
-                            launchScope = coroutineScope,
-                            crashLogger = crashLogger
+                            crashLogger = crashLogger,
+                            tempFileSaver = tempFileSaver
                         ) { error ->
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
@@ -173,14 +173,14 @@ fun DatabaseBackupPreferencesContent() {
             }
         )
 
-        BackupComponent {
-            isDialogShown = true
-        }
+        val lastBackupDate by viewModel.lastBackupDateFlow.collectAsState(initial = null)
+        BackupComponent(
+            lastBackupDate = lastBackupDate,
+            onClick = { isDialogShown = true }
+        )
 
-        val lastFinishedWork = viewModel.lastFinishedWorkFlow.collectAsState(initial = null)
         AutoBackupComponent(
             value = autoBackup,
-            lastFinishedWork = lastFinishedWork,
             onChange = viewModel::setAutoBackup
         )
 
@@ -194,10 +194,16 @@ fun DatabaseBackupPreferencesContent() {
 }
 
 @Composable
-fun BackupComponent(onClick: () -> Unit) {
+fun BackupComponent(
+    lastBackupDate: String?,
+    onClick: () -> Unit
+) {
     SettingsClickable(
         name = stringResource(Res.string.prefs_backup),
-        description = stringResource(Res.string.prefs_backup_description),
+        description = listOfNotNull(
+            stringResource(Res.string.prefs_backup_description),
+            lastBackupDate?.let { stringResource(Res.string.prefs_backup_last_date, it) }
+        ).joinToString("\n"),
         onClick = onClick
     )
 }
@@ -272,12 +278,10 @@ fun BackupDialog(
 @Composable
 fun AutoBackupComponent(
     value: State<Boolean>,
-    lastFinishedWork: State<String?>,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         name = stringResource(Res.string.prefs_database_backup_auto_backup),
-        description = if (value.value) lastFinishedWork.value else null,
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -362,10 +366,9 @@ private suspend fun backupToOtherApp(
     reportEnumerator: ReportEnumerator,
     storageProvider: CustomReportStorageProvider,
     fileManager: FileManager,
-    appServices: AppServices,
     syncEnabled: Boolean,
-    launchScope: CoroutineScope,
     crashLogger: CrashLogger,
+    tempFileSaver: TempFileSaver,
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
@@ -420,12 +423,7 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    launchScope.launch {
-        appServices.shareFile(
-            fullPath = outfile.toString(),
-            title = getString(Res.string.prefs_database_backup_select_target_title)
-        )
-    }
+    tempFileSaver.save(outfile, SavedFileKind.Backup)
 }
 
 @Preview
@@ -440,7 +438,7 @@ private fun PreviewBackupDialog() {
 @Composable
 private fun PreviewBackupComponent() {
     AppTheme {
-        BackupComponent {}
+        BackupComponent(lastBackupDate = "02 Dec 2026 10:20:30", onClick = {})
     }
 }
 
@@ -450,7 +448,6 @@ private fun PreviewAutoBackupComponent() {
     AppTheme {
         AutoBackupComponent(
             value = remember { mutableStateOf(true) },
-            lastFinishedWork = remember { mutableStateOf("") },
             onChange = {}
         )
     }

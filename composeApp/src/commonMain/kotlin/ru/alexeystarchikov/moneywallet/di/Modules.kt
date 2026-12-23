@@ -93,6 +93,7 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
+import ru.alexeystarchikov.moneywallet.services.TempFileSaver
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
@@ -133,6 +134,14 @@ val sharedModule = module {
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
+    single {
+        TempFileSaver(
+            dialog = get(),
+            databasePreferences = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
 //    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()

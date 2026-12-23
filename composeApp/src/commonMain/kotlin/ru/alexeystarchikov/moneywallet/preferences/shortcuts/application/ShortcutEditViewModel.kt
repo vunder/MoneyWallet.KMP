@@ -63,8 +63,8 @@ class ShortcutEditViewModel(
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
     private val _tags = savedStateHandle.getStateFlow<List<String>>("tags", emptyList())
 
-    val shortText get() = savedStateHandle.get<String>("shortText") ?: ""
-    val longText get() = savedStateHandle.get<String>("longText") ?: ""
+    val shortText = savedStateHandle.getStateFlow("shortText", "")
+    val longText = savedStateHandle.getStateFlow("longText", "")
 
     //    val category = categoryId
 //        .flatMapLatest { id ->
@@ -142,9 +142,11 @@ class ShortcutEditViewModel(
         .map { it?.toUUID() }
         .map { if (it != null) database.projectDao.get(it) else null }
         .map { it?.fullName }
-    val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
-    val memoText get() = savedStateHandle.get<String>("memo") ?: ""
-    val contactText get() = savedStateHandle.get<String>("contact") ?: ""
+    val confirmed = savedStateHandle.getStateFlow("confirmation", false)
+    val memoText = savedStateHandle.getStateFlow("memo", "")
+    val contactText = savedStateHandle.getStateFlow("contact", "")
+    val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), emptyList())
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
     val systemContacts = _canReadContacts
         .filter { it }
@@ -158,22 +160,37 @@ class ShortcutEditViewModel(
         .map { it.toImmutableList() }
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
 
+    /**
+     * Loads the shortcut once: the screen calls this on every recomposition,
+     * and loading again would overwrite the user's edits
+     */
     fun setShortcutId(value: String?) {
+        if (savedStateHandle.get<String>("id") == value) return
         val info = value?.let { provider.getById(it) } ?: return
 
         savedStateHandle["id"] = value
-        savedStateHandle["shortText"] = info.shortText
-        savedStateHandle["longText"] = info.longText
+        setShortText(info.shortText)
+        setLongText(info.longText ?: "")
         setAmount(info.transaction.amount)
         info.transaction.categoryId?.let { setCategoryId(it) }
         setAccountId(info.transaction.accountId)
         info.transaction.receiverId?.let { setReceiverId(it) }
         info.transaction.projectId?.let { setProjectId(it) }
-        savedStateHandle["confirmation"] = info.transaction.isConfirmed
-        savedStateHandle["memo"] = info.transaction.memo
-        savedStateHandle["contact"] = info.transaction.contact
+        setConfirmed(info.transaction.isConfirmed)
+        setMemo(info.transaction.memo ?: "")
+        setContact(info.transaction.contact ?: "")
         info.tags?.let { savedStateHandle["tags"] = it }
     }
+
+    fun setShortText(value: String) = savedStateHandle.set("shortText", value)
+
+    fun setLongText(value: String) = savedStateHandle.set("longText", value)
+
+    fun setConfirmed(value: Boolean) = savedStateHandle.set("confirmation", value)
+
+    fun setMemo(value: String) = savedStateHandle.set("memo", value)
+
+    fun setContact(value: String) = savedStateHandle.set("contact", value)
 
     val amount: BigDecimal
         get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
@@ -198,12 +215,14 @@ class ShortcutEditViewModel(
 
     fun setProjectId(value: Uuid?) = savedStateHandle.set("projectId", value?.asString())
 
-    fun saveShortcut(
-        shortText: String,
-        longText: String,
-        memoText: String,
-        contactText: String
-    ) {
+    /**
+     * @return false when the shortcut has no short title and can't be saved
+     */
+    fun saveShortcut(): Boolean {
+        val shortText = shortText.value
+        val longText = longText.value.ifBlank { null }
+        if (shortText.isEmpty()) return false
+
         val transaction = Transaction().apply {
             accountId = savedStateHandle.get<String>("accountId")?.toUUID() ?: emptyGuid()
             amount =
@@ -211,18 +230,19 @@ class ShortcutEditViewModel(
             categoryId = savedStateHandle.get<String>("categoryId")?.toUUID()
             projectId = savedStateHandle.get<String>("projectId")?.toUUID()
             receiverId = savedStateHandle.get<String>("receiverId")?.toUUID()
-            memo = memoText.trim().ifBlank { null }
-            isConfirmed = this@ShortcutEditViewModel.isConfirmed
-            contact = contactText.trim().ifBlank { null }
+            memo = memoText.value.trim().ifBlank { null }
+            isConfirmed = confirmed.value
+            contact = contactText.value.trim().ifBlank { null }
         }
 
         var id = savedStateHandle.get<String>("id")
         if (id.isNullOrBlank()) {
-            id = provider.add(shortText, longText.ifBlank { null }, transaction, _tags.value)
+            id = provider.add(shortText, longText, transaction, _tags.value)
             provider.pin(id)
         } else {
-            provider.update(id, shortText, longText.ifBlank { null }, transaction, _tags.value)
+            provider.update(id, shortText, longText, transaction, _tags.value)
         }
+        return true
     }
 
     fun getReceiverId(): Uuid? = savedStateHandle.get<String>("receiverId")?.toUUID()

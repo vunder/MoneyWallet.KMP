@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.IOSCrashLogger
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
+import ru.alexeystarchikov.moneywallet.application.FileKitSaveFileDialog
 import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSAppServices
@@ -57,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.domain.SaveFileDialog
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -81,6 +83,7 @@ import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
 actual val platformModule = module {
+    singleOf(::FileKitSaveFileDialog).bind<SaveFileDialog>()
     singleOf(::IOSCrashLogger).bind<CrashLogger>()
     factoryOf(::IOSAppServices).bind<AppServices>()
     factoryOf(::IOSFileManager).bind<FileManager>()

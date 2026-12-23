@@ -114,10 +114,10 @@
     <string name="prefs_security_incorrect_pin">Неверный ПИН</string>
     <string name="prefs_security_pins_not_equal">ПИНы не совпадают</string>
     <string name="prefs_app_description">Общие настройки приложений</string>
-    <string name="prefs_database_backup_select_target_title">Отправить архив базы данных в…</string>
+    <string name="prefs_database_backup_select_target_title">Сохранить архив базы данных в…</string>
     <string-array name="prefs_database_backup_target">
         <item>облачное хранилище</item>
-        <item>другое приложение…</item>
+        <item>файл</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Автоматическая архивация</string>
     <string name="prefs_database_backup_period">Период архивации</string>
@@ -312,6 +312,7 @@
     <string name="prefs_database_section_backup">Архивация</string>
     <string name="prefs_backup">Архивация</string>
     <string name="prefs_backup_description">Создать архивную копию базы данных</string>
+    <string name="prefs_backup_last_date">Последняя архивация: %1$s</string>
     <string name="prefs_database_section_restoring">Восстановление</string>
     <string name="prefs_restore">Восстановить</string>
     <string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
@@ -364,7 +365,6 @@
     <string name="prefs_database_export_csv_all_accounts">Все счета</string>
     <string name="prefs_database_export_csv_start_date">С</string>
     <string name="prefs_database_export_csv_end_date">По</string>
-    <string name="prefs_database_export_csv_select_target_title">Отправить csv файл в…</string>
     <string name="prefs_database_export_csv_fields_order">Порядок полей</string>
     <string name="prefs_database_export_csv_error">Ошибка экспорта в CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_csv_data_format">Формат данных</string>
@@ -772,8 +772,10 @@
     <string name="app_update_text2">Доступна новая версия - %1$s</string>
     <string name="app_update_text3">Загрузить установщик новой версии?</string>
     <string name="app_update_download">Загрузить</string>
-    <string name="prefs_app_list_detail">Двухпанельный режим (бета)</string>
+    <string name="prefs_app_list_detail">Двухпанельный режим</string>
     <string name="prefs_app_list_detail_description">На широких экранах подробности открываются рядом со списком</string>
+    <string name="prefs_app_apply_date_on_selection">Применять дату при выборе</string>
+    <string name="prefs_app_apply_date_on_selection_description">Нажатие на день в календаре применяет дату без кнопки OK</string>
     <string name="list_detail_feedback_title">Как вам двухпанельный режим?</string>
     <string name="list_detail_feedback_text">На широких экранах подробности теперь открываются рядом со списком. Его можно отключить в настройках.</string>
     <string name="list_detail_feedback_like">Нравится</string>

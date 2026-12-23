@@ -85,6 +85,13 @@ class ApplicationPreferencesViewModel(
         preferenceAccessor.setExtendedPreferences(value)
     }
 
+    val applyDateOnSelection = preferenceAccessor.applyDateOnSelectionFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    fun setApplyDateOnSelection(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        preferenceAccessor.setApplyDateOnSelection(value)
+    }
+
     fun resetDashboard() = CoroutineScope(Dispatchers.IO).launch {
         dashboardStorage.reset()
         database.budgetDao.resetBudgetsBalance()

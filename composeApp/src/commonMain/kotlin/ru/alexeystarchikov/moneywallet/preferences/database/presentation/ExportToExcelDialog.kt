@@ -9,15 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,11 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDate
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
-import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.prefs_database_export
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_all_accounts
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_end_date
@@ -38,13 +32,11 @@ import moneywallet.composeapp.generated.resources.prefs_database_export_csv_fiel
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_start_date
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
+import ru.alexeystarchikov.moneywallet.presentation.AppDatePickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportToExcelDialog(
     viewModel: ExportToDataViewModel,
@@ -151,66 +143,18 @@ fun ExportToExcelDialog(
                     }
 
                     if (requestStartDate) {
-                        val dateState = rememberDatePickerState(
-                            initialSelectedDateMillis =
-                                viewModel.startDateValue.toEpochMilliseconds()
+                        AppDatePickerDialog(
+                            initialDate = viewModel.startDateValue,
+                            onDateSelected = viewModel::setStartDate,
+                            onDismiss = { requestStartDate = false }
                         )
-                        DatePickerDialog(
-                            onDismissRequest = { requestStartDate = false },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        requestStartDate = false
-                                        viewModel.setStartDate(
-                                            LocalDate.fromEpochMilliseconds(
-                                                dateState.selectedDateMillis ?: 0
-                                            )
-                                        )
-                                    },
-                                    enabled = dateState.selectedDateMillis != null
-                                ) {
-                                    Text(stringResource(Res.string.dialog_ok))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { requestStartDate = false }) {
-                                    Text(stringResource(Res.string.dialog_cancel))
-                                }
-                            }
-                        ) {
-                            DatePicker(state = dateState)
-                        }
                     }
                     if (requestEndDate) {
-                        val dateState = rememberDatePickerState(
-                            initialSelectedDateMillis =
-                                viewModel.endDateValue.toEpochMilliseconds()
+                        AppDatePickerDialog(
+                            initialDate = viewModel.endDateValue,
+                            onDateSelected = viewModel::setEndDate,
+                            onDismiss = { requestEndDate = false }
                         )
-                        DatePickerDialog(
-                            onDismissRequest = { requestEndDate = false },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        requestEndDate = false
-                                        viewModel.setEndDate(
-                                            LocalDate.fromEpochMilliseconds(
-                                                dateState.selectedDateMillis ?: 0
-                                            )
-                                        )
-                                    },
-                                    enabled = dateState.selectedDateMillis != null
-                                ) {
-                                    Text(stringResource(Res.string.dialog_ok))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { requestEndDate = false }) {
-                                    Text(stringResource(Res.string.dialog_cancel))
-                                }
-                            }
-                        ) {
-                            DatePicker(state = dateState)
-                        }
                     }
                 }
             }

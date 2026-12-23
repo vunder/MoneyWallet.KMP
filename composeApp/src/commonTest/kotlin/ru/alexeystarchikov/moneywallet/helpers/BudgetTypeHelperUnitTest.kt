@@ -90,6 +90,41 @@ class BudgetTypeHelperUnitTest {
     }
 
     @Test
+    fun `Sunday-first weekly budget should start on Sunday for every day of the week`() {
+        (20..26).forEach { day ->
+            val helper =
+                BudgetTypeHelper(BudgetType.Weekly, LocalDateTime(2026, 12, day, 15, 30), "en-us")
+            assertEquals(LocalDateTime(2026, 12, 20, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2026, 12, 27, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
+    fun `Sunday-first weekly budget crossing the week boundary`() {
+        // Days 6-2 of a Sunday-first week are Friday-Monday
+        (20..26).forEach { day ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Weekly, 6, 2, LocalDateTime(2026, 12, day, 0, 0), "en-us"
+            )
+            val (start, end) = if (day <= 21) 18 to 22 else 25 to 29
+            assertEquals(LocalDateTime(2026, 12, start, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2026, 12, end, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
+    fun `Monday-first weekly budget crossing the week boundary`() {
+        // Friday-Wednesday; 9-11 October 2017 are Monday-Wednesday
+        (9..11).forEach { day ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Weekly, 5, 3, LocalDateTime(2017, 10, day, 0, 0), mLocale
+            )
+            assertEquals(LocalDateTime(2017, 10, 6, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2017, 10, 12, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Oct2017() {
         val helper =
@@ -176,6 +211,34 @@ class BudgetTypeHelperUnitTest {
             BudgetTypeHelper(BudgetType.Yearly, 11, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/11/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
+    }
+
+    @Test
+    fun `Yearly budget crossing New Year should start last year until its end month is over`() {
+        // April-March
+        val expectedStartYears = mapOf(2 to 2025, 3 to 2025, 4 to 2026, 12 to 2026)
+        expectedStartYears.forEach { (month, startYear) ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Yearly, 4, 3, LocalDateTime(2026, month, 10, 0, 0), mLocale
+            )
+            assertEquals(
+                LocalDateTime(startYear, 4, 1, 0, 0), helper.dateStart, "Start in month $month"
+            )
+            assertEquals(
+                LocalDateTime(startYear + 1, 4, 1, 0, 0), helper.dateEnd, "End in month $month"
+            )
+        }
+    }
+
+    @Test
+    fun `Yearly budget starting and ending in the same month should last one month`() {
+        (3..5).forEach { month ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Yearly, 4, 4, LocalDateTime(2026, month, 10, 0, 0), mLocale
+            )
+            assertEquals(LocalDateTime(2026, 4, 1, 0, 0), helper.dateStart, "Start in month $month")
+            assertEquals(LocalDateTime(2026, 5, 1, 0, 0), helper.dateEnd, "End in month $month")
+        }
     }
 
     @Test

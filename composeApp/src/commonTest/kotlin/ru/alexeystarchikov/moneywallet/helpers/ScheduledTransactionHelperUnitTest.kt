@@ -52,6 +52,7 @@ class ScheduledTransactionHelperUnitTest {
         runTest {
             val daoMock = mock<HistoryScheduledTransactionDao> {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { getLastProcessingDate(any()) } returns null
             }
             val dbMock = mock<IMoneyWalletDatabase> {
                 every { historyScheduledTransactionDao } returns daoMock
@@ -81,6 +82,7 @@ class ScheduledTransactionHelperUnitTest {
         runTest {
             val daoMock = mock<HistoryScheduledTransactionDao> {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { getLastProcessingDate(any()) } returns null
                 everySuspend { update(any()) } returns Unit
             }
             val dbMock = mock<IMoneyWalletDatabase> {
@@ -111,6 +113,7 @@ class ScheduledTransactionHelperUnitTest {
         runTest {
             val daoMock = mock<HistoryScheduledTransactionDao> {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { getLastProcessingDate(any()) } returns null
             }
             val dbMock = mock<IMoneyWalletDatabase> {
                 every { historyScheduledTransactionDao } returns daoMock
@@ -140,6 +143,7 @@ class ScheduledTransactionHelperUnitTest {
         runTest {
             val daoMock = mock<HistoryScheduledTransactionDao> {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { getLastProcessingDate(any()) } returns null
                 everySuspend { update(any<HistoryScheduledTransaction>()) } returns Unit
             }
             val dbMock = mock<IMoneyWalletDatabase> {
