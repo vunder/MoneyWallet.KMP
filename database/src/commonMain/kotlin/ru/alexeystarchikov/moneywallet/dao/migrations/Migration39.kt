@@ -23,7 +23,7 @@ object Migration39 {
             // TransactionFts keeps its content: FullName equals Name for every receiver here
             connection.execSQL("DROP TABLE IF EXISTS ReceiverFts")
             connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, FullName, tokenize='unicode61 remove_diacritics 2')")
-            connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, COALESCE(FullName, Name) FROM Receiver")
+            connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, FullName FROM Receiver")
 
             createReceiverTriggers(connection)
             createTransactionFtsTriggers(connection)
@@ -77,8 +77,8 @@ object Migration39 {
                     "  DELETE FROM BudgetReceiver WHERE ReceiverReceiverID=Old.ReceiverID;" +
                     "END;"
         )
-        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_insert AFTER INSERT ON Receiver BEGIN INSERT INTO ReceiverFts(id, FullName) VALUES(new.ReceiverID, COALESCE(new.FullName, new.Name)); END")
-        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_update AFTER UPDATE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; INSERT INTO ReceiverFts(id, FullName) VALUES(new.ReceiverID, COALESCE(new.FullName, new.Name)); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_insert AFTER INSERT ON Receiver BEGIN INSERT INTO ReceiverFts(id, FullName) VALUES(new.ReceiverID, new.FullName); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_update AFTER UPDATE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; INSERT INTO ReceiverFts(id, FullName) VALUES(new.ReceiverID, new.FullName); END")
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_delete AFTER DELETE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; END")
     }
 

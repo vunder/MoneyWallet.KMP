@@ -44,10 +44,10 @@ interface ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     suspend fun get(id: Uuid?): Receiver?
 
-    @get:Query("SELECT * FROM Receiver ORDER BY COALESCE(FullName, Name)")
+    @get:Query("SELECT * FROM Receiver ORDER BY FullName")
     val all: Flow<List<Receiver>>
 
-    @Query("SELECT * FROM Receiver ORDER BY COALESCE(FullName, Name)")
+    @Query("SELECT * FROM Receiver ORDER BY FullName")
     suspend fun all(): List<Receiver>
 
     @RawQuery(observedEntities = [Receiver::class])
@@ -57,7 +57,7 @@ interface ReceiverDao {
         if (query.isBlank()) return all
         return getAllFts(
             RoomRawQuery(
-                "SELECT Receiver.* FROM Receiver INNER JOIN ReceiverFts ON Receiver.ReceiverID = ReceiverFts.id WHERE ReceiverFts MATCH ? ORDER BY COALESCE(Receiver.FullName, Receiver.Name)"
+                "SELECT Receiver.* FROM Receiver INNER JOIN ReceiverFts ON Receiver.ReceiverID = ReceiverFts.id WHERE ReceiverFts MATCH ? ORDER BY Receiver.FullName"
             ) { it.bindText(1, query) }
         )
     }

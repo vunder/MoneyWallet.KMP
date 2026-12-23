@@ -59,7 +59,6 @@ class TransactionEditScreenUITest {
             every { all } returns MutableStateFlow(listOf(Account(balance = BigDecimal.ZERO)))
         }
         val transactionDaoMock = mock<TransactionDao> {
-            every { getFlow(any()) } returns flowOf(null)
             everySuspend { getImages(any()) } returns emptyList()
         }
         val currencyDaoMock = mock<CurrencyDao> {

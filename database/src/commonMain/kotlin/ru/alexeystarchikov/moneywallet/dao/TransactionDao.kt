@@ -55,13 +55,7 @@ interface TransactionDao {
     suspend fun remove(transaction: Transaction)
 
     @Delete
-    suspend fun remove(transactionLocation: TransactionLocation)
-
-    @Delete
     suspend fun remove(split: Split)
-
-    @Delete
-    suspend fun remove(image: TransactionImage)
 
     @Query("DELETE FROM `TransactionImage` WHERE TransactionImageID=:imageId")
     suspend fun removeImage(imageId: Uuid)
@@ -71,9 +65,6 @@ interface TransactionDao {
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
     suspend fun get(id: Uuid): Transaction?
-
-    @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
-    fun getFlow(id: Uuid): Flow<Transaction?>
 
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     suspend fun getOther(id: Uuid): Transaction?
@@ -89,16 +80,6 @@ interface TransactionDao {
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     suspend fun getSplit(splitId: Uuid): Split?
-
-    @Query("SELECT `Transaction`.* FROM `Transaction` LEFT JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver OR Receiver.FullName=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
-    suspend fun find(
-        date: String?,
-        amount: Double,
-        account: String?,
-        receiver: String?,
-        category: String?,
-        project: String?
-    ): Transaction?
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND CAST(CAST(Number as NUMBER) as TEXT) = Number ORDER BY Date DESC LIMIT 1")
     suspend fun getLatestNumber(accountId: Uuid): String?
@@ -133,26 +114,12 @@ interface TransactionDao {
     @ColumnTypeConverters(BigDecimalTypeConverter::class)
     suspend fun sumTransactions(query: RoomRawQuery): BigDecimal
 
-    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(`Transaction`.Date) < date(:date)")
-    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    suspend fun sumTransactionsBeforeDate(date: LocalDateTime): BigDecimal
-
-    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
-    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    suspend fun sumTransactionsBetweenDates(
-        startDate: LocalDateTime,
-        endDate: LocalDateTime
-    ): BigDecimal
-
     @RawQuery(observedEntities = [Transaction::class])
     @ColumnTypeConverters(BigDecimalTypeConverter::class)
     fun sumTransactionsLive(query: RoomRawQuery): Flow<BigDecimal>
 
     @RawQuery(observedEntities = [Transaction::class])
     fun countTransactionsLive(query: RoomRawQuery): Flow<Int>
-
-    @RawQuery(observedEntities = [TransactionWithLocation::class])
-    fun getList(query: RoomRawQuery): Flow<List<TransactionWithLocation>>
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     fun getTransactionsDetails(query: RoomRawQuery): PagingSource<Int, TransactionDetails>
