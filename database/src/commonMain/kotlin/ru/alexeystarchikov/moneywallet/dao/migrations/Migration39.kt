@@ -18,7 +18,7 @@ object Migration39 {
             if (connection.hasNotColumn("Receiver", "ParentReceiverReceiverID"))
                 connection.execSQL("ALTER TABLE `Receiver` ADD COLUMN `ParentReceiverReceiverID` BLOB")
             connection.execSQL("CREATE INDEX IF NOT EXISTS `ReceiverIndex` ON `Receiver` (ParentReceiverReceiverID)")
-            connection.execSQL("UPDATE Receiver SET FullName = Name WHERE FullName IS NULL")
+            connection.execSQL("UPDATE Receiver SET FullName = Name")
 
             // TransactionFts keeps its content: FullName equals Name for every receiver here
             connection.execSQL("DROP TABLE IF EXISTS ReceiverFts")
