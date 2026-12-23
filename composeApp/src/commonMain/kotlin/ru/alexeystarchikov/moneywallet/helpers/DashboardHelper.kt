@@ -4,7 +4,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
@@ -40,12 +39,7 @@ class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
         calendar = calendar.plus(1, DateTimeUnit.DAY)
         dayEnd = calendar.atTime(0, 0)
         calendar = date.date
-        val dow = calendar.dayOfWeek.isoDayNumber
-        val fdow = currentPlatform.getFirstDayOfWeek(locale)
-        calendar = if (fdow > dow)
-            calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
-        else
-            calendar.minus(dow - fdow, DateTimeUnit.DAY)
+        calendar = calendar.startOfWeek(currentPlatform.getFirstDayOfWeek(locale))
         weekStart = calendar.atTime(0, 0)
         calendar = calendar.plus(1, DateTimeUnit.WEEK)
         weekEnd = calendar.atTime(0, 0)

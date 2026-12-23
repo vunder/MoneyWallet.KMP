@@ -90,6 +90,41 @@ class BudgetTypeHelperUnitTest {
     }
 
     @Test
+    fun `Sunday-first weekly budget should start on Sunday for every day of the week`() {
+        (20..26).forEach { day ->
+            val helper =
+                BudgetTypeHelper(BudgetType.Weekly, LocalDateTime(2026, 12, day, 15, 30), "en-us")
+            assertEquals(LocalDateTime(2026, 12, 20, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2026, 12, 27, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
+    fun `Sunday-first weekly budget crossing the week boundary`() {
+        // Days 6-2 of a Sunday-first week are Friday-Monday
+        (20..26).forEach { day ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Weekly, 6, 2, LocalDateTime(2026, 12, day, 0, 0), "en-us"
+            )
+            val (start, end) = if (day <= 21) 18 to 22 else 25 to 29
+            assertEquals(LocalDateTime(2026, 12, start, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2026, 12, end, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
+    fun `Monday-first weekly budget crossing the week boundary`() {
+        // Friday-Wednesday; 9-11 October 2017 are Monday-Wednesday
+        (9..11).forEach { day ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Weekly, 5, 3, LocalDateTime(2017, 10, day, 0, 0), mLocale
+            )
+            assertEquals(LocalDateTime(2017, 10, 6, 0, 0), helper.dateStart, "Start on $day")
+            assertEquals(LocalDateTime(2017, 10, 12, 0, 0), helper.dateEnd, "End on $day")
+        }
+    }
+
+    @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Oct2017() {
         val helper =

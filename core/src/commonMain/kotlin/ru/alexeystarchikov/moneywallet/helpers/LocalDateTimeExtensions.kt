@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.atTime
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
@@ -80,3 +81,7 @@ private fun firstWeekInYearStart(year: Int): LocalDate {
     else
         previousMonday.plus(1, DateTimeUnit.WEEK)
 }
+
+/** First day of the week containing this date; [firstDayOfWeek] is an ISO day number, Sunday is 7 or 0 */
+fun LocalDate.startOfWeek(firstDayOfWeek: Int): LocalDate =
+    minus((dayOfWeek.isoDayNumber - firstDayOfWeek + 7) % 7, DateTimeUnit.DAY)
