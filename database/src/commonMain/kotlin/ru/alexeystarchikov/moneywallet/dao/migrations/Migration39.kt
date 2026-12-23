@@ -23,7 +23,7 @@ object Migration39 {
             // TransactionFts keeps its content: FullName equals Name for every receiver here
             connection.execSQL("DROP TABLE IF EXISTS ReceiverFts")
             connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, FullName, tokenize='unicode61 remove_diacritics 2')")
-            connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, FullName FROM Receiver")
+            connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, COALESCE(FullName, Name) FROM Receiver")
 
             createReceiverTriggers(connection)
             createTransactionFtsTriggers(connection)
