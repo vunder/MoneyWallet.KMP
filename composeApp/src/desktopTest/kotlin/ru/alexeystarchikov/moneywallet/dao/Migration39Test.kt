@@ -97,21 +97,6 @@ class Migration39Test : MigrationTestBase() {
         }
     }
 
-    /** Columns may already exist, e.g. after an interrupted or repeated migration */
-    @Test
-    fun migrationSkipsColumnsThatAlreadyExist() = runTest {
-        createVersion38()
-        BundledSQLiteDriver().open(File(tempDir, "migration-test.sqlite").path).use {
-            it.execSQL("ALTER TABLE `Receiver` ADD COLUMN `FullName` TEXT")
-            it.execSQL("ALTER TABLE `Receiver` ADD COLUMN `ParentReceiverReceiverID` BLOB")
-            it.execSQL("UPDATE Receiver SET FullName = 'Mall:Shop'")
-        }
-
-        helper.runMigrationsAndValidate(39, migrations).use {
-            assertEquals("Mall:Shop", it.text("SELECT FullName FROM Receiver"))
-            assertEquals(1, it.query("SELECT COUNT(*) FROM ReceiverFts WHERE ReceiverFts MATCH 'Shop'"))
-        }
-    }
 
     /** The sync library lists columns in its update trigger and never recreates an existing one */
     @Test

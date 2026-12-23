@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -168,7 +169,7 @@ private fun ParentReceiverSelector(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            modifier = Modifier.padding(start = (receiver.level * 16).dp),
+                            modifier = Modifier.treeIndent(receiver.level),
                             text = receiver.name
                         )
                     },

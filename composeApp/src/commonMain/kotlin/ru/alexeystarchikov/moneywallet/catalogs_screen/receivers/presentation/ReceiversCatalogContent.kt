@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation
 
+import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ fun ReceiversCatalogContent(
                         Text(
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(start = (it.treeLevel * 16).dp),
+                                .treeIndent(it.treeLevel),
                             text = it.name,
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = 18.sp

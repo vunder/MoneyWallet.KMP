@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -158,7 +159,7 @@ private fun ReceiverListItem(
         Text(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = (item.treeLevel * 16).dp),
+                .treeIndent(item.treeLevel),
             text = item.name,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
