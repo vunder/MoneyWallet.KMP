@@ -80,6 +80,7 @@ class ScheduledTransactionsViewModelUnitTest {
             every { scheduledTransactionDao } returns scheduleDaoMock
             every { historyScheduledTransactionDao } returns mock {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { getLastProcessingDate(any()) } returns null
                 everySuspend { add(any<HistoryScheduledSplit>()) } returns Unit
                 every { getLastHistory(any()) } returns flowOf(null)
             }

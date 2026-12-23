@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Insert
@@ -9,7 +10,9 @@ import androidx.room3.Transaction
 import androidx.room3.Update
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import kotlin.uuid.Uuid
@@ -93,6 +96,11 @@ LIMIT 1
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC, PayedCount DESC LIMIT 1")
     fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
+
+    /** Latest processing date of the schedule's history, postpones included. */
+    @Query("SELECT MAX(ProcessingDate) FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId")
+    @ColumnTypeConverters(DateTypeConverter::class)
+    suspend fun getLastProcessingDate(scheduledTransactionId: Uuid): LocalDateTime?
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
     suspend fun getTransactionId(id: Uuid): Uuid?

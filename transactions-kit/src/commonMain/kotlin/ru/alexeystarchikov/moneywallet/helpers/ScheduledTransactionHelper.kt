@@ -2,9 +2,14 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -15,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 suspend fun ScheduledTransaction.execute(
@@ -110,6 +116,7 @@ suspend fun ScheduledTransaction.updateHistory(
             historyScheduledTransaction.memo = executed.memo
         dao.add(historyScheduledTransaction.apply {
             id = Uuid.new()
+            keepAfterLastHistory(dao)
         })
         scheduledTags.forEach { tag ->
             database.tagDao.addHistoryScheduledTransactionTag(
@@ -133,6 +140,7 @@ suspend fun ScheduledTransaction.updateHistory(
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
                 dao.add(otherHistoryScheduledTransaction.apply {
                     this.id = Uuid.new()
+                    keepAfterLastHistory(dao)
                 })
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
@@ -153,6 +161,17 @@ suspend fun ScheduledTransaction.updateHistory(
             }
         }
     }
+}
+
+/**
+ * History is ordered by local time. If the device clock moved back since the last record, continues one second after it
+ * (the stored precision), so the newest record stays last. UTC is used only for the arithmetic: it has no DST shifts.
+ */
+private suspend fun HistoryScheduledTransaction.keepAfterLastHistory(dao: HistoryScheduledTransactionDao) {
+    val last = dao.getLastProcessingDate(parentId) ?: return
+    val current = processingDate ?: return
+    if (current < last)
+        processingDate = last.toInstant(TimeZone.UTC).plus(1.seconds).toLocalDateTime(TimeZone.UTC)
 }
 
 suspend fun ScheduledTransaction.skip(

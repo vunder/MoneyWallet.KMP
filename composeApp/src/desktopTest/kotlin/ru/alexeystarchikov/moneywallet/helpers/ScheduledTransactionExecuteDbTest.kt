@@ -4,7 +4,10 @@ import androidx.room3.Room
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -121,6 +124,26 @@ class ScheduledTransactionExecuteDbTest {
         )
 
         assertEquals(listOf(17, 17, 18), upcomingDays(schedule.id))
+    }
+
+    /** The last history record was written before the clock moved back, so its local time is still ahead. */
+    private suspend fun moveClockBackAfterLastHistory(id: Uuid) {
+        val last = database.historyScheduledTransactionDao.getLastHistory(id).first()!!
+        last.processingDate = currentLocalDateTime().date.plus(1, DateTimeUnit.DAY).atTime(10, 0)
+        database.historyScheduledTransactionDao.update(last)
+    }
+
+    @Test
+    fun paymentAfterTheClockMovesBackIsTheLastHistory() = runTest {
+        val schedule = dailySchedule()
+        schedule.execute(database, memo)
+        moveClockBackAfterLastHistory(schedule.id)
+
+        database.scheduledTransactionDao.get(schedule.id)!!.execute(database, memo)
+        assertEquals(listOf(17, 18), upcomingDays(schedule.id))
+
+        database.scheduledTransactionDao.get(schedule.id)!!.execute(database, memo)
+        assertEquals(listOf(18), upcomingDays(schedule.id))
     }
 
     @Test
