@@ -156,7 +156,7 @@ class BudgetTypeHelper {
             mStart = min(12, max(1, mStart!!))
             mEnd = min(12, max(1, mEnd!!))
             setDateEnd(LocalDate(date.year, mEnd!!, 1).plus(1, DateTimeUnit.MONTH))
-            if (mEnd!! > mStart!!) {
+            if (mEnd!! >= mStart!!) {
                 setDateStart(LocalDate(date.year, mStart!!, 1))
             } else {
                 if (date.month.number > mEnd!!) {
