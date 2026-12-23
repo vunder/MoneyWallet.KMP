@@ -1,2 +1,3 @@
 • Nové nastavení „Použít datum při výběru“: datum v kalendáři vyberete jedním klepnutím, bez OK
 • Editor částky: ENTER na numerické klávesnici nyní potvrdí částku jako tlačítko OK
+• Týden začínající nedělí: týdenní součty, grafy a týdenní rozpočty nyní používají správný týden

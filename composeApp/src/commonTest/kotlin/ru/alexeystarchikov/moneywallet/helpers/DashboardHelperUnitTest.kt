@@ -38,6 +38,16 @@ class DashboardHelperUnitTest {
     }
 
     @Test
+    fun `Sunday-first week should start on Sunday for every day of the week`() {
+        (20..26).forEach { day ->
+            val helper =
+                DashboardHelper("en-us", LocalDateTime(2026, 12, day, 15, 30), Month.JANUARY.ordinal)
+            assertEquals(LocalDateTime(2026, 12, 20, 0, 0), helper.weekStart, "Week start on $day")
+            assertEquals(LocalDateTime(2026, 12, 27, 0, 0), helper.weekEnd, "Week end on $day")
+        }
+    }
+
+    @Test
     fun `Yearly range for Jan fiscal month and current date is in Feb`() {
         val helper =
             DashboardHelper(mLocale, LocalDateTime(2024, 2, 21, 0, 0), Month.JANUARY.ordinal)

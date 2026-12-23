@@ -92,4 +92,46 @@ class LocalDateTimeExtensionsUnitTests {
             assertEquals(expected, result.toString())
         }
     }
+
+    @Test
+    fun `startOfWeek for Sunday-first week`() {
+        // 20 December 2026 is Sunday
+        assertEquals(LocalDate(2026, 12, 13), LocalDate(2026, 12, 19).startOfWeek(7))
+        (20..26).forEach { day ->
+            assertEquals(LocalDate(2026, 12, 20), LocalDate(2026, 12, day).startOfWeek(7), "$day")
+        }
+        assertEquals(LocalDate(2026, 12, 27), LocalDate(2026, 12, 27).startOfWeek(7))
+    }
+
+    @Test
+    fun `startOfWeek for Monday-first week`() {
+        assertEquals(LocalDate(2026, 12, 14), LocalDate(2026, 12, 20).startOfWeek(1))
+        (21..27).forEach { day ->
+            assertEquals(LocalDate(2026, 12, 21), LocalDate(2026, 12, day).startOfWeek(1), "$day")
+        }
+        assertEquals(LocalDate(2026, 12, 28), LocalDate(2026, 12, 28).startOfWeek(1))
+    }
+
+    @Test
+    fun `startOfWeek for Saturday-first week`() {
+        assertEquals(LocalDate(2026, 12, 12), LocalDate(2026, 12, 18).startOfWeek(6))
+        (19..25).forEach { day ->
+            assertEquals(LocalDate(2026, 12, 19), LocalDate(2026, 12, day).startOfWeek(6), "$day")
+        }
+    }
+
+    @Test
+    fun `startOfWeek crosses month and year boundaries`() {
+        // 1 January 2027 is Friday
+        assertEquals(LocalDate(2026, 12, 27), LocalDate(2027, 1, 1).startOfWeek(7))
+        assertEquals(LocalDate(2026, 12, 28), LocalDate(2027, 1, 1).startOfWeek(1))
+    }
+
+    @Test
+    fun `startOfWeek accepts 0 as Sunday`() {
+        // Platform.ios returns 0 for Sunday
+        (20..26).forEach { day ->
+            assertEquals(LocalDate(2026, 12, 20), LocalDate(2026, 12, day).startOfWeek(0), "$day")
+        }
+    }
 }
