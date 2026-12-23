@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import androidx.room3.Room
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -9,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.test.AfterTest
@@ -78,6 +80,47 @@ class ScheduledTransactionExecuteDbTest {
 
         assertEquals(2, transactionCount())
         assertTrue(afterSecond > afterFirst, "second run did not advance: $afterFirst -> $afterSecond")
+    }
+
+    private suspend fun dailySchedule() = ScheduledTransaction(
+        id = Uuid.random(),
+        accountId = accounts().first(),
+        amount = BigDecimal.fromInt(-100),
+        date = due,
+    ).apply {
+        type = ScheduleType.EveryDay
+        nextPayDate = due
+    }.also { database.scheduledTransactionDao.add(it) }
+
+    private suspend fun upcomingDays(id: Uuid): List<Int> {
+        val lastScheduled = database.historyScheduledTransactionDao.getLastHistory(id).first()?.nextPayDate
+        return database.scheduledTransactionDao.get(id)!!
+            .occurrences(until = LocalDateTime(2026, 1, 19, 0, 0), lastScheduledDate = lastScheduled, now = due)
+            .map { it.day }
+    }
+
+    @Test
+    fun nextDateIsListedOnceAfterAPayment() = runTest {
+        val schedule = dailySchedule()
+
+        schedule.execute(database, memo)
+
+        assertEquals(listOf(16, 17, 18), upcomingDays(schedule.id))
+    }
+
+    @Test
+    fun paymentPostponedOntoTheNextRegularDateIsListedTwice() = runTest {
+        val schedule = dailySchedule()
+        schedule.execute(database, memo)
+
+        val postponed = database.scheduledTransactionDao.get(schedule.id)!!
+        postponed.nextPayDate = LocalDateTime(2026, 1, 17, 0, 0)
+        database.scheduledTransactionDao.update(postponed)
+        postponed.updateHistory(
+            database, null, emptyList(), emptyList(), ScheduleEditHistory.Postpone, increaseTime = false
+        )
+
+        assertEquals(listOf(17, 17, 18), upcomingDays(schedule.id))
     }
 
     @Test
