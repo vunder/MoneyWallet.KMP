@@ -141,4 +141,31 @@ class Migration39Test : MigrationTestBase() {
             assertTrue(synced.containsAll(listOf("FullName", "ParentReceiverReceiverID")))
         }
     }
+
+    /** Budget sync trigger was provisioned before Migration36 added PeriodStart/PeriodEnd (#168) */
+    @Test
+    fun syncTracksBudgetPeriodColumnsAddedAfterProvisioning() = runTest {
+        helper.createDatabase(33).close()
+        helper.runMigrationsAndValidate(35, migrations).use {
+            val orchestrator = LocalOrchestrator(SqliteSyncProvider(it), SyncOptions(), it.fillSyncSetup())
+            orchestrator.provision(
+                orchestrator.getSchema(),
+                mutableSetOf(SyncProvision.TrackingTable, SyncProvision.Triggers),
+                progress = null
+            )
+            it.execSQL("INSERT INTO Budget (BudgetID, Name, Type, AmountLimit) VALUES(x'05', 'Food', 0, 100)")
+        }
+
+        helper.runMigrationsAndValidate(39, migrations).use {
+            fun isTracked(update: String): Boolean {
+                it.execSQL("DELETE FROM Budget_tracking")
+                it.execSQL("UPDATE Budget SET $update")
+                return it.query("SELECT COUNT(*) FROM Budget_tracking") == 1L
+            }
+            assertTrue(isTracked("PeriodStart='2026-01-01'"))
+            assertTrue(isTracked("PeriodEnd='2026-01-31'"))
+            assertTrue(isTracked("Name='Groceries'"))
+            assertFalse(isTracked("Name='Groceries'"))
+        }
+    }
 }
