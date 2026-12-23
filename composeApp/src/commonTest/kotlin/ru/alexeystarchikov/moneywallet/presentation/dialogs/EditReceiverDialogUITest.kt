@@ -27,8 +27,8 @@ class EditReceiverDialogUITest {
             save = stringResource(Res.string.dialog_save)
             empty = stringResource(Res.string.EmptyText)
             EditReceiverDialog(
-                n = "Shop",
-                d = "",
+                initialName = "Shop",
+                initialDescription = "",
                 parentId = initial,
                 possibleParents = listOf(mall, cafe),
                 onConfirm = { _, _, parentId -> result = parentId },

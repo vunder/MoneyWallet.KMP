@@ -179,7 +179,7 @@ class ExportDataResolverUnitTest {
         val receiver2Id = Uuid.random()
         every { receiverDaoMock.all } returns flowOf(
             listOf(
-                Receiver(id = receiver1Id, name = "R1"),
+                Receiver(id = receiver1Id, name = "R1", fullName = "R1"),
                 Receiver(id = receiver2Id, name = "R2", fullName = "R1:R2")
             )
         )

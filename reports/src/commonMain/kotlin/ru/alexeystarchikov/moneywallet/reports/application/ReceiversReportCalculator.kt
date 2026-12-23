@@ -14,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
@@ -87,7 +86,7 @@ class ReceiversReportCalculator(
             val value = scalar(transactionsQuery) + scalar(splitsQuery)
             val item = ChartItem(
                 Id = receiver.id,
-                Title = receiver.displayName,
+                Title = receiver.fullName.orEmpty(),
                 Value = value,
                 ValueText = value.formatWith(platform, currency, preserveDecimals)
             )

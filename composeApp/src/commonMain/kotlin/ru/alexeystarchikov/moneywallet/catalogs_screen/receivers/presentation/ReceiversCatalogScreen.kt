@@ -21,8 +21,8 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var newReceiverDialog by remember { mutableStateOf(false) }
     if (newReceiverDialog) {
         EditReceiverDialog(
-            n = "",
-            d = "",
+            initialName = "",
+            initialDescription = "",
             parentId = null,
             possibleParents = remember(uiState) { uiState.receivers.possibleParentsOf(null) },
             onConfirm = { name, description, parentId ->
@@ -36,8 +36,8 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var receiver2Edit by remember { mutableStateOf<Receiver?>(null) }
     if (receiver2Edit != null) {
         EditReceiverDialog(
-            n = receiver2Edit!!.name,
-            d = receiver2Edit!!.description ?: "",
+            initialName = receiver2Edit!!.name,
+            initialDescription = receiver2Edit!!.description ?: "",
             parentId = receiver2Edit!!.parentId,
             possibleParents = remember(uiState, receiver2Edit) { uiState.receivers.possibleParentsOf(receiver2Edit?.id) },
             onConfirm = { name, description, parentId ->

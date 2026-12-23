@@ -131,9 +131,7 @@ class ReceiversViewModel(
 
     fun add(name: String, description: String = "", parentId: Uuid? = null, onAdded: (Receiver) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
-            val receiver = Receiver(name, parentId?.let { database.receiverDao.get(it) })
-            receiver.id = Uuid.new()
-            receiver.description = description.ifBlank { null }
+            val receiver = Receiver(Uuid.new(), name, parentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
             database.receiverDao.add(receiver)
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
             withContext(Dispatchers.Main) {
@@ -150,9 +148,7 @@ class ReceiversViewModel(
             database.runInTransaction {
                 val source = database.receiverDao.get(id)
                 val newParentId = if (isInBranch(parentId, id)) source?.parentId else parentId
-                receiver = Receiver(name, newParentId?.let { database.receiverDao.get(it) })
-                receiver.id = id
-                receiver.description = description.ifBlank { null }
+                receiver = Receiver(id, name, newParentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
                 receiver.userId = source?.userId
                 database.receiverDao.update(receiver)
                 if (source?.fullName != receiver.fullName)

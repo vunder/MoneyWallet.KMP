@@ -51,6 +51,11 @@ _Avoid_: review type
 **Savings rate** — (income − expense) ÷ income over a monthly or yearly Dashboard period, transfers excluded, counting only accounts included in the balance. Can be negative (overspending). Undefined when income is zero or less.
 **Transfer** — money moved between two of the user's own accounts. Neither income nor expense; shown with its sign in the transfer colour, together with the other account.
 
+**Receiver** — the payee or payer of a transaction. Receivers form a parent–child hierarchy; deleting one moves its children and transactions to its parent.
+
+**Full name** — the names of a Receiver, Category or Project and all its ancestors joined by `:`, e.g. `Mall:Shop`. Shown in lists, search and exports instead of the short name.
+_Avoid_: display name, path
+
 **Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
 
 **What's new** — the user-facing notes of one Short version, shown once after an update and kept in the full history.

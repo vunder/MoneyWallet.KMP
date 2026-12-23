@@ -73,6 +73,7 @@ class Migration39Test : MigrationTestBase() {
     fun migratedDatabaseHasSameReceiverObjectsAsFreshOne() = runTest {
         createVersion38()
         val freshFile = File(tempDir, "fresh.sqlite")
+        listOf("", "-wal", "-shm").forEach { File(freshFile.path + it).delete() }
         val fresh = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(Room.databaseBuilder<MoneyWalletDatabaseInternal>(freshFile.path))
         )

@@ -43,15 +43,20 @@ data class Receiver(
     constructor(name: String) : this(name, null)
 
     @Ignore
-    constructor(name: String, parent: Receiver?) : this() {
+    constructor(name: String, parent: Receiver?) : this(emptyGuid(), name, parent)
+
+    @Ignore
+    constructor(id: Uuid, name: String, parent: Receiver?, description: String? = null) : this() {
+        this.id = id
         this.name = name
+        this.description = description
         moveTo(parent)
     }
 
     /** Sets the parent and the matching [fullName]; descendants have to be updated separately */
     fun moveTo(parent: Receiver?) {
         parentId = parent?.id
-        fullName = if (parent == null) name else parent.displayName + ":" + name
+        fullName = if (parent == null) name else (parent.fullName ?: parent.name) + ":" + name
     }
 
     override fun equals(other: Any?): Boolean {
@@ -62,7 +67,3 @@ data class Receiver(
 
     override fun hashCode(): Int = super.hashCode()
 }
-
-/** [Receiver.fullName] is empty when the receiver came from a client or a server that does not know about it */
-val Receiver.displayName: String
-    get() = fullName ?: name

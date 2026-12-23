@@ -7,7 +7,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.models.displayName
 import kotlin.uuid.Uuid
 
 class ImportDataResolver private constructor(
@@ -49,7 +48,7 @@ class ImportDataResolver private constructor(
         if (name.isNullOrBlank())
             return null
 
-        val known = receivers.find { it.displayName.equals(name, true) }
+        val known = receivers.find { it.fullName.equals(name, true) }
             // Files exported before the receivers hierarchy have short names
             ?: receivers.find { it.name.equals(name, true) }
         if (known != null)
@@ -58,8 +57,7 @@ class ImportDataResolver private constructor(
         var parent: Receiver? = null
         for (part in name.split(":").filter { it.isNotBlank() }) {
             parent = receivers.find { it.parentId == parent?.id && it.name.equals(part, true) }
-                ?: Receiver(part, parent).also {
-                    it.id = Uuid.new()
+                ?: Receiver(Uuid.new(), part, parent).also {
                     database.receiverDao.add(it)
                     receivers.add(it)
                 }

@@ -53,15 +53,15 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditReceiverDialog(
-    n: String,
-    d: String,
+    initialName: String,
+    initialDescription: String,
     parentId: Uuid?,
     possibleParents: List<ReceiverUiModel.SimpleReceiverUiModel>,
     onConfirm: (String, String, Uuid?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var name by remember { mutableStateOf(n) }
-    var description by remember { mutableStateOf(d) }
+    var name by remember { mutableStateOf(initialName) }
+    var description by remember { mutableStateOf(initialDescription) }
     var selectedParentId by remember { mutableStateOf(parentId) }
 
     BasicAlertDialog(
@@ -73,7 +73,7 @@ fun EditReceiverDialog(
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(16.dp)) {
             Text(
-                text = stringResource(if (n.isBlank()) Res.string.receiver_new_receiver else Res.string.receiver_edit_receiver),
+                text = stringResource(if (initialName.isBlank()) Res.string.receiver_new_receiver else Res.string.receiver_edit_receiver),
                 style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 

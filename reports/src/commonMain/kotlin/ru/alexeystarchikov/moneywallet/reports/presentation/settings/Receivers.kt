@@ -8,7 +8,6 @@ import moneywallet.reports.generated.resources.report_settings_receivers_all_not
 import moneywallet.reports.generated.resources.report_settings_receivers_any_receiver
 import moneywallet.reports.generated.resources.report_settings_receivers_empty_receiver
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.models.displayName
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 
 @Composable
@@ -31,7 +30,7 @@ fun getReportReceiversSettingsValue(
         }
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         receiverNames.addAll(allReceivers.filter { receivers?.contains(it.id) == true }
-            .map { it.displayName })
+            .map { it.fullName.orEmpty() })
         val idx = receiverNames.size.coerceIn(0, 3)
         var value = receiverNames.subList(0, idx).joinToString(", ")
         if (receiverNames.size > 3) {
@@ -51,7 +50,7 @@ fun getReportAtLeastOneReceiverSettingsValue(
     } else {
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         var value =
-            allReceivers.filter { receivers?.contains(it.id) == true }.map { it.displayName }
+            allReceivers.filter { receivers?.contains(it.id) == true }.map { it.fullName.orEmpty() }
                 .take(3).joinToString(", ")
         if (receivers!!.size > 3) {
             value += ", ..."

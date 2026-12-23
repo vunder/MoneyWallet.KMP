@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
-import ru.alexeystarchikov.moneywallet.models.displayName
 import kotlin.uuid.Uuid
 
 actual fun buildExcelDataExporter(
@@ -465,7 +464,7 @@ class ExcelDataExporter(
         }
         if (!receiverNames.containsKey(receiverId)) {
             val receiver = database.receiverDao.get(receiverId)
-            receiverNames[receiverId] = receiver?.displayName
+            receiverNames[receiverId] = receiver?.fullName
                 ?: "(receiver with id $receiverId does not exists)"
         }
         return receiverNames[receiverId]
