@@ -71,3 +71,4 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           title: Coverage
           comment-type: both
+          update-comment: true
