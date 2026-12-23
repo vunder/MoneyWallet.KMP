@@ -33,7 +33,7 @@ object Migration39 {
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
-            connection.updateDb(3, 25, 29)
+            connection.updateDb(3, 25, 39)
         }
     }
 
