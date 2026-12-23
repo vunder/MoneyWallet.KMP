@@ -1,4 +1,5 @@
 • New setting "Apply date on selection": pick a date in the calendar with one tap, without OK
 • Amount editor: numpad ENTER now confirms the amount like the OK button
 • Weeks starting on Sunday: weekly totals, charts and weekly budgets now use the correct week
-• Schedules: the next date no longer repeats after a time zone or clock change
+• Yearly budgets that span New Year (e.g. April–March) no longer disappear from January until their end month
+• Yearly budgets with the same start and end month now last one month, not 13

@@ -1,4 +1,5 @@
 • Nové nastavení „Použít datum při výběru“: datum v kalendáři vyberete jedním klepnutím, bez OK
 • Editor částky: ENTER na numerické klávesnici nyní potvrdí částku jako tlačítko OK
 • Týden začínající nedělí: týdenní součty, grafy a týdenní rozpočty nyní používají správný týden
-• Plánované platby: další datum se už neopakuje po změně časového pásma nebo hodin
+• Roční rozpočty přes Nový rok (např. duben–březen) už od ledna do koncového měsíce nemizí
+• Roční rozpočet se stejným počátečním a koncovým měsícem nyní trvá jeden měsíc
