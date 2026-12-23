@@ -163,7 +163,7 @@ class BudgetTypeHelper {
                     setDateStart(LocalDate(date.year, mStart!!, 1))
                     setDateEnd(dateEnd.date.plus(1, DateTimeUnit.YEAR))
                 } else {
-                    setDateStart(LocalDate(date.year, mStart!!, 1))
+                    setDateStart(LocalDate(date.year - 1, mStart!!, 1))
                 }
             }
         }

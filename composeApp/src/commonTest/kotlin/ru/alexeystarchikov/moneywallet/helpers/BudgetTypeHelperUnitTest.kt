@@ -214,6 +214,23 @@ class BudgetTypeHelperUnitTest {
     }
 
     @Test
+    fun `Yearly budget crossing New Year should start last year until its end month is over`() {
+        // April-March
+        val expectedStartYears = mapOf(2 to 2025, 3 to 2025, 4 to 2026, 12 to 2026)
+        expectedStartYears.forEach { (month, startYear) ->
+            val helper = BudgetTypeHelper(
+                BudgetType.Yearly, 4, 3, LocalDateTime(2026, month, 10, 0, 0), mLocale
+            )
+            assertEquals(
+                LocalDateTime(startYear, 4, 1, 0, 0), helper.dateStart, "Start in month $month"
+            )
+            assertEquals(
+                LocalDateTime(startYear + 1, 4, 1, 0, 0), helper.dateEnd, "End in month $month"
+            )
+        }
+    }
+
+    @Test
     fun dateWeekly() {
         val date = LocalDateTime(2015, 7, 31, 0, 0)
         var helper = BudgetTypeHelper(BudgetType.Weekly, 1, 7, date, mLocale)
