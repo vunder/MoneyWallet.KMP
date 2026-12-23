@@ -26,7 +26,7 @@ class NextSevenDaysUnitTest {
         }
 
     private fun plan(vararg s: ScheduledTransaction) =
-        NextSevenDays.plan(today, s.map { NextSevenDays.Entry(it, lastPaidDate = null) }, now)
+        NextSevenDays.plan(today, s.map { NextSevenDays.Entry(it, lastScheduledDate = null) }, now)
 
     @Test
     fun dailyGivesSevenRowsOnlyFirstIsNearest() {

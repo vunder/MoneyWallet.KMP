@@ -18,8 +18,8 @@ import kotlin.uuid.Uuid
 object NextSevenDays {
     const val DAYS = 7
 
-    /** [lastPaidDate]: last paid date from history, drives the step after the first occurrence. */
-    data class Entry(val schedule: ScheduledTransaction, val lastPaidDate: LocalDateTime?)
+    /** [lastScheduledDate]: next pay date from the last non-postpone history record, see [occurrences]. */
+    data class Entry(val schedule: ScheduledTransaction, val lastScheduledDate: LocalDateTime?)
 
     data class Overdue(val scheduleId: Uuid, val date: LocalDateTime, val missed: Int)
     data class Upcoming(val scheduleId: Uuid, val date: LocalDateTime, val isNearest: Boolean)
@@ -30,9 +30,9 @@ object NextSevenDays {
         val end = today.plus(DAYS, DateTimeUnit.DAY).atTime(0, 0)
         val overdue = mutableListOf<Overdue>()
         val upcoming = mutableListOf<Upcoming>()
-        entries.forEach { (s, lastPaid) ->
+        entries.forEach { (s, lastScheduled) ->
             val dates = if (s.type == ScheduleType.Once) listOf(s.nextPayDate).filter { it < end }
-            else s.occurrences(until = end, lastPaidDate = lastPaid, now = now)
+            else s.occurrences(until = end, lastScheduledDate = lastScheduled, now = now)
             val missed = dates.filter { it < start }
             if (missed.isNotEmpty()) overdue.add(Overdue(s.id, missed.first(), missed.size))
             dates.filter { it >= start }.forEachIndexed { i, date ->
