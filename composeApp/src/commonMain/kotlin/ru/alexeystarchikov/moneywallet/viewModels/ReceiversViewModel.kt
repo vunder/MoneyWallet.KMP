@@ -45,7 +45,8 @@ class ReceiversViewModel(
     data class UiState(
         val receivers: ImmutableList<ReceiverUiModel>,
         val closestReceivers: ImmutableList<ReceiverUiModel>,
-        val activateReceiverSearch: Boolean
+        val activateReceiverSearch: Boolean,
+        val allReceivers: ImmutableList<ReceiverUiModel> = persistentListOf()
     ) {
         companion object {
             val EMPTY = UiState(persistentListOf(), persistentListOf(), false)
@@ -69,8 +70,12 @@ class ReceiversViewModel(
                 filterWithParents(structured, matches.map { it.id })
             }
         }
-        .map { list ->
-            list.map {
+        .map { it.toUiModels() }
+
+    private val _allReceivers = database.receiverDao.getStructured().map { it.toUiModels() }
+
+    private fun List<ReceiverWithLevel>.toUiModels(): ImmutableList<ReceiverUiModel> =
+            map {
                 ReceiverUiModel.SimpleReceiverUiModel(
                     id = it.id,
                     name = it.name,
@@ -79,7 +84,6 @@ class ReceiversViewModel(
                     level = it.level
                 )
             }.toImmutableList<ReceiverUiModel>()
-        }
 
     private val _closestReceivers = _query
         .flatMapLatest { query -> _useLocation.map { it && query.isBlank() } }
@@ -122,9 +126,10 @@ class ReceiversViewModel(
     val uiState = combine(
         _receivers,
         _closestReceivers,
-        _activateReceiverSearch
-    ) { receivers, closesReceivers, activateReceiverSearch ->
-        UiState(receivers, closesReceivers, activateReceiverSearch)
+        _activateReceiverSearch,
+        _allReceivers
+    ) { receivers, closesReceivers, activateReceiverSearch, allReceivers ->
+        UiState(receivers, closesReceivers, activateReceiverSearch, allReceivers)
     }
 
     fun setQuery(text: String) = _query.update { text }

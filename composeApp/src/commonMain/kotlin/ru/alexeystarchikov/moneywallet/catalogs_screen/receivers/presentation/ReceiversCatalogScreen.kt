@@ -24,7 +24,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
             initialName = "",
             initialDescription = "",
             parentId = null,
-            possibleParents = remember(uiState) { uiState.receivers.possibleParentsOf(null) },
+            possibleParents = remember(uiState) { uiState.allReceivers.possibleParentsOf(null) },
             onConfirm = { name, description, parentId ->
                 viewModel.add(name, description, parentId) {
                     newReceiverDialog = false
@@ -39,7 +39,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
             initialName = receiver2Edit!!.name,
             initialDescription = receiver2Edit!!.description ?: "",
             parentId = receiver2Edit!!.parentId,
-            possibleParents = remember(uiState, receiver2Edit) { uiState.receivers.possibleParentsOf(receiver2Edit?.id) },
+            possibleParents = remember(uiState, receiver2Edit) { uiState.allReceivers.possibleParentsOf(receiver2Edit?.id) },
             onConfirm = { name, description, parentId ->
                 viewModel.update(
                     id = receiver2Edit!!.id,
@@ -56,7 +56,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var receiver2Delete by remember { mutableStateOf<ReceiverUiModel?>(null) }
     if (receiver2Delete != null) {
         ReceiverDeleteDialog(
-            name = receiver2Delete!!.name,
+            name = receiver2Delete!!.fullName,
             onDismiss = { receiver2Delete = null },
             onConfirm = {
                 viewModel.delete(receiver2Delete!!)
@@ -69,7 +69,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     val coroutineScope = rememberCoroutineScope()
     if (selectedReceiver != null) {
         ReceiverBottomSheet(
-            name = selectedReceiver!!.name,
+            name = selectedReceiver!!.fullName,
             onDismiss = { selectedReceiver = null },
             onEditClick = {
                 coroutineScope.launch {
