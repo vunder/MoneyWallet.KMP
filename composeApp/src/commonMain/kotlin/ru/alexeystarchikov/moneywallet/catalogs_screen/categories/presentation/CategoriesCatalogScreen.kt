@@ -68,7 +68,7 @@ fun CategoriesCatalogScreen(viewModel: CategoriesViewModel) {
     var category2Delete by remember { mutableStateOf<CategoryUiModel?>(null) }
     if (category2Delete != null) {
         CategoryDeleteDialog(
-            name = category2Delete!!.sourceName,
+            name = category2Delete!!.fullName,
             onDismiss = { category2Delete = null },
             onConfirm = {
                 viewModel.delete(category2Delete!!.id)
@@ -81,7 +81,7 @@ fun CategoriesCatalogScreen(viewModel: CategoriesViewModel) {
     val coroutineScope = rememberCoroutineScope()
     if (selectedCategory != null) {
         CategoryBottomSheet(
-            name = selectedCategory!!.sourceName,
+            name = selectedCategory!!.fullName,
             onDismiss = { selectedCategory = null },
             onEditClick = {
                 coroutineScope.launch {
