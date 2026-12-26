@@ -99,7 +99,7 @@ kotlinx-resources = "0.16.3"
 ui-test = "1.12.2"
 
 # Plugins
-spmForKmp = "1.9.7"
+spmForKmp = "1.11.0"
 stability-analyzer = "0.15.0"
 gradle-versions = "0.67.0"
 

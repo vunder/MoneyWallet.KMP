@@ -33,22 +33,6 @@ open iosApp/iosApp.xcodeproj
 ./gradlew koverHtmlReportDesktop          # coverage report → reports/build/reports/kover/htmlDesktop/
 ```
 
-## Module Structure
-
-- `composeApp/` — main KMP module: all shared code plus platform-specific source sets (`commonMain`,
-  `androidMain`, `iosMain`, `desktopMain`)
-- `androidApp/` — Android shell: `MainActivity`, `AndroidAppInitializer`, store flavor source sets (
-  `android-google/`, `android-huawei/`, `android-rustore/`)
-- `database/` — Room KMP database (entities, DAOs, migrations)
-- `uikit/` — shared UI components
-- `core/` — common utilities
-- `preferences/` — DataStore-backed settings
-- `transactions-kit/`, `projection/`, `loanCalculator/`, `currencies/` — feature modules
-- `map/`, `map-google/`, `map-huawei/` — map abstraction + flavor implementations
-- `locationkit/`, `locationkit-google/`, `locationkit-huawei/`, `locationkit-rustore/` — location
-  abstraction + flavor implementations
-- `gradle/libs.versions.toml` — centralized version catalog
-
 ## Architecture
 
 **MVVM + Clean Architecture.** Each feature follows: `domain/` → `application/` (use
@@ -84,19 +68,6 @@ implementations of:
 
 The root `build.gradle.kts` conditionally loads Google Services and Huawei plugins based on the
 build task name. Flavor source sets live under `androidApp/android-{flavor}/`.
-
-## Key Tech Versions
-
-|                                |              |
-|--------------------------------|--------------|
-| Kotlin                         | 2.3.20       |
-| Compose Multiplatform          | 1.10.3       |
-| Android min/target/compile SDK | 26 / 36 / 37 |
-| iOS min                        | 16.0         |
-| Koin                           | 4.2.1        |
-| Room                           | 2.8.4        |
-| Ktor                           | 3.4.3        |
-| Navigation                     | 2.9.2        |
 
 ## Platform Notes
 
