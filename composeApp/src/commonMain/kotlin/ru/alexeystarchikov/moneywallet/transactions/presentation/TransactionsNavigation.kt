@@ -165,7 +165,7 @@ fun EntryProviderScope<NavKey>.transactionsNavigation(
                 navigator.popBackStack()
             } else {
                 ChangeReceiverDialog(
-                    name = selectedReceiver!!.name,
+                    name = selectedReceiver!!.fullName,
                     count = selectedItems.size,
                     onConfirm = {
                         transactionsViewModel.changeReceiverForSelected(selectedReceiver!!.id)

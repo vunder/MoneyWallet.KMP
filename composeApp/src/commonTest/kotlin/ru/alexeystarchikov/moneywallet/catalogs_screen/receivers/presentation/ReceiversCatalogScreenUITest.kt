@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import kotlin.test.Test
 
@@ -22,7 +21,7 @@ class ReceiversCatalogScreenUITest {
     @Test
     fun rendersWithoutCrashWhenNoReceiversExist() = runComposeUiTest {
         val receiverDaoMock = mock<ReceiverDao>(MockMode.autofill) {
-            every { all } returns flowOf(emptyList<Receiver>())
+            every { getStructured() } returns flowOf(emptyList())
         }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { receiverDao } returns receiverDaoMock

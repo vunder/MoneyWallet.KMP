@@ -15,6 +15,7 @@ import kotlin.uuid.Uuid
 @Entity(
     tableName = "Receiver",
     indices = [
+        Index(name = "ReceiverIndex", value = ["ParentReceiverReceiverID"]),
         Index(name = "ReceiverIdIndex", value = ["ReceiverID"])
     ]
 )
@@ -28,19 +29,35 @@ data class Receiver(
     @ColumnInfo(name = "Name")
     var name: String = "",
 
-    //    public String getFullName() {
-    //        return mFullName;
-    //    }
-    //    public void setFullName(String fullName) {
-    //        mFullName = fullName;
-    //    }
-    //    @ColumnInfo(name = "FullName")
-    //    private String mFullName;
+    @ColumnInfo(name = "FullName")
+    var fullName: String? = null,
+
     @ColumnInfo(name = "Description")
-    var description: String? = null
+    var description: String? = null,
+
+    @Serializable(with = UuidSerializer::class)
+    @ColumnInfo(name = "ParentReceiverReceiverID")
+    var parentId: Uuid? = null
 ) : SyncModel() {
     @Ignore
-    constructor(name: String) : this(id = emptyGuid(), name = name)
+    constructor(name: String) : this(name, null)
+
+    @Ignore
+    constructor(name: String, parent: Receiver?) : this(emptyGuid(), name, parent)
+
+    @Ignore
+    constructor(id: Uuid, name: String, parent: Receiver?, description: String? = null) : this() {
+        this.id = id
+        this.name = name
+        this.description = description
+        moveTo(parent)
+    }
+
+    /** Sets the parent and the matching [fullName]; descendants have to be updated separately */
+    fun moveTo(parent: Receiver?) {
+        parentId = parent?.id
+        fullName = if (parent == null) name else (parent.fullName ?: parent.name) + ":" + name
+    }
 
     override fun equals(other: Any?): Boolean {
         if (other == null) return false

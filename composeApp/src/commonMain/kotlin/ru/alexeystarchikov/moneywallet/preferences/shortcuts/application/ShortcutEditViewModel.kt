@@ -136,7 +136,7 @@ class ShortcutEditViewModel(
     val receiverText = savedStateHandle.getStateFlow<String?>("receiverId", null)
         .map { it?.toUUID() }
         .map { if (it != null) database.receiverDao.get(it) else null }
-        .map { it?.name }
+        .map { it?.fullName }
     val projectText = savedStateHandle.getStateFlow<String?>("projectId", null)
         .map { it?.toUUID() }
         .map { if (it != null) database.projectDao.get(it) else null }

@@ -8,6 +8,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -336,6 +337,32 @@ class ImportDataResolverUnitTest {
         val sut = ImportDataResolver.create(databaseMock)
 
         assertEquals(root1Id, sut.resolveReceiverId("ReCeiVER", databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should find child receiver by full name`() = runTest {
+        val childId = Uuid.random()
+        everySuspend { receiverDaoMock.all() } returns listOf(
+            Receiver(id = root1Id, name = "Mall", fullName = "Mall"),
+            Receiver(id = root2Id, name = "Shop", fullName = "Shop"),
+            Receiver(id = childId, name = "Shop", fullName = "Mall:Shop", parentId = root1Id)
+        )
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(childId, sut.resolveReceiverId("mall:shop", databaseMock))
+        assertEquals(root2Id, sut.resolveReceiverId("Shop", databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should add only missing part of the path`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        val id = sut.resolveReceiverId("Receiver:foo", databaseMock)
+
+        assertEquals(id, sut.resolveReceiverId("Receiver:foo", databaseMock))
+        verifySuspend(VerifyMode.exactly(1)) {
+            receiverDaoMock.add(matches { it.id == id && it.name == "foo" && it.fullName == "Receiver:foo" && it.parentId == root1Id })
+        }
     }
 
     @Test

@@ -324,7 +324,7 @@ class ExcelDataExporter(
         if (receiverId == null) return ""
         if (!receiverNames.containsKey(receiverId)) {
             val receiver = database.receiverDao.get(receiverId)
-            receiverNames[receiverId] = receiver?.name
+            receiverNames[receiverId] = receiver?.fullName
                 ?: "(receiver with id $receiverId does not exists)"
         }
         return receiverNames[receiverId]

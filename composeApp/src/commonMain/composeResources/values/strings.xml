@@ -618,6 +618,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="receiver_edit_receiver">Edit receiver</string>
     <string name="receiver_name">Name</string>
     <string name="receiver_description">Description</string>
+    <string name="receiver_parent">Parent receiver</string>
 
     <!-- Project editor -->
     <string name="project_new_project">New project</string>
@@ -656,7 +657,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="catalogs_tags">Tags</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
-    <string name="receiver_delete_message">Deleting receiver "%1$s" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_message">Deleting receiver "%1$s" would move its transactions and child receivers to the parent receiver. Without a parent, the receiver is cleared in these transactions.</string>
     <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_delete">Delete</string>
     <string name="category_delete_title">Deleting category</string>

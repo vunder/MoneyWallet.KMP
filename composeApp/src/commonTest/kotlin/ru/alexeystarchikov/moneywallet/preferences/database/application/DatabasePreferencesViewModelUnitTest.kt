@@ -596,6 +596,7 @@ class DatabasePreferencesViewModelUnitTest {
             listOf(
                 "Update Split SET CategoryCategoryID=NULL, ProjectProjectID=NULL",
                 "Update `Transaction` SET CategoryCategoryID=NULL, ProjectProjectID=NULL, ReceiverReceiverID=NULL",
+                "UPDATE Receiver SET ParentReceiverReceiverID=NULL",
                 "UPDATE Category SET ParentCategoryCategoryID=NULL",
                 "UPDATE Project SET ParentProjectProjectID=NULL",
             ),
@@ -606,7 +607,10 @@ class DatabasePreferencesViewModelUnitTest {
     @Test
     fun `reset of a single reference unlinks only its column`() = runTest {
         assertEquals(
-            listOf("Update `Transaction` SET ReceiverReceiverID=NULL"),
+            listOf(
+                "Update `Transaction` SET ReceiverReceiverID=NULL",
+                "UPDATE Receiver SET ParentReceiverReceiverID=NULL",
+            ),
             resetSql { receiversData = true }.updates()
         )
         assertEquals(

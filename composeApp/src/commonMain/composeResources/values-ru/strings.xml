@@ -607,6 +607,7 @@
     <string name="receiver_edit_receiver">Изменить получателя</string>
     <string name="receiver_name">Наименование</string>
     <string name="receiver_description">Описание</string>
+    <string name="receiver_parent">Родительский получатель</string>
 
     <!-- Project editor -->
     <string name="project_new_project">Новый проект</string>
@@ -644,7 +645,7 @@
     <string name="catalogs_tags">Тэги</string>
     <string name="receiver_delete">Удалить</string>
     <string name="receiver_delete_title">Удаление получателя</string>
-    <string name="receiver_delete_message">Удаление пролучателя "%1$s" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
+    <string name="receiver_delete_message">При удалении получателя "%1$s" его платежи и дочерние получатели перейдут к родительскому получателю. Если родителя нет, получатель в этих платежах будет сброшен.</string>
     <string name="receiver_delete_button_yes">Удалить</string>
     <string name="category_delete">Удалить</string>
     <string name="category_delete_title">Удаление категории</string>

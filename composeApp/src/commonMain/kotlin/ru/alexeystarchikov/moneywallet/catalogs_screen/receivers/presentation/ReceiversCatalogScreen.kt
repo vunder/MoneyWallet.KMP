@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.domain.possibleParentsOf
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -20,10 +21,12 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var newReceiverDialog by remember { mutableStateOf(false) }
     if (newReceiverDialog) {
         EditReceiverDialog(
-            n = "",
-            d = "",
-            onConfirm = { name, description ->
-                viewModel.add(name, description) {
+            initialName = "",
+            initialDescription = "",
+            parentId = null,
+            possibleParents = remember(uiState) { uiState.allReceivers.possibleParentsOf(null) },
+            onConfirm = { name, description, parentId ->
+                viewModel.add(name, description, parentId) {
                     newReceiverDialog = false
                 }
             },
@@ -33,13 +36,16 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var receiver2Edit by remember { mutableStateOf<Receiver?>(null) }
     if (receiver2Edit != null) {
         EditReceiverDialog(
-            n = receiver2Edit!!.name,
-            d = receiver2Edit!!.description ?: "",
-            onConfirm = { name, description ->
+            initialName = receiver2Edit!!.name,
+            initialDescription = receiver2Edit!!.description ?: "",
+            parentId = receiver2Edit!!.parentId,
+            possibleParents = remember(uiState, receiver2Edit) { uiState.allReceivers.possibleParentsOf(receiver2Edit?.id) },
+            onConfirm = { name, description, parentId ->
                 viewModel.update(
                     id = receiver2Edit!!.id,
                     name = name,
-                    description = description
+                    description = description,
+                    parentId = parentId
                 )
                 receiver2Edit = null
             },
@@ -50,7 +56,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     var receiver2Delete by remember { mutableStateOf<ReceiverUiModel?>(null) }
     if (receiver2Delete != null) {
         ReceiverDeleteDialog(
-            name = receiver2Delete!!.name,
+            name = receiver2Delete!!.fullName,
             onDismiss = { receiver2Delete = null },
             onConfirm = {
                 viewModel.delete(receiver2Delete!!)
@@ -63,7 +69,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     val coroutineScope = rememberCoroutineScope()
     if (selectedReceiver != null) {
         ReceiverBottomSheet(
-            name = selectedReceiver!!.name,
+            name = selectedReceiver!!.fullName,
             onDismiss = { selectedReceiver = null },
             onEditClick = {
                 coroutineScope.launch {

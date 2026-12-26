@@ -18,7 +18,7 @@ object Fts {
 
     private fun createFtsTables(connection: SQLiteConnection) {
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS AccountFts USING fts5(id, Name, $tokenizer)")
-        connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, Name, $tokenizer)")
+        connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, FullName, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS TagFts USING fts5(id, Name, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS CategoryFts USING fts5(id, FullName, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ProjectFts USING fts5(id, FullName, $tokenizer)")
@@ -32,7 +32,7 @@ object Fts {
         connection.execSQL("DELETE FROM ProjectFts")
 
         connection.execSQL("INSERT INTO AccountFts(id, Name) SELECT AccountID, Name FROM Account")
-        connection.execSQL("INSERT INTO ReceiverFts(id, Name) SELECT ReceiverID, Name FROM Receiver")
+        connection.execSQL("INSERT INTO ReceiverFts(id, FullName) SELECT ReceiverID, COALESCE(FullName, Name) FROM Receiver")
         connection.execSQL("INSERT INTO TagFts(id, Name) SELECT Id, Name FROM Tags")
         connection.execSQL("INSERT INTO CategoryFts(id, FullName) SELECT CategoryID, COALESCE(FullName, Name) FROM Category")
         connection.execSQL("INSERT INTO ProjectFts(id, FullName) SELECT ProjectID, COALESCE(FullName, Name) FROM Project")
@@ -49,7 +49,7 @@ object Fts {
             INSERT INTO TransactionFts(id, text)
             SELECT t.TransactionID,
               COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') ||
-              ' ' || COALESCE(r.Name,'') ||
+              ' ' || COALESCE(r.FullName, r.Name, '') ||
               ' ' || COALESCE(c.FullName,'') ||
               ' ' || COALESCE(p.FullName,'') ||
               ' ' || COALESCE(a.Name,'') ||

@@ -86,7 +86,7 @@ class ReceiversReportCalculator(
             val value = scalar(transactionsQuery) + scalar(splitsQuery)
             val item = ChartItem(
                 Id = receiver.id,
-                Title = receiver.name,
+                Title = receiver.fullName.orEmpty(),
                 Value = value,
                 ValueText = value.formatWith(platform, currency, preserveDecimals)
             )

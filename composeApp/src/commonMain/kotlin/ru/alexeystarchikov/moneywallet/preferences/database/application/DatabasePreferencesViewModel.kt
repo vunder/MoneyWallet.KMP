@@ -530,6 +530,7 @@ class DatabasePreferencesViewModel(
                         }
                     }
                     if (helper.receiversData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Receiver SET ParentReceiverReceiverID=NULL"))
                         clearTable("Receiver")
                     }
                     if (helper.categoriesData) {

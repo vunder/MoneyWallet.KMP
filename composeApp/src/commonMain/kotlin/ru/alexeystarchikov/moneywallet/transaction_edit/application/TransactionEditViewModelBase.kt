@@ -259,7 +259,7 @@ abstract class TransactionEditViewModelBase(
         .map { it?.toUUID() }
         .map {
             if (it != null)
-                database.receiverDao.get(it)?.name
+                database.receiverDao.get(it)?.fullName
             else
                 null
         }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -42,6 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.domain.treeLevel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -155,7 +157,9 @@ private fun ReceiverListItem(
             .padding(vertical = 12.dp)
     ) {
         Text(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .treeIndent(item.treeLevel),
             text = item.name,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
@@ -176,7 +180,7 @@ private fun DistancedReceiverListItem(
     ) {
         Text(
             modifier = Modifier.weight(1f),
-            text = item.name,
+            text = item.fullName,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold

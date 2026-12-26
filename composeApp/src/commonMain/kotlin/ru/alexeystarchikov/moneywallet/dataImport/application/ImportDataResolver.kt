@@ -48,13 +48,21 @@ class ImportDataResolver private constructor(
         if (name.isNullOrBlank())
             return null
 
-        val receiver = receivers.find { it.name.equals(name, true) } ?: run {
-            val newReceiver = Receiver(id = Uuid.new(), name = name)
-            database.receiverDao.add(newReceiver)
-            receivers.add(newReceiver)
-            newReceiver
+        val known = receivers.find { it.fullName.equals(name, true) }
+            // Files exported before the receivers hierarchy have short names
+            ?: receivers.find { it.name.equals(name, true) }
+        if (known != null)
+            return known.id
+
+        var parent: Receiver? = null
+        for (part in name.split(":").filter { it.isNotBlank() }) {
+            parent = receivers.find { it.parentId == parent?.id && it.name.equals(part, true) }
+                ?: Receiver(Uuid.new(), part, parent).also {
+                    database.receiverDao.add(it)
+                    receivers.add(it)
+                }
         }
-        return receiver.id
+        return parent?.id
     }
 
     suspend fun resolveProjectId(name: String?, database: IMoneyWalletDatabase): Uuid? {

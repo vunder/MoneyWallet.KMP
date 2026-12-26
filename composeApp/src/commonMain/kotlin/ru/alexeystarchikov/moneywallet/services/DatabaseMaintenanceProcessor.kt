@@ -120,6 +120,7 @@ class DatabaseMaintenanceProcessor(
             try {
                 checkCategoriesFullName()
                 checkProjectsFullName()
+                checkReceiversFullName()
                 hasError = checkAccount() > 0
                 hasError = checkSplitsSum() > 0 || hasError
                 hasError = checkTransfers() > 0 || hasError
@@ -171,6 +172,9 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
             database.projectDao.update(project)
         }
     }
+
+    private suspend fun checkReceiversFullName() =
+        database.receiverDao.getReceiversWithIncorrectFullName().forEach { database.receiverDao.update(it) }
 
     private suspend fun checkAccount(): Int {
         var errorCount = 0

@@ -146,7 +146,7 @@ fun ReceiversSelectDialog(
                 }
 
                 items(
-                    items = receivers.filter { it.name.contains(searchText, true) },
+                    items = receivers.filter { it.fullName?.contains(searchText, true) == true },
                     key = { it.id }) { item ->
                     Row(
                         modifier = Modifier
@@ -171,7 +171,7 @@ fun ReceiversSelectDialog(
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = item.name
+                            text = item.fullName.orEmpty()
                         )
                     }
                 }

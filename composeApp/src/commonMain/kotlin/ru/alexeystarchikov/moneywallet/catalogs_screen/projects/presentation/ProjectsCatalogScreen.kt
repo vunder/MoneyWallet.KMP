@@ -58,7 +58,7 @@ fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
     var project2Delete by remember { mutableStateOf<Project?>(null) }
     if (project2Delete != null) {
         ProjectDeleteDialog(
-            name = project2Delete!!.name.trim(),
+            name = project2Delete!!.fullName!!,
             onDismiss = { project2Delete = null },
             onConfirm = {
                 viewModel.delete(project2Delete!!)
@@ -70,7 +70,7 @@ fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
     var selectedProject by remember { mutableStateOf<Project?>(null) }
     if (selectedProject != null) {
         ProjectBottomSheet(
-            name = selectedProject!!.name.trim(),
+            name = selectedProject!!.fullName!!,
             onDismiss = { selectedProject = null },
             onEditClick = {
                 project2Edit = selectedProject

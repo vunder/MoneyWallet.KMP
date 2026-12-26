@@ -17,7 +17,7 @@ class ExportDataResolver private constructor(
     private val accountNames = accounts.associate { it.id to it.name }.toMutableMap()
     private val projectNames = projects.associate { it.id to it.fullName }.toMutableMap()
     private val categoryNames = categories.associate { it.id to it.fullName }.toMutableMap()
-    private val receiverNames = receivers.associate { it.id to it.name }.toMutableMap()
+    private val receiverNames = receivers.associate { it.id to it.fullName.orEmpty() }.toMutableMap()
 
     fun resolveAccount(accountId: Uuid): String =
         accountNames.getOrPut(

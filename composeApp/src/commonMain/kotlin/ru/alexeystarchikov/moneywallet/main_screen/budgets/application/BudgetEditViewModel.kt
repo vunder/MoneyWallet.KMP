@@ -281,7 +281,7 @@ class BudgetEditViewModel(
                 val set = receivers.toSet()
                 database.receiverDao.all().filter { set.contains(it.id) }
             }
-            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + list.map { it.name }
+            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + list.map { it.fullName }
         }
     }
         .map { it.joinToString(", ") }

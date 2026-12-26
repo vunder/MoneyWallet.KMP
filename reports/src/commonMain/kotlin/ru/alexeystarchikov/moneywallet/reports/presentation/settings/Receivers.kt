@@ -30,7 +30,7 @@ fun getReportReceiversSettingsValue(
         }
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         receiverNames.addAll(allReceivers.filter { receivers?.contains(it.id) == true }
-            .map { it.name })
+            .map { it.fullName.orEmpty() })
         val idx = receiverNames.size.coerceIn(0, 3)
         var value = receiverNames.subList(0, idx).joinToString(", ")
         if (receiverNames.size > 3) {
@@ -50,7 +50,7 @@ fun getReportAtLeastOneReceiverSettingsValue(
     } else {
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         var value =
-            allReceivers.filter { receivers?.contains(it.id) == true }.map { it.name }
+            allReceivers.filter { receivers?.contains(it.id) == true }.map { it.fullName.orEmpty() }
                 .take(3).joinToString(", ")
         if (receivers!!.size > 3) {
             value += ", ..."

@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
+import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
@@ -44,7 +45,8 @@ class ReceiversViewModel(
     data class UiState(
         val receivers: ImmutableList<ReceiverUiModel>,
         val closestReceivers: ImmutableList<ReceiverUiModel>,
-        val activateReceiverSearch: Boolean
+        val activateReceiverSearch: Boolean,
+        val allReceivers: ImmutableList<ReceiverUiModel> = persistentListOf()
     ) {
         companion object {
             val EMPTY = UiState(persistentListOf(), persistentListOf(), false)
@@ -58,16 +60,30 @@ class ReceiversViewModel(
     private val _receivers = _query
         .flatMapLatest { q ->
             val fts = buildFtsQuery(q)
-            if (fts == null) database.receiverDao.all
-            else with(searchErrorHandler) {
-                database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
+            if (fts == null) database.receiverDao.getStructured()
+            else combine(
+                database.receiverDao.getStructured(),
+                with(searchErrorHandler) {
+                    database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
+                }
+            ) { structured, matches ->
+                filterWithParents(structured, matches.map { it.id })
             }
         }
-        .map { list ->
-            list.map {
-                ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
+        .map { it.toUiModels() }
+
+    private val _allReceivers = database.receiverDao.getStructured().map { it.toUiModels() }
+
+    private fun List<ReceiverWithLevel>.toUiModels(): ImmutableList<ReceiverUiModel> =
+            map {
+                ReceiverUiModel.SimpleReceiverUiModel(
+                    id = it.id,
+                    name = it.name,
+                    fullName = it.fullName ?: it.name,
+                    parentId = it.parentId,
+                    level = it.level
+                )
             }.toImmutableList<ReceiverUiModel>()
-        }
 
     private val _closestReceivers = _query
         .flatMapLatest { query -> _useLocation.map { it && query.isBlank() } }
@@ -91,13 +107,15 @@ class ReceiversViewModel(
                         ReceiverUiModel.MDistancedReceiverUiModel(
                             it.id,
                             it.name ?: "",
-                            distance.toInt()
+                            distance.toInt(),
+                            it.fullName ?: it.name ?: ""
                         )
                     else
                         ReceiverUiModel.KmDistancedReceiverUiModel(
                             it.id,
                             it.name ?: "",
-                            distance / 1000.0
+                            distance / 1000.0,
+                            it.fullName ?: it.name ?: ""
                         )
                 }
                 .toImmutableList()
@@ -108,20 +126,17 @@ class ReceiversViewModel(
     val uiState = combine(
         _receivers,
         _closestReceivers,
-        _activateReceiverSearch
-    ) { receivers, closesReceivers, activateReceiverSearch ->
-        UiState(receivers, closesReceivers, activateReceiverSearch)
+        _activateReceiverSearch,
+        _allReceivers
+    ) { receivers, closesReceivers, activateReceiverSearch, allReceivers ->
+        UiState(receivers, closesReceivers, activateReceiverSearch, allReceivers)
     }
 
     fun setQuery(text: String) = _query.update { text }
 
-    fun add(name: String, description: String = "", onAdded: (Receiver) -> Unit) =
+    fun add(name: String, description: String = "", parentId: Uuid? = null, onAdded: (Receiver) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
-            val receiver = Receiver(
-                id = Uuid.new(),
-                name = name,
-                description = description.ifBlank { null }
-            )
+            val receiver = Receiver(Uuid.new(), name, parentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
             database.receiverDao.add(receiver)
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
             withContext(Dispatchers.Main) {
@@ -131,22 +146,62 @@ class ReceiversViewModel(
 
     suspend fun getReceiver(id: Uuid) = database.receiverDao.get(id)
 
-    fun update(id: Uuid, name: String, description: String) =
+    /** A parent that would make a cycle is ignored, the receiver stays where it is */
+    fun update(id: Uuid, name: String, description: String, parentId: Uuid?) =
         viewModelScope.launch(Dispatchers.IO) {
-            val receiver = Receiver(
-                id = id,
-                name = name,
-                description = description.ifBlank { null }
-            )
-            database.receiverDao.update(receiver)
+            lateinit var receiver: Receiver
+            database.runInTransaction {
+                val source = database.receiverDao.get(id)
+                val newParentId = if (isInBranch(parentId, id)) source?.parentId else parentId
+                receiver = Receiver(id, name, newParentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
+                receiver.userId = source?.userId
+                database.receiverDao.update(receiver)
+                if (source?.fullName != receiver.fullName)
+                    updateChildren(id, receiver)
+            }
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
         }
 
     fun delete(receiver: ReceiverUiModel) = viewModelScope.launch(Dispatchers.IO) {
         //Удаляем получателя из базы
         val entity = database.receiverDao.get(receiver.id) ?: return@launch
-        database.receiverDao.delete(entity)
+        database.runInTransaction {
+            updateChildren(entity.id, entity.parentId?.let { database.receiverDao.get(it) })
+            // Transactions are moved to the parent by the delete_receiver trigger
+            database.receiverDao.delete(entity)
+        }
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
+    }
+
+    /** Attaches children of [receiverId] to [parent] and recalculates full names of the whole branch */
+    private suspend fun updateChildren(receiverId: Uuid, parent: Receiver?) {
+        for (child in database.receiverDao.getChildren(receiverId)) {
+            child.moveTo(parent)
+            database.receiverDao.update(child)
+            updateChildren(child.id, child)
+        }
+    }
+
+    /** Whether [receiverId] is [branchId] or one of its descendants */
+    private suspend fun isInBranch(receiverId: Uuid?, branchId: Uuid): Boolean {
+        val visited = mutableSetOf<Uuid>()
+        var current = receiverId
+        while (current != null && visited.add(current)) {
+            if (current == branchId) return true
+            current = database.receiverDao.get(current)?.parentId
+        }
+        return false
+    }
+
+    private fun filterWithParents(receivers: List<ReceiverWithLevel>, ids: List<Uuid>): List<ReceiverWithLevel> {
+        val byId = receivers.associateBy { it.id }
+        val visible = mutableSetOf<Uuid>()
+        for (id in ids) {
+            var current = byId[id]
+            while (current != null && visible.add(current.id))
+                current = byId[current.parentId]
+        }
+        return receivers.filter { it.id in visible }
     }
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }

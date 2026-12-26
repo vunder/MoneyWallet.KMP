@@ -22,7 +22,7 @@ suspend fun ScheduleHistoryDetails.toUiModel(
         id = schedule.id.asString(),
         editMode = schedule.editMode,
         processingDateText = dateTimeFormat.format(schedule.processingDate!!),
-        receiverName = receiver?.name,
+        receiverName = receiver?.let { it.fullName ?: it.name },
         accountName = account.name,
         amount = when {
             schedule.otherId != null -> Amount.TransferAmount(
