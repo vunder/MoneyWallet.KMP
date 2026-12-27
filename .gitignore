@@ -36,6 +36,6 @@ rustore-publish-key.json
 /androidApp/moneywallet.android.jks
 .opencode
 graphify-out
-/.claude/settings.json
+.claude
 *.provisionprofile
 .codegraph
