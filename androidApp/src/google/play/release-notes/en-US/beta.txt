@@ -1,3 +1,2 @@
-Weekly budgets cover exactly the chosen days in every region; the day list starts with your region's first day of week
-Weekly budgets with the same start and end day now last one day, not 8
+Weekly budgets now cover exactly the days you choose, in every region
 Weeks starting on Sunday: weekly reports and scheduled transactions now use the correct week

@@ -1,3 +1,2 @@
-Týdenní rozpočty platí přesně ve zvolené dny v každém regionu; seznam dnů začíná prvním dnem týdne podle vašeho regionu
-Týdenní rozpočet se stejným počátečním a koncovým dnem nyní trvá jeden den, ne 8
+Týdenní rozpočty nyní platí přesně ve zvolené dny v každém regionu
 Týden začínající nedělí: týdenní reporty a plánované transakce nyní používají správný týden
