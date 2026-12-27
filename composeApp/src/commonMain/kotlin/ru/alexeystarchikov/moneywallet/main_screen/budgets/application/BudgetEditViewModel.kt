@@ -40,7 +40,10 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.normalizeWeekday
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.weekdayName
+import ru.alexeystarchikov.moneywallet.helpers.weekdaysFrom
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetEditError
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
@@ -78,24 +81,28 @@ class BudgetEditViewModel(
         .map { BudgetType.valueOf(it) }
 
     fun setType(value: BudgetType) {
+        val previous = savedStateHandle.get<String>("type")
         savedStateHandle["type"] = value.name
-        if (value == BudgetType.OneTime)
-            return
-        if (savedStateHandle.contains("date-start") || savedStateHandle.contains("date-end")) {
-            val startValue = when (value) {
-                BudgetType.Weekly -> min(max(1, dateStart.value), 7)
-                BudgetType.Monthly -> min(max(1, dateStart.value), 31)
-                BudgetType.Yearly -> min(max(1, dateStart.value), 12)
-                BudgetType.OneTime -> dateStart.value
+        when {
+            // Days of week and days of month or months can't be converted to each other
+            value == BudgetType.Weekly -> if (previous != BudgetType.Weekly.name) {
+                val week = weekdaysFrom(platform.firstDayOfWeek)
+                setDateRange(week.first(), week.last())
             }
-            val endValue = when (value) {
-                BudgetType.Weekly -> min(max(1, dateEnd.value), 7)
-                BudgetType.Monthly -> min(max(1, dateEnd.value), 31)
-                BudgetType.Yearly -> min(max(1, dateEnd.value), 12)
-                BudgetType.OneTime -> dateEnd.value
-            }
-            setDateRange(startValue, endValue)
+
+            previous == BudgetType.Weekly.name ->
+                setDateRange(1, if (value == BudgetType.Yearly) 12 else 31)
+
+            value != BudgetType.OneTime ->
+                setDateRange(value.coerceDate(dateStart.value), value.coerceDate(dateEnd.value))
         }
+    }
+
+    private fun BudgetType.coerceDate(value: Int) = when (this) {
+        BudgetType.Weekly -> normalizeWeekday(value)
+        BudgetType.Monthly -> value.coerceIn(1, 31)
+        BudgetType.Yearly -> value.coerceIn(1, 12)
+        BudgetType.OneTime -> value
     }
 
     fun getLimit() =
@@ -144,10 +151,8 @@ class BudgetEditViewModel(
             var dateEnd = e
             when (t) {
                 BudgetType.Weekly -> {
-                    dateStart = min(max(1, dateStart), 7)
-                    dateEnd = min(max(1, dateEnd), 7)
                     val weekNames = platform.getWeekNames()
-                    "${weekNames[dateStart - 1]} - ${weekNames[dateEnd - 1]}"
+                    "${weekNames.weekdayName(dateStart)} - ${weekNames.weekdayName(dateEnd)}"
                 }
 
                 BudgetType.Monthly -> {
@@ -580,9 +585,12 @@ class BudgetEditViewModel(
                 .collect {
                     database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
                         setName(budget.name)
-                        if (budget.startDate != null && budget.endDate != null)
-                            setDateRange(budget.startDate!!, budget.endDate!!)
                         setType(budget.type)
+                        if (budget.startDate != null && budget.endDate != null)
+                            setDateRange(
+                                budget.type.coerceDate(budget.startDate!!),
+                                budget.type.coerceDate(budget.endDate!!)
+                            )
                         budget.periodStart?.let { setPeriodStart(it.date) }
                         budget.periodEnd?.let { setPeriodEnd(it.date.minus(1, DateTimeUnit.DAY)) }
                         setLimit(budget.limit)

@@ -91,7 +91,9 @@ class BudgetEditViewModelUnitTest {
         transactionPrefsAccessorMock = mock(MockMode.autofill) {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
-        platformMock = mock(MockMode.autofill)
+        platformMock = mock(MockMode.autofill) {
+            every { firstDayOfWeek } returns 1
+        }
 
         sut = BudgetEditViewModel(
             savedStateHandleMock,
@@ -173,21 +175,49 @@ class BudgetEditViewModelUnitTest {
 
     @Test
     fun `setType should set weekly date range`() = runTest {
-        sut.setType(BudgetType.Weekly)
+        // First day of week to the saved full week, 0 is Sunday
+        mapOf(1 to (1 to 0), 7 to (0 to 6), 6 to (6 to 5)).forEach { (firstDay, week) ->
+            every { platformMock.firstDayOfWeek } returns firstDay
+            sut.setType(BudgetType.Monthly)
+            sut.setType(BudgetType.Weekly)
 
-        assertEquals(1, savedStateHandleMock["date-start"])
-        assertEquals(7, savedStateHandleMock["date-end"])
+            assertEquals(week.first, savedStateHandleMock["date-start"])
+            assertEquals(week.second, savedStateHandleMock["date-end"])
+        }
     }
 
     @Test
-    fun `setType should set custom weekly date range`() = runTest {
-        listOf((5 to 2), (1 to 4), (6 to 7)).forEach { (start, end) ->
+    fun `setType should keep custom weekly date range when type is not changed`() = runTest {
+        sut.setType(BudgetType.Weekly)
+        listOf((5 to 2), (1 to 4), (6 to 0)).forEach { (start, end) ->
             sut.setDateRange(start, end)
             sut.setType(BudgetType.Weekly)
 
             assertEquals(start, savedStateHandleMock["date-start"])
             assertEquals(end, savedStateHandleMock["date-end"])
         }
+    }
+
+    @Test
+    fun `setType should set full range when changing from weekly`() = runTest {
+        mapOf(BudgetType.Monthly to 31, BudgetType.Yearly to 12).forEach { (type, end) ->
+            sut.setType(BudgetType.Weekly)
+            sut.setType(type)
+
+            assertEquals(1, savedStateHandleMock["date-start"])
+            assertEquals(end, savedStateHandleMock["date-end"])
+        }
+    }
+
+    @Test
+    fun `should load legacy 7 as Sunday`() = runTest {
+        every { platformMock.getWeekNames() } returns (1..7).map { "w$it" }
+        budgetFlow.emit(Budget(type = BudgetType.Weekly, startDate = 3, endDate = 7))
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+        sut.dateStart.filter { it == 3 }.first()
+
+        assertEquals(0, sut.dateEnd.first { it != 31 })
+        assertEquals("w3 - w7", sut.dateRangeText.first())
     }
 
     @Test

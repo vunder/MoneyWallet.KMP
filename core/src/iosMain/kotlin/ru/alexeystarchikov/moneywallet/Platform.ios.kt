@@ -99,7 +99,11 @@ class IOSPlatform : Platform {
     override fun getFirstDayOfWeek(locale: String): Int {
         val calendar = NSCalendar(NSCalendarIdentifierGregorian)
         calendar.locale = NSLocale(locale)
-        return calendar.firstWeekday.toInt() - 1
+        // ISO day number: 1 is Monday, 7 is Sunday
+        return when (val value = calendar.firstWeekday.toInt()) {
+            1 -> 7
+            else -> value - 1
+        }
     }
 
     override val timeZoneSeconds: Int

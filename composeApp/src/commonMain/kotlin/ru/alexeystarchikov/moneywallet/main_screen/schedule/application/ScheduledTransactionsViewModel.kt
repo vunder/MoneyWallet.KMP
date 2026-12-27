@@ -22,7 +22,6 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.kosert.flowbus.EventsReceiver
@@ -61,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
+import ru.alexeystarchikov.moneywallet.helpers.startOfWeek
 
 @Immutable
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
@@ -199,14 +199,10 @@ class ScheduledTransactionsViewModel(
         val calendar = timeService.getLocalDate()
         val now = timeService.getLocalDate()
 
-        val dayOfWeek = calendar.dayOfWeek.isoDayNumber
-        val firstDayOfWeek = platform.firstDayOfWeek
-        var shift = 7 + (firstDayOfWeek - dayOfWeek)
-        while (shift > 7) {
-            shift -= 7
-        }
-
-        val week = calendar.plus(shift, DateTimeUnit.DAY).atTime(0, 0)
+        val week = calendar
+            .startOfWeek(platform.firstDayOfWeek)
+            .plus(1, DateTimeUnit.WEEK)
+            .atTime(0, 0)
 
         val month = now
             .minus(now.day - 1, DateTimeUnit.DAY)

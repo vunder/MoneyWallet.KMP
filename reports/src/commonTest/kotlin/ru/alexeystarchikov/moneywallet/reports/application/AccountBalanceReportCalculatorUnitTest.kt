@@ -13,6 +13,7 @@ import dev.mokkery.verifyNoMoreCalls
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.uuid.Uuid
 
@@ -83,6 +85,17 @@ class AccountBalanceReportCalculatorUnitTest {
             preferenceAccessorMock,
             platformMock
         )
+    }
+
+    @Test
+    fun `weekly dates should move to the adjacent week for every day of a Sunday-first week`() {
+        every { platformMock.firstDayOfWeek } returns 7
+        // 20-26 December 2026 are Sunday-Saturday
+        (20..26).forEach { day ->
+            val date = LocalDate(2026, 12, day)
+            assertEquals(LocalDate(2026, 12, 27), sut.increaseDate(date, ReportFrequency.Week), "Next for $day")
+            assertEquals(LocalDate(2026, 12, 13), sut.decreaseDate(date, ReportFrequency.Week), "Previous for $day")
+        }
     }
 
     @Test

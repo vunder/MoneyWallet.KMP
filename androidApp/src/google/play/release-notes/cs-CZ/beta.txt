@@ -1,6 +1,7 @@
 Nové nastavení „Použít datum při výběru“
 Editor částky: ENTER na numerické klávesnici nyní potvrdí částku jako tlačítko OK
-Týden začínající nedělí: týdenní součty, grafy a týdenní rozpočty nyní používají správný týden
+Týden začínající nedělí: součty, grafy a reporty používají správný týden
+Týdenní rozpočty platí přesně ve zvolené dny v každém regionu
 Roční rozpočty přes Nový rok už od ledna do koncového měsíce nemizí
 Roční rozpočet se stejným počátečním a koncovým měsícem nyní trvá jeden měsíc
 Příjemci: nadřazení a podřízení příjemci ve stromu, hledání podle nadřazeného

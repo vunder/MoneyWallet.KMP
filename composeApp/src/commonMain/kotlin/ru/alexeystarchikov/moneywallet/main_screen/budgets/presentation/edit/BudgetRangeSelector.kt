@@ -19,6 +19,8 @@ import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.helpers.weekdayName
+import ru.alexeystarchikov.moneywallet.helpers.weekdaysFrom
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -32,22 +34,20 @@ fun BudgetRangeSelector(
 ) {
     var pickerValue1 by remember { mutableIntStateOf(start) }
     var pickerValue2 by remember { mutableIntStateOf(end) }
-    val range = remember(type) {
+    // Values to select with their labels, in the display order
+    val items = remember(type) {
         when (type) {
-            BudgetType.Weekly -> 1..7
+            BudgetType.Weekly -> {
+                val weekNames = currentPlatform.getWeekNames()
+                weekdaysFrom(currentPlatform.firstDayOfWeek).map { it to weekNames.weekdayName(it) }
+            }
             // One-time budget uses dates instead of the range, so this selector is not shown for it
-            BudgetType.Monthly, BudgetType.OneTime -> 1..31
-            BudgetType.Yearly -> 1..12
+            BudgetType.Monthly, BudgetType.OneTime -> (1..31).map { it to it.toString() }
+            BudgetType.Yearly -> currentPlatform.getMonthNames().take(12)
+                .mapIndexed { index, name -> index + 1 to name }
         }
     }
-
-    val labels = remember(type) {
-        when (type) {
-            BudgetType.Weekly -> currentPlatform.getWeekNames()
-            BudgetType.Monthly, BudgetType.OneTime -> (1..31).map { it.toString() }
-            BudgetType.Yearly -> currentPlatform.getMonthNames()
-        }
-    }
+    fun indexOf(value: Int) = items.indexOfFirst { it.first == value }.coerceAtLeast(0)
 
     AlertDialog(
         text = {
@@ -56,16 +56,16 @@ fun BudgetRangeSelector(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 NumberPicker(
-                    label = { labels[it - 1] },
-                    value = pickerValue1,
-                    range = range,
-                    onValueChange = { pickerValue1 = it }
+                    label = { items[it].second },
+                    value = indexOf(pickerValue1),
+                    range = items.indices,
+                    onValueChange = { pickerValue1 = items[it].first }
                 )
                 NumberPicker(
-                    label = { labels[it - 1] },
-                    value = pickerValue2,
-                    range = range,
-                    onValueChange = { pickerValue2 = it }
+                    label = { items[it].second },
+                    value = indexOf(pickerValue2),
+                    range = items.indices,
+                    onValueChange = { pickerValue2 = items[it].first }
                 )
             }
         },
@@ -90,7 +90,7 @@ private fun PreviewBudgetRangeSelector() {
         BudgetRangeSelector(
             type = BudgetType.Weekly,
             start = 1,
-            end = 7,
+            end = 0,
             onDismiss = {},
             onConfirm = { _, _ -> }
         )

@@ -56,6 +56,11 @@ _Avoid_: review type
 **Full name** — the names of a Receiver, Category or Project and all its ancestors joined by `:`, e.g. `Mall:Shop`. Shown in lists, search and exports instead of the short name.
 _Avoid_: display name, path
 
+**Budget weekday** — first or last day of a weekly budget's period. Always the same day of week in every region; the locale only sets the order in selectors and the default for a new budget. A weekly budget with the same first and last day covers one day.
+_Avoid_: day number of the week, locale day
+
+**Current budget period** — for a weekly budget, the last period that has started. On days between two periods it is still the finished one, until the next one starts.
+
 **Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
 
 **What's new** — the user-facing notes of one Short version, shown once after an update and kept in the full history.
