@@ -1,0 +1,1 @@
+Filtry přehledů a rozpočtů: příjemci se zobrazují jako strom, výběr nadřazeného vybere i všechny podřízené

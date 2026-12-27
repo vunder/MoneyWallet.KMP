@@ -43,13 +43,14 @@ import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
+import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import kotlin.uuid.Uuid
 
 @Composable
 fun ReceiversSelectDialog(
     title: String,
-    receivers: ImmutableList<Receiver>,
+    receivers: ImmutableList<ReceiverWithLevel>,
     selected: ImmutableList<Uuid>?,
     canHasEmptyReceiver: Boolean,
     includeEmptyReceiver: Boolean,
@@ -67,6 +68,7 @@ fun ReceiversSelectDialog(
     }
 
     var searchText by rememberSaveable { mutableStateOf("") }
+    val visibleReceivers = remember(receivers, searchText) { receivers.searchWithParents(searchText) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
@@ -146,7 +148,7 @@ fun ReceiversSelectDialog(
                 }
 
                 items(
-                    items = receivers.filter { it.fullName?.contains(searchText, true) == true },
+                    items = visibleReceivers,
                     key = { it.id }) { item ->
                     Row(
                         modifier = Modifier
@@ -154,13 +156,15 @@ fun ReceiversSelectDialog(
                             .selectable(
                                 selected = selectedItems.contains(item.id),
                                 onClick = {
+                                    val branch = receivers.branchIds(item.id)
                                     if (selectedItems.contains(item.id))
-                                        selectedItems.remove(item.id)
+                                        selectedItems.removeAll(branch)
                                     else
-                                        selectedItems.add(item.id)
+                                        selectedItems.addAll(branch)
                                 },
                                 role = Role.Checkbox
                             )
+                            .treeIndent(item.level)
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -171,7 +175,7 @@ fun ReceiversSelectDialog(
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = item.fullName.orEmpty()
+                            text = item.name
                         )
                     }
                 }
@@ -204,4 +208,25 @@ fun ReceiversSelectDialog(
             }
         }
     )
+}
+
+/** Receivers whose full name contains [text], together with all their parents. The tree order is kept. */
+private fun List<ReceiverWithLevel>.searchWithParents(text: String): List<ReceiverWithLevel> {
+    if (text.isBlank()) return this
+    val byId = associateBy { it.id }
+    val visible = mutableSetOf<Uuid>()
+    for (match in filter { (it.fullName ?: it.name).contains(text, true) }) {
+        var current: ReceiverWithLevel? = match
+        while (current != null && visible.add(current.id))
+            current = byId[current.parentId]
+    }
+    return filter { it.id in visible }
+}
+
+/** IDs of the receiver [id] and all its descendants. Expects the tree order, where children go after their parent. */
+private fun List<ReceiverWithLevel>.branchIds(id: Uuid): Set<Uuid> {
+    val branch = mutableSetOf(id)
+    for (receiver in this)
+        if (receiver.parentId in branch) branch.add(receiver.id)
+    return branch
 }

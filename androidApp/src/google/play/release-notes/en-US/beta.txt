@@ -1,0 +1,1 @@
+Report and budget filters: receivers are shown as a tree, selecting a parent also selects all its children

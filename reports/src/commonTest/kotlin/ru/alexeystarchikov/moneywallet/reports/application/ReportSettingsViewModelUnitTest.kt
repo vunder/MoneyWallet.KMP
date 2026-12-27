@@ -42,7 +42,7 @@ class ReportSettingsViewModelUnitTest {
             every { getStructured() } returns flowOf(emptyList())
         }
         val receiverDaoMock = mock<ReceiverDao> {
-            every { all } returns flowOf(emptyList())
+            every { getStructured() } returns flowOf(emptyList())
         }
         val currencyDaoMock = mock<CurrencyDao> {
             every { observeAll() } returns flowOf(emptyList())
