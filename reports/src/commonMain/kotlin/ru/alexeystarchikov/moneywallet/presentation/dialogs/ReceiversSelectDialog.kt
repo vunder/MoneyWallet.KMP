@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
+import ru.alexeystarchikov.moneywallet.dao.pojo.withParents
 import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import kotlin.uuid.Uuid
 
@@ -213,14 +214,7 @@ fun ReceiversSelectDialog(
 /** Receivers whose full name contains [text], together with all their parents. The tree order is kept. */
 private fun List<ReceiverWithLevel>.searchWithParents(text: String): List<ReceiverWithLevel> {
     if (text.isBlank()) return this
-    val byId = associateBy { it.id }
-    val visible = mutableSetOf<Uuid>()
-    for (match in filter { (it.fullName ?: it.name).contains(text, true) }) {
-        var current: ReceiverWithLevel? = match
-        while (current != null && visible.add(current.id))
-            current = byId[current.parentId]
-    }
-    return filter { it.id in visible }
+    return withParents(filter { (it.fullName ?: it.name).contains(text, true) }.map { it.id })
 }
 
 /** IDs of the receiver [id] and all its descendants. Expects the tree order, where children go after their parent. */
