@@ -10,7 +10,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.atTime
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Platform
@@ -20,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.startOfWeek
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
@@ -91,17 +91,8 @@ abstract class ReportCalculatorBase(
         var calendar = sourceDate
         calendar = when (period) {
             ReportFrequency.Day -> calendar.plus(1, DateTimeUnit.DAY)
-            ReportFrequency.Week -> {
-                val fdow = platform.firstDayOfWeek
-                if (calendar.dayOfWeek.isoDayNumber != fdow) {
-                    val dow = calendar.dayOfWeek.isoDayNumber
-                    calendar = if (fdow > dow)
-                        calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
-                    else
-                        calendar.minus(dow - fdow, DateTimeUnit.DAY)
-                }
-                calendar.plus(1, DateTimeUnit.WEEK)
-            }
+            ReportFrequency.Week ->
+                calendar.startOfWeek(platform.firstDayOfWeek).plus(1, DateTimeUnit.WEEK)
 
             ReportFrequency.Month -> {
                 if (calendar.day != 1)
@@ -134,17 +125,8 @@ abstract class ReportCalculatorBase(
         var calendar = sourceDate
         calendar = when (period) {
             ReportFrequency.Day -> calendar.minus(1, DateTimeUnit.DAY)
-            ReportFrequency.Week -> {
-                val fdow = platform.firstDayOfWeek
-                if (calendar.dayOfWeek.isoDayNumber != fdow) {
-                    val dow = calendar.dayOfWeek.isoDayNumber
-                    calendar = if (fdow > dow)
-                        calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
-                    else
-                        calendar.minus(dow - fdow, DateTimeUnit.DAY)
-                }
-                calendar.minus(1, DateTimeUnit.WEEK)
-            }
+            ReportFrequency.Week ->
+                calendar.startOfWeek(platform.firstDayOfWeek).minus(1, DateTimeUnit.WEEK)
 
             ReportFrequency.Month -> {
                 if (calendar.day != 1)

@@ -307,6 +307,40 @@ class ScheduledTransactionsViewModelUnitTest {
         }
 
     @Test
+    fun `scheduleGroupsSource should have 'this week' for every day of a Sunday-first week`() =
+        runTest {
+            latestRatesFlow.emit(
+                listOf(CurrencyRate(parentCurrencyId = Currency.UNKNOWN.id, rate = 1.0))
+            )
+            // 0 and 7 are both Sunday; 9-15 March 2025 are Sunday-Saturday
+            listOf(0, 7).forEach { sunday ->
+                every { platformMock.firstDayOfWeek } returns sunday
+                (9..15).forEach { day ->
+                    every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, day)
+                    listOf(15, 16).forEach { payDay ->
+                        scheduleDetailsFlow.emit(
+                            listOf(
+                                ScheduleDetails(
+                                    transaction = ScheduledTransaction(
+                                        nextPayDate = LocalDateTime(2025, 3, payDay, 0, 0)
+                                    ),
+                                    currencyID = Currency.UNKNOWN.id,
+                                    currency = Currency.UNKNOWN,
+                                    tags = emptyList()
+                                )
+                            )
+                        )
+                        val group = sut.scheduleGroupsSource.first().single()
+                        if (payDay == 15)
+                            assertIs<ScheduleGroup.ThisWeekGroup>(group, "$payDay on $day")
+                        else
+                            assertIs<ScheduleGroup.ThisMonthGroup>(group, "$payDay on $day")
+                    }
+                }
+            }
+        }
+
+    @Test
     fun `scheduleGroupsSource should have 'this month' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(

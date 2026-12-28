@@ -55,13 +55,13 @@ class BudgetTypeHelper {
         locale: String
     ) {
         mBudgetType = budgetType
+        mLocale = locale
         if (start == null || end == null) {
             defaultRange(date)
         } else {
             mStart = start
             mEnd = end
         }
-        mLocale = locale
         calculateDateRange(date)
     }
 
@@ -69,7 +69,14 @@ class BudgetTypeHelper {
         mStart = 1
         when {
             mBudgetType === BudgetType.Weekly -> {
-                mEnd = 7
+                val week = weekdaysFrom(
+                    if (mLocale.isBlank())
+                        currentPlatform.firstDayOfWeek
+                    else
+                        currentPlatform.getFirstDayOfWeek(mLocale)
+                )
+                mStart = week.first()
+                mEnd = week.last()
             }
 
             mBudgetType === BudgetType.Monthly -> {
@@ -86,32 +93,12 @@ class BudgetTypeHelper {
         dateStart = date
         dateEnd = dateStart
         if (mBudgetType === BudgetType.Weekly) {
-            mStart = min(7, max(1, mStart!!))
-            mEnd = min(7, max(1, mEnd!!))
-            val fdow =
-                if (mLocale.isBlank())
-                    currentPlatform.firstDayOfWeek
-                else
-                    currentPlatform.getFirstDayOfWeek(mLocale)
-            val weekStart = date.date.startOfWeek(fdow)
-            setDateEnd(weekStart.plus(mEnd!!, DateTimeUnit.DAY))
-            if (mEnd!! > mStart!!) {
-                setDateStart(weekStart.plus(mStart!! - 1, DateTimeUnit.DAY))
-            } else {
-                if (date.date >= dateEnd.date) {
-                    setDateStart(weekStart.plus(mStart!! - 1, DateTimeUnit.DAY))
-                    setDateEnd(
-                        dateEnd.date
-                            .plus(1, DateTimeUnit.WEEK)
-                    )
-                } else {
-                    setDateStart(
-                        weekStart
-                            .minus(1, DateTimeUnit.WEEK)
-                            .plus(mStart!! - 1, DateTimeUnit.DAY)
-                    )
-                }
-            }
+            // The last started period: days are fixed weekdays, so it doesn't depend on locale
+            val start = normalizeWeekday(mStart!!)
+            val end = normalizeWeekday(mEnd!!)
+            val periodStart = date.date.startOfWeek(start)
+            setDateStart(periodStart)
+            setDateEnd(periodStart.plus((end - start + 7) % 7 + 1, DateTimeUnit.DAY))
         } else if (mBudgetType === BudgetType.Monthly) {
             var daysInMonth = date.daysInMonth()
             if (mEnd!! > mStart!!) {
