@@ -220,6 +220,18 @@ class BudgetsViewModelUnitTest {
     }
 
     @Test
+    fun `budgets are read once for all states of the screen`() = runTest {
+        var reads = 0
+        every { budgetDaoMock.allObservable } calls { reads++; flowOf(emptyList()) }
+
+        sut.hasNoBudgets.filter { it }.first()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { sut.budgets.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { sut.completedBudgets.collect {} }
+
+        assertEquals(1, reads)
+    }
+
+    @Test
     fun `refresh re-reads budgets so a new period is recalculated`() = runTest {
         var reads = 0
         every { budgetDaoMock.allObservable } calls { reads++; flowOf(emptyList()) }

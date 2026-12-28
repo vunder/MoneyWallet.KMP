@@ -99,9 +99,7 @@ fun BudgetListScreen(
             BudgetsEmptyState(onAdd = onAdd, modifier = Modifier.fillMaxSize())
         else
             BudgetsList(
-                modifier = Modifier
-//                    .padding(innerPaddings)
-                    .fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 budgets,
                 today = today,
                 format = format,

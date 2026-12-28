@@ -14,9 +14,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -78,8 +77,7 @@ class BudgetsViewModel(
     }
 
     private val _tableNotification = MutableStateFlow(0)
-    private val triggerFlow = merge(flowOf(1), _tableNotification)
-    private val sourceBudgetsFlow = triggerFlow.flatMapLatest { database.budgetDao.allObservable }
+    private val sourceBudgetsFlow = _tableNotification.flatMapLatest { database.budgetDao.allObservable }
 
     private val _budgetsFlow = sourceBudgetsFlow.map { budgets ->
         val today = currentLocalDateTime().date.atTime(0, 0)
@@ -141,6 +139,8 @@ class BudgetsViewModel(
                 preferenceAccessor.setBudgetsOrder(mutableOrder)
             mutableList
         }
+        // Reading recalculates and saves outdated balances, so it is done once for all states below
+        .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
     /** Active and upcoming budgets, group by group; the manual order is kept inside a group */
     val budgets = _budgetsFlow
