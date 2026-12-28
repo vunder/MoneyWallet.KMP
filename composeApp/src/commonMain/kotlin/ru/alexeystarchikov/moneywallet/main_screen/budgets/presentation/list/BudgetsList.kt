@@ -62,8 +62,8 @@ fun BudgetsList(
     completedBudgets: ImmutableList<BudgetUiModel> = persistentListOf()
 ) {
     var isCompletedExpanded by rememberSaveable { mutableStateOf(false) }
-    val groups = remember(budgets) { BudgetGroup.group(budgets) }
-    val firstWithToday = remember(budgets, today) { firstBudgetWithToday(budgets, today) }
+    val groups = remember(budgets) { BudgetGroup.groupBudgets(budgets) }
+    val firstWithToday = remember(groups, today) { firstBudgetWithToday(groups.flatMap { it.second }, today) }
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FabClearance),
@@ -100,7 +100,8 @@ private fun LazyListScope.budgetItems(
     onItemClick: (BudgetUiModel) -> Unit,
     onItemLongClick: (BudgetUiModel) -> Unit
 ) {
-    items(items = budgets, key = { it.id }) { item ->
+    // Active and completed budgets come from separate flows, so a budget may be in both for a moment
+    items(items = budgets, key = { if (it.isCompleted) "completed-${it.id}" else it.id }) { item ->
         val clickHandler = remember(item) { { onItemClick(item) } }
         val longClickHandler = remember(item) { { onItemLongClick(item) } }
         if (item.isUpcoming || item.isCompleted)

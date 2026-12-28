@@ -221,6 +221,53 @@ class BudgetsListUITest {
     }
 
     @Test
+    fun `today label is on the first card on screen whatever the order of budgets is`() = runComposeUiTest {
+        setContent {
+            BudgetsList(
+                modifier = Modifier,
+                budgets = listOf(
+                    budget("Grocery", 100, -10, 0.1f),
+                    budget("Lunch", 100, -10, 0.1f).copy(type = BudgetType.Weekly)
+                ).toImmutableList(),
+                today = today,
+                format = { it.toPlainString() },
+                onItemClick = {},
+                onItemLongClick = {}
+            )
+        }
+
+        val label = onNodeWithTag("budget-today-label", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue(label.top > onNodeWithText("Lunch", useUnmergedTree = true).getUnclippedBoundsInRoot().bottom)
+        assertTrue(label.bottom < onNodeWithText("Grocery", useUnmergedTree = true).getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `budget that has just been completed may be in both lists for a moment`() = runComposeUiTest {
+        val active = oneTime("Trip", -100, -10)
+        var header = ""
+        var clicked = false
+        var longClicked = false
+        setContent {
+            header = stringResource(Res.string.budgets_completed_count, 1)
+            BudgetsList(
+                modifier = Modifier,
+                budgets = listOf(active).toImmutableList(),
+                today = today,
+                format = { it.toPlainString() },
+                onItemClick = { clicked = it.isCompleted },
+                onItemLongClick = { longClicked = it.isCompleted },
+                completedBudgets = listOf(active.copy(isCompleted = true)).toImmutableList()
+            )
+        }
+
+        onNodeWithText(header).performClick()
+
+        onNodeWithTag("budget-compact").performClick()
+        onNodeWithTag("budget-compact").performTouchInput { longClick() }
+        assertTrue(clicked && longClicked)
+    }
+
+    @Test
     fun `last card can be scrolled clear of the add button`() = runComposeUiTest {
         setContent {
             BudgetsList(

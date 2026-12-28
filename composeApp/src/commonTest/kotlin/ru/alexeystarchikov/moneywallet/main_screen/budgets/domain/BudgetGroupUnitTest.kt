@@ -11,7 +11,7 @@ class BudgetGroupUnitTest {
 
     @Test
     fun `budgets are grouped by period and keep their order inside a group`() {
-        val groups = BudgetGroup.group(
+        val groups = BudgetGroup.groupBudgets(
             listOf(
                 budget("Trip", BudgetType.OneTime, isUpcoming = true),
                 budget("Transport", BudgetType.Yearly),
@@ -38,8 +38,8 @@ class BudgetGroupUnitTest {
     fun `empty groups are left out`() {
         assertEquals(
             listOf(BudgetGroup.Month),
-            BudgetGroup.group(listOf(budget("Grocery", BudgetType.Monthly))).map { it.first }
+            BudgetGroup.groupBudgets(listOf(budget("Grocery", BudgetType.Monthly))).map { it.first }
         )
-        assertEquals(emptyList(), BudgetGroup.group(emptyList()))
+        assertEquals(emptyList(), BudgetGroup.groupBudgets(emptyList()))
     }
 }

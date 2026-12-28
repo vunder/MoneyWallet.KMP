@@ -11,7 +11,7 @@ enum class BudgetGroup {
 
     companion object {
         /** Non-empty groups in display order; budgets keep their order inside a group */
-        fun group(budgets: List<BudgetUiModel>): List<Pair<BudgetGroup, List<BudgetUiModel>>> =
+        fun groupBudgets(budgets: List<BudgetUiModel>): List<Pair<BudgetGroup, List<BudgetUiModel>>> =
             budgets.groupBy { it.group }.toList().sortedBy { (group, _) -> group }
     }
 }
