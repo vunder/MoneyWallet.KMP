@@ -1,24 +1,9 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.report_settings_projects_all_not_empty_project
 import moneywallet.reports.generated.resources.report_settings_projects_any_project
@@ -89,64 +74,14 @@ fun getReportSplitProjectsSettingsValue(value: State<Boolean>): String =
             Res.string.report_settings_split_projects_false
     )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SplitProjectsSelectDialog(
     value: Boolean,
     onSelect: (Boolean?) -> Unit
-) {
-    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
-        Card {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(Res.string.report_settings_split_projects)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = !value,
-                            enabled = value,
-                            onClick = { onSelect(false) },
-                            role = Role.RadioButton
-                        )
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = !value,
-                        onClick = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(Res.string.report_settings_split_projects_false)
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = value,
-                            enabled = !value,
-                            onClick = { onSelect(true) },
-                            role = Role.RadioButton
-                        )
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = value,
-                        onClick = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(Res.string.report_settings_split_projects_true)
-                    )
-                }
-            }
-        }
-    }
-}
+) = SplitSelectDialog(
+    title = stringResource(Res.string.report_settings_split_projects),
+    rootsOnlyText = stringResource(Res.string.report_settings_split_projects_false),
+    treeText = stringResource(Res.string.report_settings_split_projects_true),
+    value = value,
+    onSelect = onSelect
+)

@@ -1,12 +1,16 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.report_settings_receivers_all_not_empty_receiver
 import moneywallet.reports.generated.resources.report_settings_receivers_any_receiver
 import moneywallet.reports.generated.resources.report_settings_receivers_empty_receiver
+import moneywallet.reports.generated.resources.report_settings_split_receivers
+import moneywallet.reports.generated.resources.report_settings_split_receivers_false
+import moneywallet.reports.generated.resources.report_settings_split_receivers_true
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 
@@ -58,3 +62,24 @@ fun getReportAtLeastOneReceiverSettingsValue(
         value
     }
 }
+
+@Composable
+fun getReportSplitReceiversSettingsValue(value: State<Boolean>): String =
+    stringResource(
+        if (value.value)
+            Res.string.report_settings_split_receivers_true
+        else
+            Res.string.report_settings_split_receivers_false
+    )
+
+@Composable
+fun SplitReceiversSelectDialog(
+    value: Boolean,
+    onSelect: (Boolean?) -> Unit
+) = SplitSelectDialog(
+    title = stringResource(Res.string.report_settings_split_receivers),
+    rootsOnlyText = stringResource(Res.string.report_settings_split_receivers_false),
+    treeText = stringResource(Res.string.report_settings_split_receivers_true),
+    value = value,
+    onSelect = onSelect
+)

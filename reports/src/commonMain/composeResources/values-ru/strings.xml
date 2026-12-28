@@ -87,6 +87,9 @@
     <string name="report_settings_split_projects">Раскрывать подпроекты</string>
     <string name="report_settings_split_projects_false">Отображать только родительские элементы</string>
     <string name="report_settings_split_projects_true">Отображать дерево проектов</string>
+    <string name="report_settings_split_receivers">Раскрывать дочерних получателей</string>
+    <string name="report_settings_split_receivers_false">Отображать только родительские элементы</string>
+    <string name="report_settings_split_receivers_true">Отображать дерево получателей</string>
     <string name="report_settings_several_categories">Категории</string>
     <string name="report_settings_include_subcategories">Учитывать подкатегории</string>
     <string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>

@@ -301,7 +301,7 @@ object PreferencesHelper {
                             ReportConfiguration.YearStartMonthName ->
                                 editor[intPreferencesKey(name)] = valueRoot.text().toInt()
 
-                            ReportConfiguration.IncludeSubcategoriesName, ReportConfiguration.SplitCategoriesName, ReportConfiguration.SplitProjectsName, ReportConfiguration.IncludeEmptyReceiverName, ReportConfiguration.IncludeEmptyCategoryName, ReportConfiguration.IncludeEmptyProjectName, ReportConfiguration.WithoutTagsName ->
+                            ReportConfiguration.IncludeSubcategoriesName, ReportConfiguration.SplitCategoriesName, ReportConfiguration.SplitProjectsName, ReportConfiguration.SplitReceiversName, ReportConfiguration.IncludeEmptyReceiverName, ReportConfiguration.IncludeEmptyCategoryName, ReportConfiguration.IncludeEmptyProjectName, ReportConfiguration.WithoutTagsName ->
                                 editor[booleanPreferencesKey(name)] = valueRoot.text().toBoolean()
 
                             ReportConfiguration.ConfirmStatusName ->
@@ -754,6 +754,15 @@ object PreferencesHelper {
                 ReportConfiguration.SplitProjectsName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
                         "&lt;boolean&gt;" + (if (cfg.splitProjects()) "true" else "false") + "&lt;/boolean&gt;",
+                "System.Boolean"
+            )
+        }
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.SplitReceiversName))) {
+            fillContainer(
+                builder,
+                ReportConfiguration.SplitReceiversName,
+                "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                        "&lt;boolean&gt;" + (if (cfg.splitReceivers()) "true" else "false") + "&lt;/boolean&gt;",
                 "System.Boolean"
             )
         }
