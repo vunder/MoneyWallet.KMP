@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
-import ru.alexeystarchikov.moneywallet.dao.pojo.withParents
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.presentation.treeIndent
 import kotlin.uuid.Uuid
 
@@ -68,8 +68,9 @@ fun ReceiversSelectDialog(
         )
     }
 
+    val tree = remember(receivers) { ParentTree(receivers, { it.id }, { it.parentId }) }
     var searchText by rememberSaveable { mutableStateOf("") }
-    val visibleReceivers = remember(receivers, searchText) { receivers.searchWithParents(searchText) }
+    val visibleReceivers = remember(receivers, searchText) { receivers.searchWithParents(searchText, tree) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
@@ -157,7 +158,7 @@ fun ReceiversSelectDialog(
                             .selectable(
                                 selected = selectedItems.contains(item.id),
                                 onClick = {
-                                    val branch = receivers.branchIds(item.id)
+                                    val branch = tree.branchIds(item.id)
                                     if (selectedItems.contains(item.id))
                                         selectedItems.removeAll(branch)
                                     else
@@ -212,15 +213,11 @@ fun ReceiversSelectDialog(
 }
 
 /** Receivers whose full name contains [text], together with all their parents. The tree order is kept. */
-private fun List<ReceiverWithLevel>.searchWithParents(text: String): List<ReceiverWithLevel> {
+private fun List<ReceiverWithLevel>.searchWithParents(
+    text: String,
+    tree: ParentTree<ReceiverWithLevel>
+): List<ReceiverWithLevel> {
     if (text.isBlank()) return this
-    return withParents(filter { (it.fullName ?: it.name).contains(text, true) }.map { it.id })
-}
-
-/** IDs of the receiver [id] and all its descendants. Expects the tree order, where children go after their parent. */
-private fun List<ReceiverWithLevel>.branchIds(id: Uuid): Set<Uuid> {
-    val branch = mutableSetOf(id)
-    for (receiver in this)
-        if (receiver.parentId in branch) branch.add(receiver.id)
-    return branch
+    val matches = filter { (it.fullName ?: it.name).contains(text, true) }
+    return tree.withAncestors(matches.map { it.id })
 }

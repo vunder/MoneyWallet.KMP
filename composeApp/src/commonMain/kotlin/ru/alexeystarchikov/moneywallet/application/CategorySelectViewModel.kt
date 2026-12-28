@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -119,17 +120,8 @@ class CategorySelectViewModel(
             return categories
 
         val directMatches = categories.filter { it.name.contains(query, true) }
-        val result = mutableListOf<CategoryWithLevel>()
-        for (match in directMatches) {
-            result.add(match)
-            var parentId = match.parentId
-            while (parentId != null) {
-                val p = categories.find { it.id == parentId }
-                p?.let { result.add(it) }
-                parentId = p?.parentId
-            }
-        }
-        return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
+        return ParentTree(categories, { it.id }, { it.parentId }).withAncestors(directMatches.map { it.id })
+            .sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 
     val activateCategorySearch = transactionPreferenceAccessor.activateCategorySearchFlow
