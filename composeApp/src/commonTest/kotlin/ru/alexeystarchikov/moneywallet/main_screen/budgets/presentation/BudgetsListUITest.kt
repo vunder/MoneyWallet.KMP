@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
@@ -66,7 +69,7 @@ class BudgetsListUITest {
             days = pluralStringResource(Res.plurals.dashboard_days, 23, 23) + " · " +
                     stringResource(Res.string.dashboard_budget_per_day, "24")
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(budget("Cafe", -2000, -1440, 0.7196f)).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -91,7 +94,7 @@ class BudgetsListUITest {
             overspent = stringResource(Res.string.dashboard_budget_overspent, "660")
             days = pluralStringResource(Res.plurals.dashboard_days, 23, 23)
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(budget("Fun", 2440, -3100, 1.27f)).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -115,7 +118,7 @@ class BudgetsListUITest {
         )
         setContent {
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(upcoming, budget("Cafe", 100, -10, 0.1f), budget("Fun", 100, -10, 0.1f)).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -143,7 +146,7 @@ class BudgetsListUITest {
             month = stringResource(Res.string.budgets_group_month)
             year = stringResource(Res.string.budgets_group_year)
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(
                     budget("Lunch", 100, -10, 0.1f).copy(type = BudgetType.Weekly),
                     budget("Grocery", 100, -10, 0.1f),
@@ -170,7 +173,7 @@ class BudgetsListUITest {
         setContent {
             header = stringResource(Res.string.budgets_group_upcoming)
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(oneTime("Trip", -20000, 0).copy(isUpcoming = true)).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -198,7 +201,7 @@ class BudgetsListUITest {
             header = stringResource(Res.string.budgets_completed_count, 2)
             overspent = stringResource(Res.string.dashboard_budget_overspent, "50")
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = persistentListOf(),
                 today = today,
                 format = { it.toPlainString() },
@@ -224,7 +227,7 @@ class BudgetsListUITest {
     fun `today label is on the first card on screen whatever the order of budgets is`() = runComposeUiTest {
         setContent {
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(
                     budget("Grocery", 100, -10, 0.1f),
                     budget("Lunch", 100, -10, 0.1f).copy(type = BudgetType.Weekly)
@@ -250,7 +253,7 @@ class BudgetsListUITest {
         setContent {
             header = stringResource(Res.string.budgets_completed_count, 1)
             BudgetsList(
-                modifier = Modifier,
+                modifier = Modifier.requiredWidth(400.dp),
                 budgets = listOf(active).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -271,7 +274,7 @@ class BudgetsListUITest {
     fun `last card can be scrolled clear of the add button`() = runComposeUiTest {
         setContent {
             BudgetsList(
-                modifier = Modifier.height(400.dp).testTag("list"),
+                modifier = Modifier.requiredWidth(400.dp).height(400.dp).testTag("list"),
                 budgets = List(8) { budget("Budget $it", 100, -10, 0.1f) }.toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -288,4 +291,71 @@ class BudgetsListUITest {
         onNodeWithText("Budget 7", useUnmergedTree = true).assertIsDisplayed()
         assertTrue(last.bottom <= 400.dp - 72.dp, "last card ends at ${last.bottom}")
     }
+
+    @Test
+    fun `narrow list has one column`() = runComposeUiTest {
+        setContent { ColumnsList(width = 600.dp) }
+
+        val (grocery, cafe) = listOf("Grocery", "Cafe")
+            .map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() }
+        assertEquals(grocery.left, cafe.left)
+        assertTrue(cafe.top > grocery.bottom)
+    }
+
+    @Test
+    fun `wide list has two columns and headers span both`() = runComposeUiTest {
+        var month = ""
+        var completed = ""
+        setContent {
+            month = stringResource(Res.string.budgets_group_month)
+            completed = stringResource(Res.string.budgets_completed_count, 1)
+            ColumnsList(width = 700.dp)
+        }
+
+        fun bounds(text: String) = onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals(bounds("Grocery").top, bounds("Cafe").top)
+        assertTrue(bounds("Cafe").left > bounds("Grocery").right)
+        // The third budget starts a new row; the only weekly budget doesn't share its row with the next group
+        assertEquals(bounds("Grocery").left, bounds("Fun").left)
+        assertTrue(bounds(month).top > bounds("Lunch").bottom)
+        val header = onNodeWithText(completed).getUnclippedBoundsInRoot()
+        assertEquals(700.dp - 32.dp, header.right - header.left)
+    }
+
+    @Test
+    fun `last row of a wide list can be scrolled clear of the add button`() = runComposeUiTest {
+        setContent {
+            BudgetsList(
+                modifier = Modifier.requiredWidth(700.dp).height(400.dp).testTag("list"),
+                budgets = List(12) { budget("Budget $it", 100, -10, 0.1f) }.toImmutableList(),
+                today = today,
+                format = { it.toPlainString() },
+                onItemClick = {},
+                onItemLongClick = {}
+            )
+        }
+
+        repeat(6) { onNodeWithTag("list").performTouchInput { swipeUp() } }
+
+        val days = onAllNodesWithTag("budget-days", useUnmergedTree = true)
+        onNodeWithText("Budget 11", useUnmergedTree = true).assertIsDisplayed()
+        val last = days[days.fetchSemanticsNodes().lastIndex].getUnclippedBoundsInRoot()
+        assertTrue(last.bottom <= 400.dp - 72.dp, "last row ends at ${last.bottom}")
+    }
+
+    @Composable
+    private fun ColumnsList(width: Dp) = BudgetsList(
+        modifier = Modifier.requiredWidth(width),
+        budgets = listOf(
+            budget("Lunch", 100, -10, 0.1f).copy(type = BudgetType.Weekly),
+            budget("Grocery", 100, -10, 0.1f),
+            budget("Cafe", 100, -10, 0.1f),
+            budget("Fun", 100, -10, 0.1f)
+        ).toImmutableList(),
+        today = today,
+        format = { it.toPlainString() },
+        onItemClick = {},
+        onItemLongClick = {},
+        completedBudgets = listOf(oneTime("Trip", -100, -10).copy(isCompleted = true)).toImmutableList()
+    )
 }

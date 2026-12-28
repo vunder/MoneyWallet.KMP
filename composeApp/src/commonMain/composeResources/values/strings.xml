@@ -67,7 +67,8 @@
     <string name="budget_delete_title">Deleting budget</string>
     <string name="budget_delete_message">Deleting budget "%1$s" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
-    <string name="budget_no_budgets">No budgets</string>
+    <string name="budgets_empty_message">Set a limit for a period and see how much is left</string>
+    <string name="budgets_empty_add">Add budget</string>
 
     <!-- Budget details -->
     <string name="budget_details_title">Budget "%1$s"</string>

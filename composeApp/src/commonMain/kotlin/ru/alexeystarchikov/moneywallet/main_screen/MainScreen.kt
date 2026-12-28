@@ -461,6 +461,7 @@ fun MainScreen(
                         viewModel = budgetsViewModel,
                         onDetails = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
                         onEdit = { navigator.navigate(BudgetRoutes.Edit(it.asString())) },
+                        onAdd = { navigator.navigate(BudgetRoutes.Edit()) },
                         onDelete = { id, name ->
                             navigator.navigate(BudgetRoutes.Delete(id.asString(), name))
                         },

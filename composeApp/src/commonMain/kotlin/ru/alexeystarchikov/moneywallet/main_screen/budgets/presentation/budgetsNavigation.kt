@@ -57,6 +57,7 @@ fun EntryProviderScope<NavKey>.budgetsNavigation(
             viewModel = viewModel,
             onDetails = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
             onAdd = { navigator.navigate(BudgetRoutes.Edit()) },
+            showAddFab = true,
             onEdit = { navigator.navigate(BudgetRoutes.Edit(it.asString())) },
             onDelete = { id, name ->
                 navigator.navigate(BudgetRoutes.Delete(id.asString(), name))
