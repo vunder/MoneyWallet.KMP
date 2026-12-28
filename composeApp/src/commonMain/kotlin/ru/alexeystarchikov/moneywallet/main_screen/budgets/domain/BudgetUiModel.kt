@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -25,7 +26,8 @@ data class BudgetUiModel(
     /** End of the budget period (exclusive), used to sort completed budgets */
     val periodEnd: LocalDateTime? = null,
     /** Start of the budget period (inclusive) */
-    val periodStart: LocalDateTime? = null
+    val periodStart: LocalDateTime? = null,
+    val type: BudgetType = BudgetType.Monthly
 ) {
     /** Amount spent, or earned for an income budget; refunds exceeding spending count as zero */
     val used: BigDecimal get() = usedAmount(limit, balance)

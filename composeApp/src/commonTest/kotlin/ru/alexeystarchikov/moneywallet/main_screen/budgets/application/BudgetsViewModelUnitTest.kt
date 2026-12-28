@@ -176,6 +176,31 @@ class BudgetsViewModelUnitTest {
     }
 
     @Test
+    fun `budgets are ordered by group and by the manual order inside it`() = runTest {
+        val now = currentLocalDateTime()
+        fun budget(name: String, type: BudgetType) =
+            Budget(id = Uuid.new(), name = name, type = type, balance = BigDecimal.ZERO, lastUpdate = now)
+
+        val yearly = budget("Transport", BudgetType.Yearly)
+        val grocery = budget("Grocery", BudgetType.Monthly)
+        val cafe = budget("Cafe", BudgetType.Monthly)
+        val weekly = budget("Lunch", BudgetType.Weekly)
+        every { budgetDaoMock.allObservable } returns flowOf(listOf(grocery, weekly, yearly, cafe))
+        every { applicationPreferenceAccessorMock.budgetsOrderFlow } returns
+                flowOf(listOf(yearly.id, cafe.id, grocery.id, weekly.id))
+        val viewModel = BudgetsViewModel(
+            databaseMock,
+            applicationPreferenceAccessorMock,
+            mock(MockMode.autofill),
+            transactionPreferenceAccessorMock
+        )
+
+        val budgets = viewModel.budgets.filter { it.isNotEmpty() }.first()
+
+        assertEquals(listOf("Lunch", "Cafe", "Grocery", "Transport"), budgets.map { it.name })
+    }
+
+    @Test
     fun `amounts are formatted in the main currency`() = runTest {
         val currency = Currency(id = Uuid.new(), name = "US Dollar", isoCode = "USD", isMain = true)
         val currencyDaoMock = mock<CurrencyDao> { every { observeAll() } returns flowOf(listOf(currency)) }

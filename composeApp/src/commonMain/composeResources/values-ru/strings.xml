@@ -54,7 +54,12 @@
     <string name="budget_type_yearly">Ежегодный</string>
     <string name="budget_type_one_time">Разовый</string>
     <string name="budget_upcoming">Предстоящий</string>
-    <string name="budgets_completed">Завершённые</string>
+    <string name="budgets_completed_count">Завершённые (%1$d)</string>
+    <string name="budgets_group_week">Эта неделя</string>
+    <string name="budgets_group_month">Этот месяц</string>
+    <string name="budgets_group_year">Этот год</string>
+    <string name="budgets_group_one_time">Разовые</string>
+    <string name="budgets_group_upcoming">Предстоящие</string>
     <string name="budget_categories_all_expenses">Все категории расходов</string>
     <string name="budget_period_start">Дата начала</string>
     <string name="budget_period_end">Дата окончания</string>

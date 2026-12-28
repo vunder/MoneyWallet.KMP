@@ -52,7 +52,12 @@
     <string name="budget_type_yearly">Yearly</string>
     <string name="budget_type_one_time">One-time</string>
     <string name="budget_upcoming">Upcoming</string>
-    <string name="budgets_completed">Completed</string>
+    <string name="budgets_completed_count">Completed (%1$d)</string>
+    <string name="budgets_group_week">This week</string>
+    <string name="budgets_group_month">This month</string>
+    <string name="budgets_group_year">This year</string>
+    <string name="budgets_group_one_time">One-time</string>
+    <string name="budgets_group_upcoming">Upcoming</string>
     <string name="budget_categories_all_expenses">All expense categories</string>
     <string name="budget_period_start">Start date</string>
     <string name="budget_period_end">End date</string>
