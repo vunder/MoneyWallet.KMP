@@ -11,18 +11,12 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import kotlin.test.*
 
 class ScheduleTypeHelperUnitTest {
-    private lateinit var mLocale: String
     private val sdf = LocalDateTime.Format {
         day()
         char('.')
         monthNumber()
         char('.')
         year()
-    }
-
-    @BeforeTest
-    fun setup() {
-        mLocale = "ru-ru"
     }
 
     @Test
@@ -33,8 +27,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryDay.getNextPayDate(
@@ -42,8 +35,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("03.12.2017", sdf.format(date))
 
@@ -53,8 +45,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.01.2018", sdf.format(date))
     }
@@ -67,8 +58,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryDay.getNextPayDate(
@@ -76,8 +66,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("04.12.2017", sdf.format(date))
         calendar = LocalDateTime(2017, 12, 31, 0, 0)
@@ -86,8 +75,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.01.2018", sdf.format(date))
     }
@@ -100,8 +88,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryNDays.getNextPayDate(
@@ -109,8 +96,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("05.12.2017", sdf.format(date))
         calendar = LocalDateTime(2017, 12, 29, 0, 0)
@@ -119,8 +105,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             13,
-            false,
-            mLocale
+            false
         )
         assertEquals("11.01.2018", sdf.format(date))
     }
@@ -133,8 +118,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryNDays.getNextPayDate(
@@ -142,8 +126,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("05.12.2017", sdf.format(date))
         calendar = LocalDateTime(2017, 12, 29, 0, 0)
@@ -152,8 +135,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             13,
-            true,
-            mLocale
+            true
         )
         assertEquals("11.01.2018", sdf.format(date))
     }
@@ -166,8 +148,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
@@ -175,8 +156,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("09.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
@@ -184,8 +164,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             2,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("16.12.2017", sdf.format(date))
         calendar = LocalDateTime(2017, 12, 31, 0, 0)
@@ -194,8 +173,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("07.01.2018", sdf.format(date))
     }
@@ -208,8 +186,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
@@ -217,8 +194,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("11.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
@@ -226,8 +202,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             2,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("18.12.2017", sdf.format(date))
         calendar = LocalDateTime(2017, 12, 31, 0, 0)
@@ -236,8 +211,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("08.01.2018", sdf.format(date))
     }
@@ -250,8 +224,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNWeeks.getNextPayDate(
@@ -259,8 +232,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("22.02.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 2, 13, 0, 0)
@@ -269,8 +241,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             2,
-            false,
-            mLocale
+            false
         )
         assertEquals("27.02.2018", sdf.format(date))
     }
@@ -283,8 +254,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNWeeks.getNextPayDate(
@@ -292,8 +262,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("22.02.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 2, 13, 0, 0)
@@ -302,8 +271,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             2,
-            true,
-            mLocale
+            true
         )
         assertEquals("27.02.2018", sdf.format(date))
     }
@@ -317,8 +285,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -327,8 +294,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             3,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -342,8 +308,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -352,8 +317,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             3,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -367,8 +331,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -377,8 +340,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             3,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -392,8 +354,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -402,8 +363,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             3,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -416,8 +376,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNMonths.getNextPayDate(
@@ -425,8 +384,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.05.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -435,8 +393,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            false,
-            mLocale
+            false
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -449,8 +406,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNMonths.getNextPayDate(
@@ -458,8 +414,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.05.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 1, 31, 0, 0)
@@ -468,8 +423,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             3,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.04.2018", sdf.format(date))
     }
@@ -482,8 +436,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
@@ -491,8 +444,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("31.03.2018", sdf.format(date))
     }
@@ -505,8 +457,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
@@ -514,8 +465,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.03.2018", sdf.format(date))
     }
@@ -528,8 +478,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryYear.getNextPayDate(
@@ -537,8 +486,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             2,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2020", sdf.format(date))
     }
@@ -551,8 +499,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryYear.getNextPayDate(
@@ -560,8 +507,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             2,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("03.02.2020", sdf.format(date))
     }
@@ -574,8 +520,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
@@ -583,8 +528,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.02.2018", sdf.format(date))
 
@@ -594,8 +538,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             65,
-            false,
-            mLocale
+            false
         )
         assertEquals("03.02.2018", sdf.format(date))
 
@@ -605,8 +548,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             12,
-            false,
-            mLocale
+            false
         )
         assertEquals("06.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
@@ -614,8 +556,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             12,
-            false,
-            mLocale
+            false
         )
         assertEquals("06.02.2018", sdf.format(date))
     }
@@ -632,8 +573,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             repeatPeriod,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.09.2025", sdf.format(date))
 
@@ -643,8 +583,7 @@ class ScheduleTypeHelperUnitTest {
             date,
             1,
             repeatPeriod,
-            false,
-            mLocale
+            false
         )
         assertEquals("03.09.2025", sdf.format(date))
 
@@ -654,8 +593,7 @@ class ScheduleTypeHelperUnitTest {
             date,
             1,
             repeatPeriod,
-            false,
-            mLocale
+            false
         )
         assertEquals("04.09.2025", sdf.format(date))
 
@@ -665,8 +603,7 @@ class ScheduleTypeHelperUnitTest {
             date,
             1,
             repeatPeriod,
-            false,
-            mLocale
+            false
         )
         assertEquals("05.09.2025", sdf.format(date))
 
@@ -676,8 +613,7 @@ class ScheduleTypeHelperUnitTest {
             date,
             1,
             repeatPeriod,
-            false,
-            mLocale
+            false
         )
         assertEquals("08.09.2025", sdf.format(date))
     }
@@ -690,8 +626,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
@@ -699,8 +634,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("02.02.2018", sdf.format(date))
 
@@ -710,8 +644,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             65,
-            true,
-            mLocale
+            true
         )
         assertEquals("05.02.2018", sdf.format(date))
 
@@ -721,8 +654,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             12,
-            true,
-            mLocale
+            true
         )
         assertEquals("06.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
@@ -730,8 +662,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             12,
-            true,
-            mLocale
+            true
         )
         assertEquals("06.02.2018", sdf.format(date))
     }
@@ -744,8 +675,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -753,8 +683,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 2, 28, 0, 0)
@@ -763,8 +692,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.03.2018", sdf.format(date))
     }
@@ -777,8 +705,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -786,8 +713,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 2, 28, 0, 0)
@@ -796,8 +722,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.03.2018", sdf.format(date))
     }
@@ -812,8 +737,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             6,
-            false,
-            mLocale
+            false
         )
         assertEquals("03.03.2018", sdf.format(date))
 
@@ -823,8 +747,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             0,
-            false,
-            mLocale
+            false
         )
         assertEquals("04.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -832,8 +755,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             0,
-            false,
-            mLocale
+            false
         )
         assertEquals("04.03.2018", sdf.format(date))
     }
@@ -848,8 +770,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             6,
-            true,
-            mLocale
+            true
         )
         assertEquals("05.03.2018", sdf.format(date))
 
@@ -859,8 +780,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             0,
-            true,
-            mLocale
+            true
         )
         assertEquals("05.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -868,8 +788,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             0,
-            true,
-            mLocale
+            true
         )
         assertEquals("05.03.2018", sdf.format(date))
     }
@@ -884,8 +803,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (1 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("10.03.2018", sdf.format(date))
 
@@ -895,8 +813,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (1 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("08.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -904,8 +821,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (1 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("08.03.2018", sdf.format(date))
     }
@@ -920,8 +836,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (1 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("12.03.2018", sdf.format(date))
 
@@ -931,8 +846,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (1 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("08.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -940,10 +854,29 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (1 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("08.03.2018", sdf.format(date))
+    }
+
+    @Test
+    fun `getNextPayDate on Nth weekday of month returns its Nth occurrence`() {
+        // March 2018 starts on Thursday, July 2018 on Sunday, October 2018 on Monday
+        val expected = listOf(
+            Triple(LocalDateTime(2018, 3, 1, 0, 0), 2 + (1 shl 8), "13.03.2018"), // second Tue
+            Triple(LocalDateTime(2018, 3, 1, 0, 0), 2 + (2 shl 8), "20.03.2018"), // third Tue
+            Triple(LocalDateTime(2018, 3, 1, 0, 0), 2 + (3 shl 8), "27.03.2018"), // fourth Tue
+            Triple(LocalDateTime(2018, 3, 1, 0, 0), 0 + (1 shl 8), "11.03.2018"), // second Sun
+            Triple(LocalDateTime(2018, 7, 1, 0, 0), 1 + (1 shl 8), "09.07.2018"), // second Mon
+            Triple(LocalDateTime(2018, 7, 1, 0, 0), 0 + (1 shl 8), "08.07.2018"), // second Sun
+            Triple(LocalDateTime(2018, 10, 1, 0, 0), 1 + (1 shl 8), "08.10.2018"), // second Mon
+            Triple(LocalDateTime(2018, 10, 1, 0, 0), 0 + (3 shl 8), "28.10.2018"), // fourth Sun
+        )
+        expected.forEach { (start, period, date) ->
+            val actual = ScheduleType.EverySomeDayOfWeekOfMonth
+                .getNextPayDate(start, start, 0, period, false)
+            assertEquals(date, sdf.format(actual), "period $period from $start")
+        }
     }
 
     @Test
@@ -956,8 +889,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (2 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("17.03.2018", sdf.format(date))
 
@@ -967,8 +899,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (2 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("15.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -976,8 +907,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (2 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("15.03.2018", sdf.format(date))
     }
@@ -992,8 +922,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (2 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("19.03.2018", sdf.format(date))
 
@@ -1003,8 +932,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (2 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("15.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1012,8 +940,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (2 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("15.03.2018", sdf.format(date))
     }
@@ -1028,8 +955,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (3 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("24.03.2018", sdf.format(date))
 
@@ -1039,8 +965,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (3 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1048,8 +973,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (3 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("22.03.2018", sdf.format(date))
     }
@@ -1064,8 +988,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (3 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("26.03.2018", sdf.format(date))
 
@@ -1075,8 +998,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (3 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1084,8 +1006,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (3 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("22.03.2018", sdf.format(date))
     }
@@ -1100,8 +1021,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (4 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("31.03.2018", sdf.format(date))
 
@@ -1111,8 +1031,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (4 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1120,8 +1039,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (4 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("29.03.2018", sdf.format(date))
 
@@ -1131,8 +1049,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (2 + (4 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("27.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1140,8 +1057,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (2 + (4 shl 8)),
-            false,
-            mLocale
+            false
         )
         assertEquals("27.03.2018", sdf.format(date))
     }
@@ -1156,8 +1072,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (6 + (4 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("02.04.2018", sdf.format(date))
 
@@ -1167,8 +1082,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (4 + (4 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1176,8 +1090,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (4 + (4 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("29.03.2018", sdf.format(date))
 
@@ -1187,8 +1100,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             (2 + (4 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("27.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
@@ -1196,8 +1108,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             (2 + (4 shl 8)),
-            true,
-            mLocale
+            true
         )
         assertEquals("27.03.2018", sdf.format(date))
     }
@@ -1210,8 +1121,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
@@ -1219,8 +1129,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 3, 2, 0, 0)
@@ -1229,8 +1138,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("02.04.2018", sdf.format(date))
     }
@@ -1243,8 +1151,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
@@ -1252,8 +1159,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 3, 2, 0, 0)
@@ -1262,8 +1168,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("02.04.2018", sdf.format(date))
     }
@@ -1276,8 +1181,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
@@ -1285,8 +1189,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("30.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 3, 2, 0, 0)
@@ -1295,8 +1198,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("30.04.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 5, 2, 0, 0)
@@ -1305,8 +1207,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            false,
-            mLocale
+            false
         )
         assertEquals("29.06.2018", sdf.format(date))
     }
@@ -1319,8 +1220,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             0,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
@@ -1328,8 +1228,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.03.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 3, 2, 0, 0)
@@ -1338,8 +1237,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("30.04.2018", sdf.format(date))
         calendar = LocalDateTime(2018, 5, 2, 0, 0)
@@ -1348,8 +1246,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("29.06.2018", sdf.format(date))
     }
@@ -1362,8 +1259,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals("01.12.2025", sdf.format(date))
     }
@@ -1379,8 +1275,7 @@ class ScheduleTypeHelperUnitTest {
             calendar,
             1,
             null,
-            true,
-            mLocale
+            true
         )
         assertEquals(calendar.date.plus(3, DateTimeUnit.DAY).toString(), date.date.toString())
     }

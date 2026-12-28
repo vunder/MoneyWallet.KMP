@@ -61,6 +61,9 @@ _Avoid_: day number of the week, locale day
 
 **Current budget period** — for a weekly budget, the last period that has started. On days between two periods it is still the finished one, until the next one starts.
 
+**Weekday of month** — repeat rule of a scheduled transaction: the first to fourth, or the last, occurrence of a weekday in the month. The second Tuesday is the second Tuesday of the month in every region.
+_Avoid_: weekday of the Nth week
+
 **Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
 
 **What's new** — the user-facing notes of one Short version, shown once after an update and kept in the full history.
