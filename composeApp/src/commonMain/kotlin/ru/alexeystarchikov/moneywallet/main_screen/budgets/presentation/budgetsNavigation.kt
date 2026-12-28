@@ -15,6 +15,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_accounts
 import moneywallet.composeapp.generated.resources.budget_categories
 import moneywallet.composeapp.generated.resources.budget_projects
+import moneywallet.composeapp.generated.resources.budget_receivers
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -241,7 +242,7 @@ fun EntryProviderScope<NavKey>.budgetsNavigation(
         )
 
         ReceiversSelectDialog(
-            title = stringResource(Res.string.budget_projects),
+            title = stringResource(Res.string.budget_receivers),
             receivers = receivers,
             selected = selectedReceivers,
             canHasEmptyReceiver = true,

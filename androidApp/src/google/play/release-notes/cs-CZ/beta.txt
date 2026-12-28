@@ -1,2 +1,3 @@
 Týdenní rozpočty nyní platí přesně ve zvolené dny v každém regionu
 Týden začínající nedělí: týdenní reporty a plánované transakce nyní používají správný týden
+Filtry přehledů a rozpočtů: příjemci se zobrazují jako strom, výběr nadřazeného vybere i všechny podřízené

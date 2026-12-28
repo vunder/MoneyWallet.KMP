@@ -78,7 +78,7 @@ class BudgetEditViewModelUnitTest {
                 every { getStructured() } returns flowOf()
             }
             every { receiverDao } returns mock {
-                every { all } returns flowOf()
+                every { getStructured() } returns flowOf()
             }
             every { accountRepo } returns AccountRepository(mock {
                 every { all } returns accountsFlow

@@ -1,2 +1,3 @@
 Weekly budgets now cover exactly the days you choose, in every region
 Weeks starting on Sunday: weekly reports and scheduled transactions now use the correct week
+Report and budget filters: receivers are shown as a tree, selecting a parent also selects all its children

@@ -24,3 +24,16 @@ data class ReceiverWithLevel(
     @ColumnInfo(name = "Level")
     var level: Int = -1
 ) : SyncModel()
+
+
+/** Receivers with the given [ids] together with all their parents. The order is kept. */
+fun List<ReceiverWithLevel>.withParents(ids: Iterable<Uuid>): List<ReceiverWithLevel> {
+    val byId = associateBy { it.id }
+    val visible = mutableSetOf<Uuid>()
+    for (id in ids) {
+        var current = byId[id]
+        while (current != null && visible.add(current.id))
+            current = byId[current.parentId]
+    }
+    return filter { it.id in visible }
+}
