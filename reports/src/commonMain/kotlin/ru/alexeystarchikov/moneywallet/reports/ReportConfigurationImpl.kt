@@ -379,6 +379,15 @@ class ReportConfigurationImpl(
         onChange()
     }
 
+    override fun splitReceivers(): Boolean {
+        return preferences[booleanPreferencesKey(ReportConfiguration.SplitReceiversName)] ?: false
+    }
+
+    override fun setSplitReceivers(value: Boolean) {
+        preferences[booleanPreferencesKey(ReportConfiguration.SplitReceiversName)] = value
+        onChange()
+    }
+
     private fun onChange() {
         changed = true
         raiseChanged()

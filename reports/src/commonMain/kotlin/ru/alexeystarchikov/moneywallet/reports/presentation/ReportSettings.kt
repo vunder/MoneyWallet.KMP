@@ -35,6 +35,7 @@ import moneywallet.reports.generated.resources.report_settings_report_frequency
 import moneywallet.reports.generated.resources.report_settings_several_categories
 import moneywallet.reports.generated.resources.report_settings_split_categories
 import moneywallet.reports.generated.resources.report_settings_split_projects
+import moneywallet.reports.generated.resources.report_settings_split_receivers
 import moneywallet.reports.generated.resources.report_settings_tags
 import moneywallet.reports.generated.resources.report_settings_transaction_confirmation_status
 import moneywallet.reports.generated.resources.report_settings_unknown
@@ -60,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.IncludeSubc
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.SplitCategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.SplitProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.SplitReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.TagsSelectionDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportAtLeastOneProjectSettingsValue
@@ -78,6 +80,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportRe
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSeveralCategoriesSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitCategoriesSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitProjectsSettingsValue
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitReceiversSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportTagsSettingsValue
 
 @Composable
@@ -100,6 +103,7 @@ fun ReportSettingsScreen(
     var openSplitCategoriesDialog by remember { mutableStateOf(false) }
     var openIncludeSubcategoriesDialog by remember { mutableStateOf(false) }
     var openSplitProjectsDialog by remember { mutableStateOf(false) }
+    var openSplitReceiversDialog by remember { mutableStateOf(false) }
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
     LazyColumn(modifier = modifier) {
@@ -145,6 +149,9 @@ fun ReportSettingsScreen(
                         true
 
                     ReportSettings.SplitProjects -> openSplitProjectsDialog =
+                        true
+
+                    ReportSettings.SplitReceivers -> openSplitReceiversDialog =
                         true
 
                     ReportSettings.Tags, ReportSettings.AtLeastOneTag ->
@@ -371,6 +378,17 @@ fun ReportSettingsScreen(
         }
     }
 
+    if (openSplitReceiversDialog) {
+        val splitReceivers by viewModel.splitReceivers.collectAsState(initial = false)
+
+        SplitReceiversSelectDialog(splitReceivers) { value ->
+            openSplitReceiversDialog = false
+            if (value != null) {
+                viewModel.setSplitReceivers(value)
+            }
+        }
+    }
+
     if (openTagsSelectDialog) {
         val tags by viewModel.allTags.collectAsState(initial = emptyList())
         val selectedTags by viewModel.tags.collectAsState(initial = null)
@@ -442,6 +460,7 @@ private fun getSettingsName(settings: ReportSettings) =
             ReportSettings.SeveralCategories -> Res.string.report_settings_several_categories
             ReportSettings.IncludeSubcategories -> Res.string.report_settings_include_subcategories
             ReportSettings.SplitProjects -> Res.string.report_settings_split_projects
+            ReportSettings.SplitReceivers -> Res.string.report_settings_split_receivers
             ReportSettings.Tags, ReportSettings.AtLeastOneTag -> Res.string.report_settings_tags
             else -> Res.string.report_settings_unknown
         }
@@ -488,6 +507,10 @@ fun getSettingsValue(
 
         ReportSettings.IncludeSubcategories -> getReportIncludeSubcategoriesSettingsValue(
             viewModel.includeSubcategories.collectAsState(initial = false)
+        )
+
+        ReportSettings.SplitReceivers -> getReportSplitReceiversSettingsValue(
+            viewModel.splitReceivers.collectAsState(initial = false)
         )
 
         ReportSettings.SplitProjects -> getReportSplitProjectsSettingsValue(

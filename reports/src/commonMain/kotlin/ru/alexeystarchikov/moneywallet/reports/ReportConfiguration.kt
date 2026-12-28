@@ -40,6 +40,8 @@ interface ReportConfiguration {
     fun setSplitCategories(value: Boolean)
     fun splitProjects(): Boolean
     fun setSplitProjects(value: Boolean)
+    fun splitReceivers(): Boolean
+    fun setSplitReceivers(value: Boolean)
 
     fun changed(): Boolean
     fun addOnChangeListener(listener: () -> Unit)
@@ -64,6 +66,7 @@ interface ReportConfiguration {
         const val IncludeSubcategoriesName = "IncludeSubcategories"
         const val SplitCategoriesName = "SplitCategories"
         const val SplitProjectsName = "SplitProjects"
+        const val SplitReceiversName = "SplitReceivers"
         const val WithoutTagsName = "WithoutTags"
         const val YearStartMonthName = "YearStartMonth"
     }

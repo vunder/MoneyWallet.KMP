@@ -148,6 +148,7 @@ class ReportSettingsViewModel(
 
                 ReportClassType.Receivers -> listOf(
                     ReportSettings.AtLeastOneReceiver,
+                    ReportSettings.SplitReceivers,
                     ReportSettings.Dates,
                     ReportSettings.Accounts,
                     ReportSettings.Categories,
@@ -344,6 +345,14 @@ class ReportSettingsViewModel(
     fun setSplitProjects(value: Boolean) =
         viewModelScope.launch {
             configurationSetter().firstOrNull()?.setSplitProjects(value)
+        }
+
+    val splitReceivers = _configurationGetter
+        .map { it.splitReceivers() }
+
+    fun setSplitReceivers(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().firstOrNull()?.setSplitReceivers(value)
         }
 
     val tags = _configurationGetter

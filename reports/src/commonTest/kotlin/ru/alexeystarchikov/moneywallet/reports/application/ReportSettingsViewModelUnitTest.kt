@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 class ReportSettingsViewModelUnitTest {
     private lateinit var configMock: ReportConfiguration
@@ -80,6 +81,14 @@ class ReportSettingsViewModelUnitTest {
         sut.splitProjects.first()
 
         verify(VerifyMode.exactly(1)) { configMock.splitProjects() }
+    }
+
+    @Test
+    fun `splitReceivers should get value from splitReceivers`() = runTest {
+        every { configMock.splitReceivers() } returns true
+        sut.setConfiguration(ReportClassType.None, configMock, mock())
+
+        assertTrue(sut.splitReceivers.first())
     }
 
     @Test
