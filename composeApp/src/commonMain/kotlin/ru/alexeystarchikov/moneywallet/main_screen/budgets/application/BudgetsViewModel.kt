@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -34,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.dao.saveBudgetDeleted
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -80,11 +80,7 @@ class BudgetsViewModel(
     private val triggerFlow = merge(flowOf(1), _tableNotification)
     private val sourceBudgetsFlow = triggerFlow.flatMapLatest { database.budgetDao.allObservable }
 
-    private val _budgetsFlow = combine(
-        sourceBudgetsFlow,
-        database.currencyRepo.mainCurrency,
-        transactionPreferences.preserveDecimalsFlow
-    ) { budgets, currency, preserveDecimals ->
+    private val _budgetsFlow = sourceBudgetsFlow.map { budgets ->
         val today = currentLocalDateTime().date.atTime(0, 0)
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget)
@@ -108,25 +104,12 @@ class BudgetsViewModel(
             }
             val text =
                 "${dateFormat.format(helper.dateStart)} - ${dateFormat.format(helper.budgetDateEnd)}"
-            val progress =
-                if (budget.balance != null && budget.limit.compareTo(BigDecimal.ZERO) != 0) {
-                    budget.balance!!
-                        .divide(budget.limit)
-                        .abs()
-                        .toFloat()
-                } else {
-                    0f
-                }
             BudgetUiModel(
                 id = budget.id,
                 period = text,
                 name = budget.name,
-                percent = progress,
-                percentText = (progress * 100).format(2) + "%",
                 limit = budget.limit,
-                limitText = budget.limit.formatWith(platform, currency, preserveDecimals),
                 balance = budget.balance!!,
-                balanceText = budget.balance.formatWith(platform, currency, preserveDecimals),
                 isUpcoming = budget.type == BudgetType.OneTime && today < helper.dateStart,
                 isCompleted = budget.type == BudgetType.OneTime && today >= helper.dateEnd,
                 periodEnd = helper.dateEnd,
@@ -168,6 +151,14 @@ class BudgetsViewModel(
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    /** Formats amounts in the main currency */
+    val amountFormat: StateFlow<(BigDecimal) -> String> = combine(
+        database.currencyRepo.mainCurrency,
+        transactionPreferences.preserveDecimalsFlow
+    ) { currency, preserveDecimals ->
+        { value: BigDecimal -> value.formatWith(platform, currency, preserveDecimals) }
+    }.stateIn(viewModelScope, SharingStarted.Lazily) { it.toPlainString() }
 
     fun delete(budgetId: Uuid, onDelete: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {

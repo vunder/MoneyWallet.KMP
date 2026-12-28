@@ -381,14 +381,12 @@ private fun PreviewDashboardScreen() {
                 BudgetUiModel.Empty.copy(
                     id = Uuid.new(),
                     name = "Launch",
-                    percent = .7f,
-                    balanceText = "$-142.55"
+                    percent = .7f
                 ),
                 BudgetUiModel.Empty.copy(
                     id = Uuid.new(),
                     name = "Fun",
-                    percent = .12f,
-                    balanceText = "$-10.55"
+                    percent = .12f
                 )
             ),
             onDashboardTransactions = {},

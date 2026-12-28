@@ -12,6 +12,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -28,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -170,6 +173,25 @@ class BudgetsViewModelUnitTest {
         assertEquals(listOf(monthly.id, upcoming.id), active.map { it.id })
         assertEquals(listOf(false, true), active.map { it.isUpcoming })
         assertEquals(listOf(completed.id, olderCompleted.id), completedList.map { it.id })
+    }
+
+    @Test
+    fun `amounts are formatted in the main currency`() = runTest {
+        val currency = Currency(id = Uuid.new(), name = "US Dollar", isoCode = "USD", isMain = true)
+        val currencyDaoMock = mock<CurrencyDao> { every { observeAll() } returns flowOf(listOf(currency)) }
+        every { databaseMock.currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
+        val platform = mock<Platform>(MockMode.autofill)
+        val value = BigDecimal.fromInt(1234)
+        val viewModel = BudgetsViewModel(
+            databaseMock,
+            applicationPreferenceAccessorMock,
+            platform,
+            transactionPreferenceAccessorMock
+        )
+
+        val format = viewModel.amountFormat.drop(1).first()
+
+        assertEquals(value.formatWith(platform, currency, false), format(value))
     }
 
     @Test

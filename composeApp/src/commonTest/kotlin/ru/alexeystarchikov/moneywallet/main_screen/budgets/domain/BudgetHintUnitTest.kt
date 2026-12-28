@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
@@ -28,7 +28,7 @@ class BudgetHintUnitTest {
     @Test
     fun remainingNegativeIsOverspent() {
         val hint = BudgetHint.of(bd("6000"), bd("-7632"), end, today)
-        assertEquals(BudgetHint.Overspent(bd("1632")), hint)
+        assertEquals(BudgetHint.Overspent(bd("1632"), days = 23), hint)
     }
 
     @Test

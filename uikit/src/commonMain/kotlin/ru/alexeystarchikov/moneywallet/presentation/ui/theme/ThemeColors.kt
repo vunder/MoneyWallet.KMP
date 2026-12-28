@@ -81,7 +81,12 @@ val customLightColors = CustomColorScheme(
     accountPositiveBalanceColor = Color(0XFF808080),
     dashboardAmountPositiveColor = Color(0xFF2E7D32),
     dashboardAmountNegativeColor = Color(0xFFC2410C),
-    dashboardAmountTransferColor = Color(0xFF1565C0)
+    dashboardAmountTransferColor = Color(0xFF1565C0),
+    budgetWarningColor = Color(0xFFF59E0B),
+    budgetWarningTrackColor = Color(0xFFFEF3C7),
+    budgetWarningTextColor = Color(0xFFB45309),
+    budgetOverspentColor = Color(0xFFDC2626),
+    budgetOverspentTextColor = Color(0xFFB91C1C)
 )
 
 val customDarkColors = CustomColorScheme(
@@ -97,7 +102,12 @@ val customDarkColors = CustomColorScheme(
     accountPositiveBalanceColor = Color(0XFF808080),
     dashboardAmountPositiveColor = Color(0xFF66BB6A),
     dashboardAmountNegativeColor = Color(0xFFFB923C),
-    dashboardAmountTransferColor = Color(0xFF64B5F6)
+    dashboardAmountTransferColor = Color(0xFF64B5F6),
+    budgetWarningColor = Color(0xFFFBBF24),
+    budgetWarningTrackColor = Color(0xFF4D3A10),
+    budgetWarningTextColor = Color(0xFFFCD34D),
+    budgetOverspentColor = Color(0xFFF87171),
+    budgetOverspentTextColor = Color(0xFFFCA5A5)
 )
 
 var customColors = customLightColors
