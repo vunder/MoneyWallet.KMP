@@ -23,7 +23,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetGroup
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.group
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -64,13 +66,16 @@ fun BudgetListScreen(
 
     if (isReordering) {
         val reorderItems = remember { budgets.map { it.id to it.name }.toImmutableList() }
+        val groupTitles = BudgetGroup.entries.associateWith { it.title() }
+        val groups = remember { budgets.associate { it.id to it.group } }
         ReorderItemsDialog(
             items = reorderItems,
             onDismiss = { isReordering = false },
             onConfirm = {
                 isReordering = false
                 viewModel.applyOrder(it)
-            }
+            },
+            groupOf = { groupTitles[groups[it]] }
         )
     }
 

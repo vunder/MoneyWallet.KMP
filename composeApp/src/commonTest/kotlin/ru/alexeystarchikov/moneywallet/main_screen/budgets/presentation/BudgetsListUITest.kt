@@ -8,9 +8,11 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -19,7 +21,11 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.budget_upcoming
+import moneywallet.composeapp.generated.resources.budgets_completed_count
+import moneywallet.composeapp.generated.resources.budgets_group_month
+import moneywallet.composeapp.generated.resources.budgets_group_upcoming
+import moneywallet.composeapp.generated.resources.budgets_group_week
+import moneywallet.composeapp.generated.resources.budgets_group_year
 import moneywallet.composeapp.generated.resources.dashboard_budget_left
 import moneywallet.composeapp.generated.resources.dashboard_budget_overspent
 import moneywallet.composeapp.generated.resources.dashboard_budget_per_day
@@ -28,8 +34,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetsList
+import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -121,22 +130,24 @@ class BudgetsListUITest {
         assertTrue(label.bottom < onNodeWithText("Fun", useUnmergedTree = true).getUnclippedBoundsInRoot().top)
     }
 
+    private fun oneTime(name: String, limit: Int, balance: Int) = budget(name, limit, balance, 0f)
+        .copy(type = BudgetType.OneTime, period = "01.05 - 10.05", percent = 0f)
+
     @Test
-    fun `upcoming budget has no days left and no amount per day`() = runComposeUiTest {
-        var left = ""
-        var upcoming = ""
+    fun `active budgets are shown under group headers`() = runComposeUiTest {
+        var week = ""
+        var month = ""
+        var year = ""
         setContent {
-            left = stringResource(Res.string.dashboard_budget_left, "100")
-            upcoming = stringResource(Res.string.budget_upcoming)
+            week = stringResource(Res.string.budgets_group_week)
+            month = stringResource(Res.string.budgets_group_month)
+            year = stringResource(Res.string.budgets_group_year)
             BudgetsList(
                 modifier = Modifier,
                 budgets = listOf(
-                    budget("Trip", 100, 0, 0f).copy(
-                        isUpcoming = true,
-                        period = "01.08 - 10.08",
-                        periodStart = LocalDateTime(2026, 8, 1, 0, 0),
-                        periodEnd = LocalDateTime(2026, 8, 11, 0, 0)
-                    )
+                    budget("Lunch", 100, -10, 0.1f).copy(type = BudgetType.Weekly),
+                    budget("Grocery", 100, -10, 0.1f),
+                    budget("Cafe", 100, -10, 0.1f)
                 ).toImmutableList(),
                 today = today,
                 format = { it.toPlainString() },
@@ -145,9 +156,68 @@ class BudgetsListUITest {
             )
         }
 
-        onNodeWithText("$upcoming · 01.08 - 10.08", useUnmergedTree = true).assertIsDisplayed()
-        onNodeWithTag("budget-caption", useUnmergedTree = true).assertTextEquals(left)
-        onAllNodesWithTag("budget-days", useUnmergedTree = true).assertCountEquals(0)
+        val tops = listOf(week, "Lunch", month, "Grocery", "Cafe")
+            .map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
+        onNodeWithText(year, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `upcoming budget is a compact row with period and limit`() = runComposeUiTest {
+        var header = ""
+        var clicked = ""
+        var longClicked = ""
+        setContent {
+            header = stringResource(Res.string.budgets_group_upcoming)
+            BudgetsList(
+                modifier = Modifier,
+                budgets = listOf(oneTime("Trip", -20000, 0).copy(isUpcoming = true)).toImmutableList(),
+                today = today,
+                format = { it.toPlainString() },
+                onItemClick = { clicked = it.name },
+                onItemLongClick = { longClicked = it.name }
+            )
+        }
+
+        onNodeWithText(header, useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithText("01.05 - 10.05", useUnmergedTree = true).assertIsDisplayed()
+        onNodeWithTag("budget-compact-amount", useUnmergedTree = true).assertTextEquals("20000")
+        onAllNodesWithTag("budget-bar", useUnmergedTree = true).assertCountEquals(0)
+
+        onNodeWithTag("budget-compact").performClick()
+        assertEquals("Trip", clicked)
+        onNodeWithTag("budget-compact").performTouchInput { longClick() }
+        assertEquals("Trip", longClicked)
+    }
+
+    @Test
+    fun `completed budgets are compact rows under a header with their count`() = runComposeUiTest {
+        var header = ""
+        var overspent = ""
+        setContent {
+            header = stringResource(Res.string.budgets_completed_count, 2)
+            overspent = stringResource(Res.string.dashboard_budget_overspent, "50")
+            BudgetsList(
+                modifier = Modifier,
+                budgets = persistentListOf(),
+                today = today,
+                format = { it.toPlainString() },
+                onItemClick = {},
+                onItemLongClick = {},
+                completedBudgets = listOf(oneTime("Trip", -10000, -9200), oneTime("Party", -100, -150))
+                    .map { it.copy(isCompleted = true) }.toImmutableList()
+            )
+        }
+
+        onAllNodesWithTag("budget-compact").assertCountEquals(0)
+        onNodeWithText(header).performClick()
+
+        val amounts = onAllNodesWithTag("budget-compact-amount", useUnmergedTree = true)
+        amounts.assertCountEquals(2)
+        amounts[0].assertTextEquals("9200 / 10000")
+        amounts[1].assertTextEquals("150 / 100")
+        onAllNodesWithTag("budget-compact-overspent", useUnmergedTree = true).assertCountEquals(1)
+        onNodeWithTag("budget-compact-overspent", useUnmergedTree = true).assertTextEquals(overspent)
     }
 
     @Test

@@ -32,12 +32,7 @@ fun BudgetItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedCard(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    BudgetCard(modifier) {
         BudgetRow(
             budget = budget,
             today = today,
@@ -49,6 +44,16 @@ fun BudgetItem(
             showTodayLabel = showTodayLabel
         )
     }
+}
+
+@Composable
+internal fun BudgetCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) { content() }
 }
 
 @Preview

@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.group
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -113,7 +114,8 @@ class BudgetsViewModel(
                 isUpcoming = budget.type == BudgetType.OneTime && today < helper.dateStart,
                 isCompleted = budget.type == BudgetType.OneTime && today >= helper.dateEnd,
                 periodEnd = helper.dateEnd,
-                periodStart = helper.dateStart
+                periodStart = helper.dateStart,
+                type = budget.type
             )
         }
     }
@@ -140,8 +142,9 @@ class BudgetsViewModel(
             mutableList
         }
 
+    /** Active and upcoming budgets, group by group; the manual order is kept inside a group */
     val budgets = _budgetsFlow
-        .map { list -> list.filter { !it.isCompleted }.toImmutableList() }
+        .map { list -> list.filter { !it.isCompleted }.sortedBy { it.group }.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val completedBudgets = _budgetsFlow

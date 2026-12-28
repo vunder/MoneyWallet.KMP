@@ -113,7 +113,7 @@ internal fun BudgetRow(
             )
         }
 
-        ProgressBar(bar, colors, Modifier.padding(vertical = 4.dp))
+        ProgressBar(bar, colors, Modifier.padding(vertical = 4.dp).testTag("budget-bar"))
         if (showTodayLabel && bar.today != null) {
             Text(
                 modifier = Modifier.centerAt(bar.today).testTag("budget-today-label"),

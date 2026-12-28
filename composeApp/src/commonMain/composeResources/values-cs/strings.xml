@@ -53,7 +53,12 @@
     <string name="budget_type_yearly">Roční rozpočet</string>
     <string name="budget_type_one_time">Jednorázový</string>
     <string name="budget_upcoming">Nadcházející</string>
-    <string name="budgets_completed">Dokončené</string>
+    <string name="budgets_completed_count">Dokončené (%1$d)</string>
+    <string name="budgets_group_week">Tento týden</string>
+    <string name="budgets_group_month">Tento měsíc</string>
+    <string name="budgets_group_year">Tento rok</string>
+    <string name="budgets_group_one_time">Jednorázové</string>
+    <string name="budgets_group_upcoming">Nadcházející</string>
     <string name="budget_categories_all_expenses">Všechny kategorie výdajů</string>
     <string name="budget_period_start">Datum začátku</string>
     <string name="budget_period_end">Datum konce</string>
