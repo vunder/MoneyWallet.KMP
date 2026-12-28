@@ -8,7 +8,6 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 
 fun ScheduleType.getNextPayDate(
@@ -17,7 +16,6 @@ fun ScheduleType.getNextPayDate(
     payedCount: Int,
     repeatPeriod: Int?,
     businessDaysOnly: Boolean,
-    locale: String,
     now: LocalDateTime = currentLocalDateTime()
 ): LocalDateTime {
     var nextPayDate = lastDate
@@ -46,7 +44,7 @@ fun ScheduleType.getNextPayDate(
         maxPeriodDate = nextPayDate
         maxPeriodDate = maxPeriodDate.date
             .plus(
-                7 - nextPayDate.dayOfWeek.isoDayNumber + currentPlatform.getFirstDayOfWeek(locale),
+                8 - nextPayDate.dayOfWeek.isoDayNumber,
                 DateTimeUnit.DAY
             )
             .atTime(maxPeriodDate.time)
@@ -58,7 +56,7 @@ fun ScheduleType.getNextPayDate(
         maxPeriodDate = nextPayDate
         maxPeriodDate = maxPeriodDate.date
             .plus(
-                7 - nextPayDate.dayOfWeek.isoDayNumber + currentPlatform.getFirstDayOfWeek(locale),
+                8 - nextPayDate.dayOfWeek.isoDayNumber,
                 DateTimeUnit.DAY
             )
             .atTime(maxPeriodDate.time)
@@ -135,38 +133,13 @@ fun ScheduleType.getNextPayDate(
                 0 -> 7 // Sunday
                 else -> dow
             }
-            when (val weekNumber = repeatPeriod shr 8 and 0xff) {
-                0 -> while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
-                    nextPayDate =
-                        nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
-
-                1, 2, 3 -> {
-                    //Shifting to the next week
-                    var weeksShift = weekNumber
-                    if (nextPayDate.dayOfWeek.isoDayNumber != currentPlatform.getFirstDayOfWeek(
-                            locale
-                        ) || dayOfWeek > nextPayDate.dayOfWeek.isoDayNumber
-                    ) {
-                        if (nextPayDate.dayOfWeek.isoDayNumber != currentPlatform.getFirstDayOfWeek(
-                                locale
-                            )
-                        ) {
-                            --weeksShift
-                            nextPayDate = nextPayDate.date
-                                .plus(
-                                    (7 - (nextPayDate.dayOfWeek.isoDayNumber - currentPlatform.getFirstDayOfWeek(
-                                        locale
-                                    ))) % 7,
-                                    DateTimeUnit.DAY
-                                )
-                                .atTime(nextPayDate.time)
-                        }
-                    }
-                    nextPayDate = nextPayDate.date.plus(weeksShift, DateTimeUnit.WEEK)
+            when (val occurrenceIndex = repeatPeriod shr 8 and 0xff) {
+                // Nth occurrence of the weekday in the month, see ADR 0005
+                0, 1, 2, 3 -> {
+                    val daysToFirst = (dayOfWeek - nextPayDate.dayOfWeek.isoDayNumber + 7) % 7
+                    nextPayDate = nextPayDate.date
+                        .plus(daysToFirst + occurrenceIndex * 7, DateTimeUnit.DAY)
                         .atTime(nextPayDate.time)
-                    while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
-                        nextPayDate =
-                            nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
                 }
 
                 else -> {
@@ -215,21 +188,4 @@ fun ScheduleType.getNextPayDate(
     }
 
     return nextPayDate
-}
-
-fun ScheduleType.getNextPayDate(
-    startDate: LocalDateTime,
-    lastDate: LocalDateTime,
-    payedCount: Int,
-    repeatPeriod: Int?,
-    businessDaysOnly: Boolean
-): LocalDateTime {
-    return this.getNextPayDate(
-        startDate,
-        lastDate,
-        payedCount,
-        repeatPeriod,
-        businessDaysOnly,
-        ""
-    )
 }
