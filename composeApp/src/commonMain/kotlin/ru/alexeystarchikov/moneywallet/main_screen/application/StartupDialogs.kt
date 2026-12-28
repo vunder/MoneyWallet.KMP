@@ -104,7 +104,7 @@ class StartupDialogs : ViewModel() {
         StartupDialog.DatabaseUpdate,
         flow {
             database.transactionDao.noTransactions()
-            emit(false) // the dialog itself is opened by the migration events
+            emit(false) // the dialog itself is opened while DatabaseMigrations.running isn't empty
         }.flowOn(Dispatchers.IO)
     )
 
