@@ -231,7 +231,7 @@ class MainActivity : ComposableActivityBase() {
         // A deep link intent (widget, notification, shortcut) opens on top of the main screen
         val backStack = rememberAppBackStack(intent?.dataString)
         val snackbarHostState = remember { SnackbarHostState() }
-        val databaseUpdateVersion = remember { mutableStateOf("") }
+        val runningMigrations by DatabaseMigrations.running.collectAsState()
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
@@ -249,10 +249,6 @@ class MainActivity : ComposableActivityBase() {
                 if (result == SnackbarResult.ActionPerformed)
                     it.onAction.invoke()
             }
-            eventReceiver.subscribe<DatabaseMigrationStart> {
-                databaseUpdateVersion.value = it.version
-            }
-            eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
         }
 
         LaunchedEffect(backStack) {
@@ -284,17 +280,14 @@ class MainActivity : ComposableActivityBase() {
         LaunchedEffect(updateDialogOpen) {
             startupDialogs.setOpen(StartupDialog.StoreUpdate, updateDialogOpen)
         }
-        LaunchedEffect(databaseUpdateVersion.value) {
-            startupDialogs.setOpen(
-                StartupDialog.DatabaseUpdate,
-                databaseUpdateVersion.value.isNotBlank()
-            )
+        LaunchedEffect(runningMigrations) {
+            startupDialogs.setOpen(StartupDialog.DatabaseUpdate, runningMigrations.isNotEmpty())
         }
 
         AppAnalyticsDialogWrapper(startupDialogs)
         AppRateDialogWrapper(startupDialogs)
 
-        if (databaseUpdateVersion.value.isNotBlank() &&
+        if (runningMigrations.isNotEmpty() &&
             startupDialogsState.isVisible(StartupDialog.DatabaseUpdate)
         ) {
             AlertDialog(
@@ -307,12 +300,12 @@ class MainActivity : ComposableActivityBase() {
                     Text(
                         this.getString(
                             R.string.notifications_db_update_message,
-                            databaseUpdateVersion.value
+                            runningMigrations.last()
                         )
                     )
                 },
                 confirmButton = {},
-                onDismissRequest = { databaseUpdateVersion.value = "" }
+                onDismissRequest = {}
             )
         }
 

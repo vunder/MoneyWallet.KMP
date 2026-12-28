@@ -1,5 +1,6 @@
-Weekly budgets now cover exactly the days you choose, in every region
+Weekly budgets now cover exactly the days you choose
 Weeks starting on Sunday: weekly reports and scheduled transactions now use the correct week
 Report and budget filters: receivers are shown as a tree, selecting a parent also selects all its children
 Receivers report: totals by parent receiver, or the full tree with own and total amounts
 Scheduled transactions on the 2nd–4th weekday of a month: "Second Tuesday" is now always the second Tuesday
+The "Database update" popup no longer gets stuck

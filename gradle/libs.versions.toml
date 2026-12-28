@@ -2,6 +2,8 @@
 agp = "9.5.0"
 # Android
 android-compileSdk = "37"
+# Required by maps-compose 10+
+android-compileSdkMinor = "1"
 android-minSdk = "26"
 android-targetSdk = "36"
 ios-version-min = "17.0"

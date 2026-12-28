@@ -97,7 +97,7 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
         val syncConflictOptions =
             remember { mutableStateOf<NotificationSyncConflictResolution?>(null) }
         val toastManager = remember { ToastManager() }
-        val databaseUpdateVersion = remember { mutableStateOf("") }
+        val runningMigrations by DatabaseMigrations.running.collectAsState()
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
@@ -122,25 +122,18 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
                     toastManager.showToast(message.message, message.toastDurationType)
                 }
             }
-            eventReceiver.subscribe<DatabaseMigrationStart> {
-                databaseUpdateVersion.value = it.version
-            }
-            eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
         }
 
         val database = koinInject<IMoneyWalletDatabase>()
         LaunchedEffect(Unit) { startupDialogs.checkDatabaseUpdate(database) }
-        LaunchedEffect(databaseUpdateVersion.value) {
-            startupDialogs.setOpen(
-                StartupDialog.DatabaseUpdate,
-                databaseUpdateVersion.value.isNotBlank()
-            )
+        LaunchedEffect(runningMigrations) {
+            startupDialogs.setOpen(StartupDialog.DatabaseUpdate, runningMigrations.isNotEmpty())
         }
         LaunchedEffect(syncConflictOptions.value) {
             startupDialogs.setOpen(StartupDialog.SyncConflict, syncConflictOptions.value != null)
         }
 
-        if (databaseUpdateVersion.value.isNotBlank() &&
+        if (runningMigrations.isNotEmpty() &&
             startupDialogsState.isVisible(StartupDialog.DatabaseUpdate)
         ) {
             AlertDialog(
@@ -153,12 +146,12 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
                     Text(
                         stringResource(
                             Res.string.notifications_db_update_message,
-                            databaseUpdateVersion.value
+                            runningMigrations.last()
                         )
                     )
                 },
                 confirmButton = {},
-                onDismissRequest = { databaseUpdateVersion.value = "" }
+                onDismissRequest = {}
             )
         }
 
