@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application.ReceiverHierarchyService
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
@@ -73,6 +74,7 @@ class ReceiversViewModelUnitTest {
 
         sut = ReceiversViewModel(
             databaseMock,
+            ReceiverHierarchyService(databaseMock),
             preferenceAccessorMock,
             locationObserver,
             mock<CrashLogger>()

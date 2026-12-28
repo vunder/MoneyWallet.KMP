@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application.ReceiverHierarchyService
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessorFactory
@@ -195,6 +196,7 @@ val sharedModule = module {
             crashLogger = get()
         )
     }
+    factoryOf(::ReceiverHierarchyService)
     factoryOf(::ScheduledTransactionProcessor)
     factoryOf(::DatabaseMaintenanceProcessor)
 }

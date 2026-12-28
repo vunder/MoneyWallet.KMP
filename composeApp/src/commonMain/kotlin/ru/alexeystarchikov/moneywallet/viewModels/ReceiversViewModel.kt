@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application.ReceiverHierarchyService
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -39,6 +39,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReceiversViewModel(
     private val database: IMoneyWalletDatabase,
+    private val hierarchyService: ReceiverHierarchyService,
     preferenceAccessor: TransactionPreferenceAccessor,
     private val locationObserver: ru.alexeystarchikov.moneywallet.domain.LocationObserver,
     crashLogger: CrashLogger
@@ -137,8 +138,7 @@ class ReceiversViewModel(
 
     fun add(name: String, description: String = "", parentId: Uuid? = null, onAdded: (Receiver) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
-            val receiver = Receiver(Uuid.new(), name, parentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
-            database.receiverDao.add(receiver)
+            val receiver = hierarchyService.add(name, description, parentId)
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
             withContext(Dispatchers.Main) {
                 onAdded(receiver)
@@ -147,45 +147,16 @@ class ReceiversViewModel(
 
     suspend fun getReceiver(id: Uuid) = database.receiverDao.get(id)
 
-    /** A parent that would make a cycle is ignored, the receiver stays where it is */
     fun update(id: Uuid, name: String, description: String, parentId: Uuid?) =
         viewModelScope.launch(Dispatchers.IO) {
-            lateinit var receiver: Receiver
-            database.runInTransaction {
-                val source = database.receiverDao.get(id)
-                val newParentId = if (parentId != null && isInBranch(parentId, id)) source?.parentId else parentId
-                receiver = Receiver(id, name, newParentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
-                receiver.userId = source?.userId
-                database.receiverDao.update(receiver)
-                if (source?.fullName != receiver.fullName)
-                    updateChildren(id, receiver)
-            }
+            val receiver = hierarchyService.update(id, name, description, parentId)
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
         }
 
     fun delete(receiver: ReceiverUiModel) = viewModelScope.launch(Dispatchers.IO) {
-        //Удаляем получателя из базы
-        val entity = database.receiverDao.get(receiver.id) ?: return@launch
-        database.runInTransaction {
-            updateChildren(entity.id, entity.parentId?.let { database.receiverDao.get(it) })
-            // Transactions are moved to the parent by the delete_receiver trigger
-            database.receiverDao.delete(entity)
-        }
-        GlobalBus.post(DataChangeNotification("Receiver", receiver))
+        if (hierarchyService.delete(receiver.id))
+            GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
-
-    /** Attaches children of [receiverId] to [parent] and recalculates full names of the whole branch */
-    private suspend fun updateChildren(receiverId: Uuid, parent: Receiver?) {
-        for (child in database.receiverDao.getChildren(receiverId)) {
-            child.moveTo(parent)
-            database.receiverDao.update(child)
-            updateChildren(child.id, child)
-        }
-    }
-
-    /** Whether [receiverId] is [branchId] or one of its descendants */
-    private suspend fun isInBranch(receiverId: Uuid, branchId: Uuid): Boolean =
-        ParentTree(database.receiverDao.all(), { it.id }, { it.parentId }).isInBranch(receiverId, branchId)
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }
 
