@@ -20,8 +20,8 @@ import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application.Rec
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
-import ru.alexeystarchikov.moneywallet.dao.pojo.withParents
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -69,7 +69,7 @@ class ReceiversViewModel(
                     database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
                 }
             ) { structured, matches ->
-                structured.withParents(matches.map { it.id })
+                ParentTree(structured, { it.id }, { it.parentId }).withAncestors(matches.map { it.id })
             }
         }
         .map { it.toUiModels() }

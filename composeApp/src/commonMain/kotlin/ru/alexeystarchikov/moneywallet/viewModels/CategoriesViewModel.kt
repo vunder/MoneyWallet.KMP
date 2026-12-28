@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -128,16 +129,7 @@ class CategoriesViewModel(
         categories: List<CategoryWithLevel>,
         ids: Set<Uuid>
     ): List<CategoryWithLevel> {
-        val result = mutableListOf<CategoryWithLevel>()
-        for (match in categories.filter { it.id in ids }) {
-            result.add(match)
-            var parentId = match.parentId
-            while (parentId != null) {
-                val p = categories.find { it.id == parentId }
-                p?.let { result.add(it) }
-                parentId = p?.parentId
-            }
-        }
-        return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
+        return ParentTree(categories, { it.id }, { it.parentId }).withAncestors(ids)
+            .sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 }

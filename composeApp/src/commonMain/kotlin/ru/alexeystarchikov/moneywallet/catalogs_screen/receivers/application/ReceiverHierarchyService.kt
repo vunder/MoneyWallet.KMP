@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application
 
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.uuid.Uuid
@@ -20,7 +21,7 @@ class ReceiverHierarchyService(
         lateinit var receiver: Receiver
         database.runInTransaction {
             val source = database.receiverDao.get(id)
-            val newParentId = if (isInBranch(parentId, id)) source?.parentId else parentId
+            val newParentId = if (parentId != null && isInBranch(parentId, id)) source?.parentId else parentId
             receiver = Receiver(id, name, newParentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
             receiver.userId = source?.userId
             database.receiverDao.update(receiver)
@@ -51,13 +52,6 @@ class ReceiverHierarchyService(
     }
 
     /** Whether [receiverId] is [branchId] or one of its descendants */
-    private suspend fun isInBranch(receiverId: Uuid?, branchId: Uuid): Boolean {
-        val visited = mutableSetOf<Uuid>()
-        var current = receiverId
-        while (current != null && visited.add(current)) {
-            if (current == branchId) return true
-            current = database.receiverDao.get(current)?.parentId
-        }
-        return false
-    }
+    private suspend fun isInBranch(receiverId: Uuid, branchId: Uuid): Boolean =
+        ParentTree(database.receiverDao.all(), { it.id }, { it.parentId }).isInBranch(receiverId, branchId)
 }

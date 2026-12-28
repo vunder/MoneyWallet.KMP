@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toInt
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -130,7 +131,7 @@ class ReceiversReportCalculator(
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val receiverIds =
             if (configuration.splitReceivers()) listOf(chartItem.Id)
-            else selectedReceivers().childrenByParent().branchIds(chartItem.Id)
+            else ParentTree(selectedReceivers(), { it.id }, { it.parentId }).branchIds(chartItem.Id)
         val placeholders = receiverIds.joinToString(",") { "?" }
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .append("(t.ReceiverReceiverID IN ($placeholders))")
@@ -174,9 +175,6 @@ class ReceiversReportCalculator(
         val ids = mapTo(HashSet()) { it.id }
         return groupBy { receiver -> receiver.parentId?.takeIf { it in ids } }
     }
-
-    private fun Map<Uuid?, List<Receiver>>.branchIds(id: Uuid): List<Uuid> =
-        listOf(id) + this[id].orEmpty().flatMap { branchIds(it.id) }
 
     private class Amount(val value: BigDecimal, val count: Int)
 
