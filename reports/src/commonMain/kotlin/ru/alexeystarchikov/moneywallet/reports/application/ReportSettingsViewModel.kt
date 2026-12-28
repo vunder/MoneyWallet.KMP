@@ -180,7 +180,7 @@ class ReportSettingsViewModel(
         database.observeAccountPickerItems(platform, preferenceAccessor.preserveDecimalsFlow)
     val allCategories = database.categoryDao.getStructured()
     val allProjects = database.projectDao.getStructured()
-    val allReceivers = database.receiverDao.all.map { it.toImmutableList() }
+    val allReceivers = database.receiverDao.getStructured().map { it.toImmutableList() }
     val allCurrencies = database.currencyRepo.observeAll
     val mainCurrency = database.currencyRepo.mainCurrency
     val allTags = database.tagDao.allFlow()

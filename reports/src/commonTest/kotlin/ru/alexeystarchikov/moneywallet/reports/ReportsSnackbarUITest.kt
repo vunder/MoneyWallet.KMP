@@ -94,7 +94,7 @@ class ReportsSnackbarUITest {
         val accounts = mock<AccountDao> { every { all } returns flowOf(emptyList()) }
         val categories = mock<CategoryDao> { every { getStructured() } returns flowOf(emptyList()) }
         val projects = mock<ProjectDao> { every { getStructured() } returns flowOf(emptyList()) }
-        val receivers = mock<ReceiverDao> { every { all } returns flowOf(emptyList()) }
+        val receivers = mock<ReceiverDao> { every { getStructured() } returns flowOf(emptyList()) }
         val currencies = mock<CurrencyDao> { every { observeAll() } returns flowOf(emptyList()) }
         val tags = mock<TagDao> { every { allFlow() } returns flowOf(emptyList()) }
         return mock {

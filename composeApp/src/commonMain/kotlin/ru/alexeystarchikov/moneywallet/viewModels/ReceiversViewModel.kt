@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
+import ru.alexeystarchikov.moneywallet.dao.pojo.withParents
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
@@ -67,7 +68,7 @@ class ReceiversViewModel(
                     database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
                 }
             ) { structured, matches ->
-                filterWithParents(structured, matches.map { it.id })
+                structured.withParents(matches.map { it.id })
             }
         }
         .map { it.toUiModels() }
@@ -191,17 +192,6 @@ class ReceiversViewModel(
             current = database.receiverDao.get(current)?.parentId
         }
         return false
-    }
-
-    private fun filterWithParents(receivers: List<ReceiverWithLevel>, ids: List<Uuid>): List<ReceiverWithLevel> {
-        val byId = receivers.associateBy { it.id }
-        val visible = mutableSetOf<Uuid>()
-        for (id in ids) {
-            var current = byId[id]
-            while (current != null && visible.add(current.id))
-                current = byId[current.parentId]
-        }
-        return receivers.filter { it.id in visible }
     }
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }

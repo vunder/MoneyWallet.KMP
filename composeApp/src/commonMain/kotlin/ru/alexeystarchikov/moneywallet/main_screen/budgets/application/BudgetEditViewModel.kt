@@ -287,7 +287,7 @@ class BudgetEditViewModel(
         .map { it.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    val sourceReceivers = database.receiverDao.all.map { it.toImmutableList() }
+    val sourceReceivers = database.receiverDao.getStructured().map { it.toImmutableList() }
     fun getNullReceiver() = savedStateHandle.get<Boolean>("null_receiver") ?: true
 
     private fun getSelectedReceivers(): List<Uuid> {
