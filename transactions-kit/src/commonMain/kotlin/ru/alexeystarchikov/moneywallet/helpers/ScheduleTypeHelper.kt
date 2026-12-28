@@ -133,12 +133,12 @@ fun ScheduleType.getNextPayDate(
                 0 -> 7 // Sunday
                 else -> dow
             }
-            when (val weekNumber = repeatPeriod shr 8 and 0xff) {
+            when (val occurrenceIndex = repeatPeriod shr 8 and 0xff) {
                 // Nth occurrence of the weekday in the month, see ADR 0005
                 0, 1, 2, 3 -> {
                     val daysToFirst = (dayOfWeek - nextPayDate.dayOfWeek.isoDayNumber + 7) % 7
                     nextPayDate = nextPayDate.date
-                        .plus(daysToFirst + weekNumber * 7, DateTimeUnit.DAY)
+                        .plus(daysToFirst + occurrenceIndex * 7, DateTimeUnit.DAY)
                         .atTime(nextPayDate.time)
                 }
 
