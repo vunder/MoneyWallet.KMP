@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "ru.alexeystarchikov.moneywallet.map_google"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt())
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
