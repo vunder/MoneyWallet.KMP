@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_list_reorder
 import moneywallet.composeapp.generated.resources.baseline_add_24
@@ -42,6 +43,13 @@ fun BudgetListScreen(
     val budgets by viewModel.budgets.collectAsState()
     val completedBudgets by viewModel.completedBudgets.collectAsState()
     val format by viewModel.amountFormat.collectAsState()
+    var today by remember { mutableStateOf(currentLocalDateTime().date) }
+    // ON_START, not first composition: the app may be resumed on another day without recomposing
+    LifecycleStartEffect(Unit) {
+        today = currentLocalDateTime().date
+        viewModel.refresh()
+        onStopOrDispose {}
+    }
     var isReordering by remember { mutableStateOf(false) }
 
     additionalActions[3] = {
@@ -85,7 +93,7 @@ fun BudgetListScreen(
 //                .padding(innerPaddings)
                 .fillMaxSize(),
             budgets,
-            today = currentLocalDateTime().date,
+            today = today,
             format = format,
             onItemClick = { onDetails(it.id) },
             onItemLongClick = { contextMenuBudget = it },

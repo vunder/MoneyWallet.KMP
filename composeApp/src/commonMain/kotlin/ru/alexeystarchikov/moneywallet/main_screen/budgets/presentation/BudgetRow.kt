@@ -81,13 +81,8 @@ internal fun BudgetRow(
     showPeriod: Boolean = false,
     showTodayLabel: Boolean = false
 ) {
-    val bar = remember(budget, today) {
-        BudgetBar.of(budget.percent, budget.periodStart, budget.periodEnd, today)
-    }
-    // Days left and amount per day are counted from today, so they make no sense before the period starts
-    val hint = remember(budget, today) {
-        BudgetHint.of(budget.limit, budget.balance, budget.periodEnd.takeUnless { budget.isUpcoming }, today)
-    }
+    val bar = remember(budget, today) { budget.bar(today) }
+    val hint = remember(budget, today) { budget.hint(today) }
     val colors = barColors(bar.status)
 
     Column(modifier.fillMaxWidth()) {
@@ -109,7 +104,7 @@ internal fun BudgetRow(
         }
         if (showPeriod) {
             Text(
-                text = if (budget.isUpcoming)
+                text = if (!budget.isStarted(today))
                     "${stringResource(Res.string.budget_upcoming)} · ${budget.period}"
                 else
                     budget.period,
@@ -141,7 +136,7 @@ internal fun BudgetRow(
             )
             Text(
                 modifier = Modifier.alignByBaseline().testTag("budget-spent"),
-                text = "${format(spent(budget))} / ${format(budget.limit.abs())}",
+                text = "${format(budget.used)} / ${format(budget.limit.abs())}",
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.End,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -160,13 +155,8 @@ internal fun BudgetRow(
 }
 
 /** The budget whose today marker gets the label: the first one that has the marker */
-internal fun firstBudgetWithToday(budgets: List<BudgetUiModel>, today: LocalDate): Uuid? = budgets.firstOrNull {
-    BudgetBar.of(it.percent, it.periodStart, it.periodEnd, today).today != null
-}?.id
-
-/** Spending is stored as a negative balance; a positive one (refunds exceed spending) means nothing is spent */
-private fun spent(budget: BudgetUiModel): BigDecimal =
-    if (budget.balance < BigDecimal.ZERO) budget.balance.abs() else BigDecimal.ZERO
+internal fun firstBudgetWithToday(budgets: List<BudgetUiModel>, today: LocalDate): Uuid? =
+    budgets.firstOrNull { it.bar(today).today != null }?.id
 
 @Composable
 private fun caption(hint: BudgetHint, format: (BigDecimal) -> String): String = stringResource(

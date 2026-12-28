@@ -95,12 +95,8 @@ private fun PreviewBottomSheets() {
                 id = Uuid.new(),
                 period = "Period",
                 name = "name",
-                percent = .17f,
-                percentText = "17%",
                 limit = BigDecimal.TEN,
-                limitText = "$10.12",
-                balance = BigDecimal.fromDouble(500.12),
-                balanceText = "$500.12"
+                balance = BigDecimal.fromDouble(500.12)
             ),
             onDismiss = { },
             onEdit = {},

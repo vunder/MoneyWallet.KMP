@@ -137,12 +137,8 @@ fun PreviewBudgetList() {
                     id = Uuid.new(),
                     period = "november 2023",
                     name = "Fun",
-                    percent = 0.48f,
-                    percentText = "48.5%",
                     limit = BigDecimal.fromInt(1000),
-                    limitText = "$1,000.00",
-                    balance = BigDecimal.fromInt(485),
-                    balanceText = "$495.5"
+                    balance = BigDecimal.fromInt(-485)
                 )
             }.toImmutableList(),
             today = LocalDate(2023, 11, 19),

@@ -92,12 +92,8 @@ private fun PreviewBudgetsWidget() {
                         Uuid.random(),
                         "June",
                         "Everyday expenses",
-                        1.27f,
-                        "127%",
                         BigDecimal.fromInt(6000),
-                        "6 000 Kč",
                         BigDecimal.fromInt(-7632),
-                        "-7 632 Kč",
                         periodStart = LocalDateTime(2026, 6, 1, 0, 0),
                         periodEnd = LocalDateTime(2026, 7, 1, 0, 0)
                     ),
@@ -105,12 +101,8 @@ private fun PreviewBudgetsWidget() {
                         Uuid.random(),
                         "June",
                         "Cafe",
-                        0.72f,
-                        "72%",
                         BigDecimal.fromInt(2000),
-                        "2 000 Kč",
                         BigDecimal.fromInt(-1440),
-                        "-1 440 Kč",
                         periodStart = LocalDateTime(2026, 6, 1, 0, 0),
                         periodEnd = LocalDateTime(2026, 7, 1, 0, 0)
                     ),
@@ -118,12 +110,8 @@ private fun PreviewBudgetsWidget() {
                         Uuid.random(),
                         "June",
                         "Entertainment",
-                        0.15f,
-                        "15%",
                         BigDecimal.fromInt(3000),
-                        "3 000 Kč",
                         BigDecimal.fromInt(-450),
-                        "-450 Kč",
                         periodStart = LocalDateTime(2026, 6, 1, 0, 0)
                     )
                 ), activeCount = 7

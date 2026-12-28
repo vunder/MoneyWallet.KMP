@@ -9,7 +9,8 @@ import kotlinx.datetime.daysUntil
 
 /**
  * Budget caption (#87). The stored budget balance is the signed sum of its transactions in the
- * main currency (spending is negative), so remaining = |limit| + balance.
+ * main currency (spending is negative), so remaining = |limit| + balance. For an income budget it is the amount
+ * still to be earned, without an amount per day.
  */
 sealed interface BudgetHint {
     val amount: BigDecimal
@@ -23,10 +24,11 @@ sealed interface BudgetHint {
 
     companion object {
         fun of(limit: BigDecimal, balance: BigDecimal, end: LocalDateTime?, today: LocalDate): BudgetHint {
-            val remaining = limit.abs() + balance
+            val isIncome = BudgetUiModel.isIncome(limit, balance)
+            val remaining = if (isIncome) (limit - balance).coerceAtLeast(BigDecimal.ZERO) else limit.abs() + balance
             val days = end?.let { today.daysUntil(it.date) }?.takeIf { it > 0 }
             if (remaining < BigDecimal.ZERO) return Overspent(remaining.abs(), days)
-            val perDay = if (days != null && remaining > BigDecimal.ZERO)
+            val perDay = if (days != null && remaining > BigDecimal.ZERO && (limit <= BigDecimal.ZERO || balance < BigDecimal.ZERO))
                 remaining.divide(BigDecimal.fromInt(days), DecimalMode(34, RoundingMode.FLOOR, 0))
                     .takeIf { it > BigDecimal.ZERO }
             else null
