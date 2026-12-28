@@ -19,8 +19,8 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.dao.pojo.ReceiverWithLevel
-import ru.alexeystarchikov.moneywallet.dao.pojo.withParents
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -68,7 +68,7 @@ class ReceiversViewModel(
                     database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
                 }
             ) { structured, matches ->
-                structured.withParents(matches.map { it.id })
+                ParentTree(structured, { it.id }, { it.parentId }).withAncestors(matches.map { it.id })
             }
         }
         .map { it.toUiModels() }
@@ -153,7 +153,7 @@ class ReceiversViewModel(
             lateinit var receiver: Receiver
             database.runInTransaction {
                 val source = database.receiverDao.get(id)
-                val newParentId = if (isInBranch(parentId, id)) source?.parentId else parentId
+                val newParentId = if (parentId != null && isInBranch(parentId, id)) source?.parentId else parentId
                 receiver = Receiver(id, name, newParentId?.let { database.receiverDao.get(it) }, description.ifBlank { null })
                 receiver.userId = source?.userId
                 database.receiverDao.update(receiver)
@@ -184,15 +184,8 @@ class ReceiversViewModel(
     }
 
     /** Whether [receiverId] is [branchId] or one of its descendants */
-    private suspend fun isInBranch(receiverId: Uuid?, branchId: Uuid): Boolean {
-        val visited = mutableSetOf<Uuid>()
-        var current = receiverId
-        while (current != null && visited.add(current)) {
-            if (current == branchId) return true
-            current = database.receiverDao.get(current)?.parentId
-        }
-        return false
-    }
+    private suspend fun isInBranch(receiverId: Uuid, branchId: Uuid): Boolean =
+        ParentTree(database.receiverDao.all(), { it.id }, { it.parentId }).isInBranch(receiverId, branchId)
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }
 

@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -146,17 +147,8 @@ class ProjectsViewModel(
         projects: List<ProjectWithLevel>,
         ids: Set<Uuid>
     ): List<ProjectWithLevel> {
-        val result = mutableListOf<ProjectWithLevel>()
-        for (match in projects.filter { it.id in ids }) {
-            result.add(match)
-            var parentId = match.parentId
-            while (parentId != null) {
-                val p = projects.find { it.id == parentId }
-                p?.let { result.add(it) }
-                parentId = p?.parentId
-            }
-        }
-        return result.distinctBy { it.id }.sortedBy { it.fullName }
+        return ParentTree(projects, { it.id }, { it.parentId }).withAncestors(ids)
+            .sortedBy { it.fullName }
     }
 
     val uiState = combine(

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
-import androidx.collection.mutableObjectListOf
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +39,7 @@ import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import kotlin.uuid.Uuid
 
 @Composable
@@ -61,23 +61,14 @@ fun ProjectsSelectDialog(
         )
     }
 
+    val tree = remember(projects) { ParentTree(projects, { it.id }, { it.parentId }) }
     var searchText by remember { mutableStateOf("") }
     val filteredProjects = remember(projects, searchText) {
         if (searchText.isBlank())
             projects
         else {
             val directMatches = projects.filter { it.name.contains(searchText, true) }
-            val result = mutableListOf<ProjectWithLevel>()
-            for (match in directMatches) {
-                result.add(match)
-                var parentId = match.parentId
-                while (parentId != null) {
-                    val p = projects.find { it.id == parentId }
-                    p?.let { result.add(it) }
-                    parentId = p?.parentId
-                }
-            }
-            result.distinctBy { it.id }.sortedBy { it.fullName }
+            tree.withAncestors(directMatches.map { it.id }).sortedBy { it.fullName }
         }
     }
 
@@ -157,11 +148,11 @@ fun ProjectsSelectDialog(
                                 .selectable(
                                     selected = selectedItems.contains(item.id),
                                     onClick = {
-                                        val children = getChildrenIds(projects, item.id)
+                                        val branch = tree.branchIds(item.id)
                                         if (selectedItems.contains(item.id))
-                                            selectedItems.removeAll(children)
+                                            selectedItems.removeAll(branch)
                                         else
-                                            selectedItems.addAll(children)
+                                            selectedItems.addAll(branch)
                                     },
                                     role = Role.Checkbox
                                 )
@@ -206,22 +197,4 @@ fun ProjectsSelectDialog(
             }
         }
     )
-}
-
-private fun getChildrenIds(
-    items: List<ProjectWithLevel>,
-    parentId: Uuid
-): List<Uuid> {
-    val queue = mutableObjectListOf(parentId)
-    val result = mutableListOf(parentId)
-    while (queue.isNotEmpty()) {
-        val id = queue[0]
-        queue.removeAt(0)
-        val children = items.filter { it.parentId == id }
-        children.map { it.id }.let { ids ->
-            queue.addAll(ids)
-            result.addAll(ids)
-        }
-    }
-    return result
 }

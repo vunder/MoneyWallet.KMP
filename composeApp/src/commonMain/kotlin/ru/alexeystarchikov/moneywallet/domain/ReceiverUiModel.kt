@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import ru.alexeystarchikov.moneywallet.helpers.ParentTree
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -38,16 +39,10 @@ interface ReceiverUiModel {
 val ReceiverUiModel.treeLevel: Int
     get() = (this as? ReceiverUiModel.SimpleReceiverUiModel)?.level ?: 0
 
-/**
- * Receivers that can be a parent of the receiver [id]: everything except itself and its descendants.
- * Expects the tree order, where children go after their parent.
- */
+/** Receivers that can be a parent of the receiver [id]: everything except itself and its descendants */
 fun List<ReceiverUiModel>.possibleParentsOf(id: Uuid?): List<ReceiverUiModel.SimpleReceiverUiModel> {
     val receivers = filterIsInstance<ReceiverUiModel.SimpleReceiverUiModel>()
     if (id == null) return receivers
-    val excluded = mutableSetOf(id)
-    return receivers.filter {
-        if (it.parentId in excluded) excluded.add(it.id)
-        it.id !in excluded
-    }
+    val branch = ParentTree(receivers, { it.id }, { it.parentId }).branchIds(id)
+    return receivers.filter { it.id !in branch }
 }
