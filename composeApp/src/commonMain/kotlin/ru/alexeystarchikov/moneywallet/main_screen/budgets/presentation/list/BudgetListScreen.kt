@@ -36,14 +36,16 @@ fun BudgetListScreen(
     viewModel: BudgetsViewModel,
     onDetails: (Uuid) -> Unit,
     onEdit: (Uuid) -> Unit,
-    /** Own FAB for the standalone budgets route; null inside the main tabs (navigation suite FAB). */
-    onAdd: (() -> Unit)? = null,
+    onAdd: () -> Unit,
+    /** Own FAB for the standalone budgets route; the main tabs have the navigation suite FAB */
+    showAddFab: Boolean = false,
     onDelete: (Uuid, String) -> Unit,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit
 ) {
     val budgets by viewModel.budgets.collectAsState()
     val completedBudgets by viewModel.completedBudgets.collectAsState()
+    val hasNoBudgets by viewModel.hasNoBudgets.collectAsState()
     val format by viewModel.amountFormat.collectAsState()
     var today by remember { mutableStateOf(currentLocalDateTime().date) }
     // ON_START, not first composition: the app may be resumed on another day without recomposing
@@ -81,7 +83,7 @@ fun BudgetListScreen(
 
     Scaffold(
         floatingActionButton = {
-            if (onAdd != null) {
+            if (showAddFab) {
                 FloatingActionButton(onClick = onAdd) {
                     Icon(
                         painterResource(Res.drawable.baseline_add_24),
@@ -93,17 +95,20 @@ fun BudgetListScreen(
     ) { innerPaddings ->
         var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
-        BudgetsList(
-            modifier = Modifier
-//                .padding(innerPaddings)
-                .fillMaxSize(),
-            budgets,
-            today = today,
-            format = format,
-            onItemClick = { onDetails(it.id) },
-            onItemLongClick = { contextMenuBudget = it },
-            completedBudgets = completedBudgets
-        )
+        if (hasNoBudgets)
+            BudgetsEmptyState(onAdd = onAdd, modifier = Modifier.fillMaxSize())
+        else
+            BudgetsList(
+                modifier = Modifier
+//                    .padding(innerPaddings)
+                    .fillMaxSize(),
+                budgets,
+                today = today,
+                format = format,
+                onItemClick = { onDetails(it.id) },
+                onItemLongClick = { contextMenuBudget = it },
+                completedBudgets = completedBudgets
+            )
 
         if (contextMenuBudget != null) {
             BottomSheet(

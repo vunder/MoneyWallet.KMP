@@ -155,6 +155,11 @@ class BudgetsViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
+    /** True only once budgets are loaded and there are none, so the empty state doesn't flash on start */
+    val hasNoBudgets = _budgetsFlow
+        .map { it.isEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+
     /** Formats amounts in the main currency */
     val amountFormat: StateFlow<(BigDecimal) -> String> = combine(
         database.currencyRepo.mainCurrency,

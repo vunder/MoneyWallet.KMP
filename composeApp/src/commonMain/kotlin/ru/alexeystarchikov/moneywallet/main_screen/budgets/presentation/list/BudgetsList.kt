@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import moneywallet.composeapp.generated.resources.Res
@@ -51,6 +54,19 @@ import kotlin.uuid.Uuid
 /** FAB (56 dp) with margins, so the last card can be scrolled above it */
 private val FabClearance = 88.dp
 
+private val MinColumnWidth = 320.dp
+
+/** Two columns when both fit into the list itself, whatever the window width is: details may be open next to it */
+private object BudgetColumns : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val columnWidth = (availableSize - spacing) / 2
+        return if (columnWidth >= MinColumnWidth.roundToPx())
+            listOf(columnWidth, availableSize - spacing - columnWidth)
+        else
+            listOf(availableSize)
+    }
+}
+
 @Composable
 fun BudgetsList(
     modifier: Modifier,
@@ -64,21 +80,20 @@ fun BudgetsList(
     var isCompletedExpanded by rememberSaveable { mutableStateOf(false) }
     val groups = remember(budgets) { BudgetGroup.groupBudgets(budgets) }
     val firstWithToday = remember(groups, today) { firstBudgetWithToday(groups.flatMap { it.second }, today) }
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = BudgetColumns,
         modifier = modifier,
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FabClearance),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (budgets.isEmpty() && completedBudgets.isEmpty())
-            item { NoBudgetsText() }
-
         groups.forEach { (group, groupBudgets) ->
-            item(key = "group-$group") { GroupHeader(group, Modifier.animateItem()) }
+            item(key = "group-$group", span = { GridItemSpan(maxLineSpan) }) { GroupHeader(group, Modifier.animateItem()) }
             budgetItems(groupBudgets, today, format, firstWithToday, onItemClick, onItemLongClick)
         }
 
         if (completedBudgets.isNotEmpty()) {
-            item(key = "completed-header") {
+            item(key = "completed-header", span = { GridItemSpan(maxLineSpan) }) {
                 CompletedHeader(
                     count = completedBudgets.size,
                     isExpanded = isCompletedExpanded,
@@ -92,7 +107,7 @@ fun BudgetsList(
     }
 }
 
-private fun LazyListScope.budgetItems(
+private fun LazyGridScope.budgetItems(
     budgets: List<BudgetUiModel>,
     today: LocalDate,
     format: (BigDecimal) -> String,

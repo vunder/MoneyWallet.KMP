@@ -1,7 +1,7 @@
-Rozpočty: zbývající částka, barvy stavu, značka „dnes“, skupiny podle období
+Rozpočty: zbývající částka, barvy stavu, značka „dnes“, skupiny podle období, dva sloupce na široké obrazovce
 Týdenní rozpočty nyní platí přesně ve zvolené dny
-Týden začínající nedělí: týdenní reporty a plánované transakce nyní používají správný týden
+Týden začínající nedělí: reporty a plánované transakce používají správný týden
 Filtry přehledů a rozpočtů: příjemci se zobrazují jako strom
-Přehled příjemců: součty podle nadřazených, nebo celý strom s vlastními a celkovými částkami
+Přehled příjemců: součty podle nadřazených, nebo celý strom
 Plánované transakce: „druhé úterý“ je nyní vždy druhé úterý v měsíci
 Okno aktualizace databáze už nezůstává viset
