@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -168,6 +169,14 @@ class BudgetsViewModel(
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    /** Formats amounts in the main currency */
+    val amountFormat: StateFlow<(BigDecimal) -> String> = combine(
+        database.currencyRepo.mainCurrency,
+        transactionPreferences.preserveDecimalsFlow
+    ) { currency, preserveDecimals ->
+        { value: BigDecimal -> value.formatWith(platform, currency, preserveDecimals) }
+    }.stateIn(viewModelScope, SharingStarted.Lazily) { it.toPlainString() }
 
     fun delete(budgetId: Uuid, onDelete: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {

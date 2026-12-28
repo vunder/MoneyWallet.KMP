@@ -20,6 +20,7 @@ import moneywallet.composeapp.generated.resources.baseline_add_24
 import moneywallet.composeapp.generated.resources.budget_add
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
@@ -40,6 +41,7 @@ fun BudgetListScreen(
 ) {
     val budgets by viewModel.budgets.collectAsState()
     val completedBudgets by viewModel.completedBudgets.collectAsState()
+    val format by viewModel.amountFormat.collectAsState()
     var isReordering by remember { mutableStateOf(false) }
 
     additionalActions[3] = {
@@ -83,6 +85,8 @@ fun BudgetListScreen(
 //                .padding(innerPaddings)
                 .fillMaxSize(),
             budgets,
+            today = currentLocalDateTime().date,
+            format = format,
             onItemClick = { onDetails(it.id) },
             onItemLongClick = { contextMenuBudget = it },
             completedBudgets = completedBudgets

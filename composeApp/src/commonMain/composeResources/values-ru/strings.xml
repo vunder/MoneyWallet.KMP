@@ -825,7 +825,6 @@
     <string name="dashboard_overdue_total">просрочено: %1$s</string>
     <string name="dashboard_missed_times">пропущено %1$d раз</string>
     <string name="dashboard_budget_left">Осталось %1$s</string>
-    <string name="dashboard_budget_left_days">Осталось %1$s · %2$s</string>
     <string name="dashboard_budget_per_day">можно тратить %1$s/день</string>
     <string name="dashboard_budget_overspent">Перерасход %1$s</string>
     <plurals name="dashboard_days">

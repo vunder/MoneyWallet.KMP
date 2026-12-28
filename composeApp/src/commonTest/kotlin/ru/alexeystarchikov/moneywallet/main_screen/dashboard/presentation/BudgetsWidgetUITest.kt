@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.test.Test
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dashboard_budget_left
-import moneywallet.composeapp.generated.resources.dashboard_budget_left_days
 import moneywallet.composeapp.generated.resources.dashboard_budget_overspent
 import moneywallet.composeapp.generated.resources.dashboard_budget_per_day
 import moneywallet.composeapp.generated.resources.dashboard_days
@@ -36,10 +35,12 @@ class BudgetsWidgetUITest {
         val expected = mutableListOf<String>()
         setContent {
             expected.clear()
-            expected += stringResource(Res.string.dashboard_budget_left_days, "560", pluralStringResource(Res.plurals.dashboard_days, 23, 23))
+            expected += stringResource(Res.string.dashboard_budget_left, "560")
             expected += stringResource(Res.string.dashboard_budget_overspent, "1632")
             expected += stringResource(Res.string.dashboard_budget_left, "90")
-            expected += stringResource(Res.string.dashboard_budget_per_day, "24")
+            val days = pluralStringResource(Res.plurals.dashboard_days, 23, 23)
+            expected += "$days · ${stringResource(Res.string.dashboard_budget_per_day, "24")}"
+            expected += days
             BudgetsWidget(
                 budgets = DashboardBudgets(
                     persistentListOf(budget(2000, -1440), budget(6000, -7632), budget(100, -10, end = null)),
@@ -52,10 +53,12 @@ class BudgetsWidgetUITest {
             )
         }
         onAllNodesWithTag("dashboard-budgets-all").assertCountEquals(0)
-        val captions = onAllNodesWithTag("dashboard-budget-caption", useUnmergedTree = true)
+        val captions = onAllNodesWithTag("budget-caption", useUnmergedTree = true)
         (0..2).forEach { captions[it].assertTextEquals(expected[it]) }
-        onAllNodesWithTag("dashboard-budget-per-day", useUnmergedTree = true).assertCountEquals(1)
-        onAllNodesWithTag("dashboard-budget-per-day", useUnmergedTree = true)[0].assertTextEquals(expected[3])
+        val days = onAllNodesWithTag("budget-days", useUnmergedTree = true)
+        days.assertCountEquals(2)
+        days[0].assertTextEquals(expected[3])
+        days[1].assertTextEquals(expected[4])
     }
 
     @Test
