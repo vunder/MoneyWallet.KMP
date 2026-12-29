@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -115,6 +116,11 @@ class DashboardViewModel(
     }
     private var mainCurrency = Currency.UNKNOWN
     private var preserveDecimals = true
+
+    private val _today = MutableStateFlow(timeService.getLocalDate())
+
+    /** The day the dashboard is shown for, updated by [triggerDate] */
+    val today = _today.asStateFlow()
 
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate =
@@ -411,7 +417,11 @@ class DashboardViewModel(
         viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }
     }
 
-    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
+    fun triggerDate() {
+        val today = timeService.getLocalDate()
+        _today.value = today
+        savedStateHandle["Date"] = dateFormat.format(today)
+    }
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         Log.d("DashboardViewModel", "updateValues $forceUpdate")

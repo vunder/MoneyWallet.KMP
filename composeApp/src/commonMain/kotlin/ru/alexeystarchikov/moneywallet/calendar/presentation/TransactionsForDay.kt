@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
@@ -18,6 +19,7 @@ import kotlin.uuid.Uuid
 fun TransactionsForDay(
     modifier: Modifier = Modifier,
     collection: State<TransactionsCollection>,
+    today: LocalDate,
     onEditTransaction: (Uuid) -> Unit,
     onEditScheduledTransaction: (Uuid) -> Unit
 ) {
@@ -41,6 +43,7 @@ fun TransactionsForDay(
         ) {
             ScheduledTransactionListItem(
                 item = it,
+                today = today,
                 onClick = { onEditScheduledTransaction(it.id) }
             )
         }

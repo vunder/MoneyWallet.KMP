@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.now
 import com.kizitonwose.calendar.core.plusMonths
@@ -60,6 +61,12 @@ fun CalendarScreen(
     var currentDate by rememberSaveable(
         stateSaver = LocalDateSaver
     ) { mutableStateOf(currentLocalDateTime().date) }
+    var today by remember { mutableStateOf(currentLocalDateTime().date) }
+    // ON_START, not first composition: the app may be resumed on another day without recomposing
+    LifecycleStartEffect(Unit) {
+        today = currentLocalDateTime().date
+        onStopOrDispose {}
+    }
 
     if (openAlertDialogState)
         NoAccountsDialog { openAlertDialogState = false }
@@ -115,6 +122,7 @@ fun CalendarScreen(
                 TransactionsForDay(
                     modifier = Modifier.weight(0.5f),
                     collection = collection,
+                    today = today,
                     onEditTransaction = onEditTransaction,
                     onEditScheduledTransaction = onEditScheduledTransaction
                 )
@@ -136,6 +144,7 @@ fun CalendarScreen(
                 TransactionsForDay(
                     modifier = Modifier.fillMaxWidth(),
                     collection = collection,
+                    today = today,
                     onEditTransaction = onEditTransaction,
                     onEditScheduledTransaction = onEditScheduledTransaction
                 )

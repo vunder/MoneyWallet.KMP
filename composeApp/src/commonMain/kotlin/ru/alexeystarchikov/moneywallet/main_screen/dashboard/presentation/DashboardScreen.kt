@@ -30,6 +30,7 @@ fun DashboardScreen(
     onAllBudgets: () -> Unit,
     onOperationClick: (Uuid) -> Unit
 ) {
+    val today by dashboardViewModel.today.collectAsStateWithLifecycle()
     val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
     val nextDays by scheduleViewModel.nextSevenDays.collectAsStateWithLifecycle()
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
@@ -47,6 +48,7 @@ fun DashboardScreen(
         format = remember { dashboardViewModel::format },
         nextDays = nextDays,
         budgets = budgets,
+        today = today,
         onDashboardTransactions = onDashboardTransactions,
         period = period,
         onPeriodChange = dashboardViewModel::setPeriod,

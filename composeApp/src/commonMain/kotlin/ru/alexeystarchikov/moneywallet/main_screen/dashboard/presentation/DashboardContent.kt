@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.foundation.BorderStroke
@@ -42,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
@@ -89,6 +89,7 @@ fun DashboardContent(
     format: (BigDecimal) -> String,
     nextDays: NextSevenDaysUiState,
     budgets: ImmutableList<BudgetUiModel>,
+    today: LocalDate,
     onDashboardTransactions: (KpiDrillDown) -> Unit,
     period: DashboardPeriod = DashboardPeriod.Default,
     onPeriodChange: (DashboardPeriod) -> Unit = {},
@@ -294,16 +295,13 @@ fun DashboardContent(
                                     onClick = onScheduleClick,
                                     onLongClick = { contextMenuSchedule = it }
                                 )
-                                DashboardWidget.BUDGETS -> {
-                                    val today = remember(budgets) { currentLocalDateTime().date }
-                                    BudgetsWidget(
-                                        budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
-                                        today = today,
-                                        format = format,
-                                        onClick = onBudgetClick,
-                                        onAllBudgets = onAllBudgets
-                                    )
-                                }
+                                DashboardWidget.BUDGETS -> BudgetsWidget(
+                                    budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
+                                    today = today,
+                                    format = format,
+                                    onClick = onBudgetClick,
+                                    onAllBudgets = onAllBudgets
+                                )
                                 DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
@@ -389,6 +387,7 @@ private fun PreviewDashboardScreen() {
                     percent = .12f
                 )
             ),
+            today = LocalDate(2026, 6, 8),
             onDashboardTransactions = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},

@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
@@ -47,9 +51,13 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
+val ScheduleStripeColorKey = SemanticsPropertyKey<Color>("ScheduleStripeColor")
+var SemanticsPropertyReceiver.scheduleStripeColor: Color by ScheduleStripeColorKey
+
 @Composable
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
+    today: LocalDate,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit = {}
@@ -57,19 +65,12 @@ fun ScheduledTransactionListItem(
     val calendar = remember(item.date.value) {
         item.date.value.date
     }
-    val highLightCalendar = remember {
-        currentLocalDateTime().date
-    }
-    val highLightCalendar2 = remember(highLightCalendar) {
-        highLightCalendar.plus(2, DateTimeUnit.DAY)
-    }
-
-    val highlightColor = remember(calendar, highLightCalendar) {
-        if (calendar < highLightCalendar)
+    val highlightColor = remember(calendar, today) {
+        if (calendar < today)
             customColors.amountNegativeColor
-        else if (calendar == highLightCalendar)
+        else if (calendar == today)
             customColors.todayColor
-        else if (calendar <= highLightCalendar2)
+        else if (calendar <= today.plus(2, DateTimeUnit.DAY))
             customColors.amountPositiveColor
         else
             Color.Transparent
@@ -80,6 +81,7 @@ fun ScheduledTransactionListItem(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { scheduleStripeColor = highlightColor }
             .padding(vertical = 10.dp)
             .then(modifier)
             .drawBehind {
@@ -257,6 +259,7 @@ fun PreviewScheduledIncome() {
             categoryName = "Salary",
             projectName = "Work"
         ),
+        today = currentLocalDateTime().date,
         onClick = {},
         onLongClick = {}
     )
@@ -280,6 +283,7 @@ fun PreviewScheduledExpense() {
             categoryName = "Clothes",
             projectName = "Wife",
         ),
+        today = currentLocalDateTime().date,
         onClick = {}
     )
 }
@@ -306,6 +310,7 @@ fun PreviewScheduledTransfer() {
             type = ScheduleType.Once,
             tags = listOf("tag1", "Some other tag")
         ),
+        today = currentLocalDateTime().date,
         onClick = {}
     )
 }
