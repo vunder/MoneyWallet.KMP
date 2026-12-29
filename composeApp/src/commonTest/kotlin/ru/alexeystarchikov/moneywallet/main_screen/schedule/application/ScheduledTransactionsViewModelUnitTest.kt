@@ -101,7 +101,9 @@ class ScheduledTransactionsViewModelUnitTest {
             every { dateFormatFlow } returns flowOf("dd.MM")
         }
 
-        timeServiceMock = mock()
+        timeServiceMock = mock {
+            every { getLocalDate() } returns LocalDate(2025, 3, 25)
+        }
         platformMock = mock {
             every { firstDayOfWeek } returns 1
             every { formatNumber(any(), any()) } returns ""

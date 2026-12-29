@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -75,6 +76,12 @@ class ScheduledTransactionsViewModel(
 ) : ViewModel() {
     private val _notificationsFlow = MutableStateFlow(0)
     private var _needAskScheduleExecution = true
+    private val _today = MutableStateFlow(timeService.getLocalDate())
+
+    /**
+     * The day the schedules are shown for, updated by [refresh]
+     */
+    val today = _today.asStateFlow()
 
     /**
      * Plain list of scheduled transactions
@@ -239,6 +246,14 @@ class ScheduledTransactionsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+
+    /**
+     * Regroups schedules for the current day: the app may be resumed on another one
+     */
+    fun refresh() {
+        _today.value = timeService.getLocalDate()
+        _notificationsFlow.update { it + 1 }
+    }
 
     fun needAskScheduleExecution() = _needAskScheduleExecution
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
@@ -75,6 +76,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
+    today: LocalDate,
     onEditSchedule: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onDuplicateSchedule: (Uuid) -> Unit,
@@ -321,6 +323,7 @@ fun ScheduleContent(
                     ScheduledTransactionListItem(
                         modifier = Modifier.animateItem().padding(horizontal = 8.dp),
                         item = it,
+                        today = today,
                         onClick = clickHandler,
                         onLongClick = longClickHandler
                     )
@@ -336,6 +339,7 @@ private fun PreviewScheduleContentScreen() {
     AppTheme {
         ScheduleContent(
             schedules = persistentListOf(),
+            today = LocalDate(2026, 6, 8),
             onEditSchedule = {},
             onEditAndExecuteSchedule = {},
             onDuplicateSchedule = {},

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
@@ -50,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 @Composable
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
+    today: LocalDate,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: () -> Unit = {}
@@ -57,19 +59,12 @@ fun ScheduledTransactionListItem(
     val calendar = remember(item.date.value) {
         item.date.value.date
     }
-    val highLightCalendar = remember {
-        currentLocalDateTime().date
-    }
-    val highLightCalendar2 = remember(highLightCalendar) {
-        highLightCalendar.plus(2, DateTimeUnit.DAY)
-    }
-
-    val highlightColor = remember(calendar, highLightCalendar) {
-        if (calendar < highLightCalendar)
+    val highlightColor = remember(calendar, today) {
+        if (calendar < today)
             customColors.amountNegativeColor
-        else if (calendar == highLightCalendar)
+        else if (calendar == today)
             customColors.todayColor
-        else if (calendar <= highLightCalendar2)
+        else if (calendar <= today.plus(2, DateTimeUnit.DAY))
             customColors.amountPositiveColor
         else
             Color.Transparent
@@ -257,6 +252,7 @@ fun PreviewScheduledIncome() {
             categoryName = "Salary",
             projectName = "Work"
         ),
+        today = currentLocalDateTime().date,
         onClick = {},
         onLongClick = {}
     )
@@ -280,6 +276,7 @@ fun PreviewScheduledExpense() {
             categoryName = "Clothes",
             projectName = "Wife",
         ),
+        today = currentLocalDateTime().date,
         onClick = {}
     )
 }
@@ -306,6 +303,7 @@ fun PreviewScheduledTransfer() {
             type = ScheduleType.Once,
             tags = listOf("tag1", "Some other tag")
         ),
+        today = currentLocalDateTime().date,
         onClick = {}
     )
 }

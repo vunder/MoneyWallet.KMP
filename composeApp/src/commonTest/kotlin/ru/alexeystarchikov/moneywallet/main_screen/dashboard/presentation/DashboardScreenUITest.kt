@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -19,6 +23,10 @@ import dev.mokkery.mock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dashboard_days
+import org.jetbrains.compose.resources.pluralStringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -37,11 +45,14 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
@@ -76,10 +87,52 @@ class DashboardScreenUITest {
         assertEquals("22.06.2026", savedState.get<String>("Date"))
     }
 
+    @Test
+    fun returningToForegroundOnNextDayUpdatesBudgetsWidgetWhenBudgetsAreUnchanged() = runComposeUiTest {
+        var today = LocalDate(2098, 12, 28)
+        val owner = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this)
+        }
+        owner.lifecycle.currentState = Lifecycle.State.RESUMED
+        // The period also covers the real date: BudgetsViewModel reads the system clock
+        val budget = Budget(
+            id = Uuid.random(),
+            name = "Trip",
+            type = BudgetType.OneTime,
+            limit = BigDecimal.fromInt(-100),
+            balance = BigDecimal.ZERO,
+            lastUpdate = currentLocalDateTime(),
+            periodStart = LocalDateTime(2020, 1, 1, 0, 0),
+            periodEnd = LocalDateTime(2098, 12, 31, 0, 0)
+        )
+        var threeDays = ""
+        var twoDays = ""
+        setDashboard(
+            today = { today },
+            savedStateHandle = SavedStateHandle(),
+            lifecycleOwner = owner,
+            budgets = listOf(budget)
+        ) {
+            threeDays = pluralStringResource(Res.plurals.dashboard_days, 3, 3)
+            twoDays = pluralStringResource(Res.plurals.dashboard_days, 2, 2)
+        }
+        waitForIdle()
+        onNodeWithTag("budget-days", useUnmergedTree = true).assertTextContains(threeDays, substring = true)
+
+        runOnIdle { owner.lifecycle.currentState = Lifecycle.State.CREATED }
+        today = LocalDate(2098, 12, 29)
+        runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        waitForIdle()
+
+        onNodeWithTag("budget-days", useUnmergedTree = true).assertTextContains(twoDays, substring = true)
+    }
+
     private fun ComposeUiTest.setDashboard(
         today: () -> LocalDate,
         savedStateHandle: SavedStateHandle,
         lifecycleOwner: LifecycleOwner? = null,
+        budgets: List<Budget> = emptyList(),
+        readStrings: @Composable () -> Unit = {},
     ) {
         val currency = Currency(id = Uuid.random(), name = "US Dollar", isoCode = "USD", isMain = true)
         val accountDaoMock = mock<AccountDao>(MockMode.autofill) {
@@ -92,7 +145,7 @@ class DashboardScreenUITest {
             every { latestRates() } returns flowOf(emptyList())
         }
         val budgetDaoMock = mock<BudgetDao> {
-            every { allObservable } returns flowOf(emptyList())
+            every { allObservable } returns flowOf(budgets)
         }
         val currencyRepoMock = mock<CurrencyRepository> {
             every { mainCurrency } returns MutableStateFlow(currency)
@@ -168,6 +221,7 @@ class DashboardScreenUITest {
         )
 
         setContent {
+            readStrings()
             CompositionLocalProvider(
                 LocalSnackbarHostState provides SnackbarHostState(),
                 LocalLifecycleOwner provides (lifecycleOwner ?: LocalLifecycleOwner.current)

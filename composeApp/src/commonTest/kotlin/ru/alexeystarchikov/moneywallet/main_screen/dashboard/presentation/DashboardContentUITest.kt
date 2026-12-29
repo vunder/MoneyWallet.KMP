@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ class DashboardContentUITest {
     fun rendersWithoutCrashWhenNoSchedulesAndBudgetsExist() = runComposeUiTest {
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -70,6 +72,7 @@ class DashboardContentUITest {
     fun `should display lists when have items to show`() = runComposeUiTest {
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState(upcoming = persistentListOf(NextDaysRow(ScheduleUiModel.EMPTY.copy(id = Uuid.random()), isNearest = true))),
@@ -94,6 +97,7 @@ class DashboardContentUITest {
     fun `shows placeholders for widgets not built yet`() = runComposeUiTest {
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -124,6 +128,7 @@ class DashboardContentUITest {
         var all = 0
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -158,6 +163,7 @@ class DashboardContentUITest {
         val cross = DashboardOperationUiModel(Uuid.random(), "Cash → Euro", null, AccountBalance(BigDecimal.fromInt(-2500), "-2500 Kc"), "100 EUR", isTransfer = true)
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -190,6 +196,7 @@ class DashboardContentUITest {
         var drillDown: KpiDrillDown? = null
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -214,6 +221,7 @@ class DashboardContentUITest {
     fun `categories pie shows legend with shares and other`() = runComposeUiTest {
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
@@ -249,6 +257,7 @@ class DashboardContentUITest {
         onModeChange: (DashboardChartMode) -> Unit = {}
     ) = setContent {
         DashboardContent(
+            today = currentLocalDateTime().date,
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             format = { it.toPlainString() },
             nextDays = NextSevenDaysUiState.Empty,
@@ -371,6 +380,7 @@ class DashboardContentUITest {
         var all = 0
         setContent {
             DashboardContent(
+                today = currentLocalDateTime().date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
                 nextDays = NextSevenDaysUiState.Empty,
