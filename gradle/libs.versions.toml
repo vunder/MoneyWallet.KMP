@@ -182,7 +182,6 @@ room-paging = { module = "androidx.room3:room3-paging", version.ref = "room" }
 room-testing = { module = "androidx.room3:room3-testing", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
-#rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
 rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup-runtime" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
@@ -194,11 +193,8 @@ koin-core-coroutines = { module = "io.insert-koin:koin-core-coroutines", version
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
 koin-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koin" }
-koin-navigation = { module = "io.insert-koin:koin-androidx-navigation", version.ref = "koin" }
-#koin-startup = { module = "io.insert-koin", name = "koin-androidx-startup", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
-koin-compose-viewmodel-navigation = { module = "io.insert-koin:koin-compose-viewmodel-navigation", version.ref = "koin" }
 
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
