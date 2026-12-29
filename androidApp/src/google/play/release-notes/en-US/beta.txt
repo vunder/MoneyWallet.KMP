@@ -1,8 +1,7 @@
 Budgets: amount left, status colors, "today" mark, groups by period, two columns on wide screens
 Weekly budgets now cover exactly the days you choose
-Weeks starting on Sunday: correct week in reports and schedules
-Schedules and budgets update when the app is reopened on another day
-Report and budget filters: receivers as a tree
-Receivers report: totals by parent, or the full tree
-Schedules: "Second Tuesday" is always the second Tuesday of a month
+Weeks starting on Sunday: reports and scheduled transactions use the correct week
+Report and budget filters: receivers are shown as a tree
+Receivers report: totals by parent, or the full tree with own and total amounts
+Scheduled transactions: "Second Tuesday" is always the second Tuesday of a month
 The "Database update" popup no longer gets stuck
