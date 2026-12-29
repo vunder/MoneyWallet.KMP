@@ -2,11 +2,9 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.Lifecycle
@@ -43,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduleStripeColorKey
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customLightColors
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
@@ -88,12 +87,8 @@ class ScheduleScreenUITest {
         waitForIdle()
     }
 
-    /** The stripe starts after the 8.dp padding of the row and is 10.dp wide */
-    private fun ComposeUiTest.stripeColor(): Color {
-        val pixels = onNodeWithText("Rent", substring = true).captureToImage().toPixelMap()
-        val x = ((8 + 2) * density.density).toInt()
-        return pixels[x, pixels.height / 2]
-    }
+    private fun ComposeUiTest.stripeColor(): Color =
+        onNodeWithText("Rent", substring = true).fetchSemanticsNode().config[ScheduleStripeColorKey]
 
     private fun ComposeUiTest.setSchedules(dueOn: LocalDateTime) {
         owner.lifecycle.currentState = Lifecycle.State.RESUMED
