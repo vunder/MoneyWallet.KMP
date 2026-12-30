@@ -6,6 +6,10 @@
         <domain includeSubdomains="true">money-wallet.net</domain>
         <domain includeSubdomains="true">my.microsoftpersonalcontent.com</domain>
         <domain includeSubdomains="true">irkkt-mobile.nalog.ru</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/globalsign_r46" />
+        </trust-anchors>
     </domain-config>
     <base-config cleartextTrafficPermitted="false" />
 </network-security-config>
