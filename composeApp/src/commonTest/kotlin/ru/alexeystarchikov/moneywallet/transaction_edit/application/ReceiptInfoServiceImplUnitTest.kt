@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -14,20 +18,29 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_value
 import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_yet
 import moneywallet.composeapp.generated.resources.receipt_no_data_message
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.Receipt
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-@OptIn(ExperimentalSerializationApi::class)
 class ReceiptInfoServiceImplUnitTest {
+    private lateinit var crashLoggerMock: CrashLogger
+
+    @BeforeTest
+    fun setup() {
+        crashLoggerMock = mock {
+            every { logError(any<Throwable>(), any<String>()) } returns Unit
+        }
+    }
+
     private fun getClient(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): HttpClient =
         HttpClient(MockEngine.invoke(handler)) {
             install(ContentNegotiation) {
@@ -54,7 +67,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.login("", "")
@@ -64,17 +77,18 @@ class ReceiptInfoServiceImplUnitTest {
     }
 
     @Test
-    fun `login should return error when exception`() = runTest {
+    fun `login should log and return error when exception`() = runTest {
         val sut = ReceiptInfoServiceImpl(
             client = getClient { _ ->
                 throw Exception("Some tests error")
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.login("", "")
 
         assertIs<NetworkResult.Error>(result)
+        verify { crashLoggerMock.logError(any<Throwable>(), "ReceiptInfoServiceImpl.login") }
     }
 
     @Test
@@ -87,7 +101,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getTicket("", "")
@@ -106,7 +120,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getTicket("", "")
@@ -116,17 +130,18 @@ class ReceiptInfoServiceImplUnitTest {
     }
 
     @Test
-    fun `getTicket should return error when exception`() = runTest {
+    fun `getTicket should log and return error when exception`() = runTest {
         val sut = ReceiptInfoServiceImpl(
             client = getClient { _ ->
                 throw Exception("error")
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getTicket("", "")
 
         assertIs<NetworkResult.Error>(result)
+        verify { crashLoggerMock.logError(any<Throwable>(), "ReceiptInfoServiceImpl.getTicket") }
     }
 
     @Test
@@ -139,7 +154,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getReceipt("", "")
@@ -158,7 +173,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getReceipt("", "")
@@ -168,17 +183,18 @@ class ReceiptInfoServiceImplUnitTest {
     }
 
     @Test
-    fun `getReceipt should return error when exception`() = runTest {
+    fun `getReceipt should log and return error when exception`() = runTest {
         val sut = ReceiptInfoServiceImpl(
             client = getClient { _ ->
                 throw Exception("foo")
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getReceipt("", "")
 
         assertIs<NetworkResult.Error>(result)
+        verify { crashLoggerMock.logError(any<Throwable>(), "ReceiptInfoServiceImpl.getReceipt") }
     }
 
     @Test
@@ -201,7 +217,7 @@ class ReceiptInfoServiceImplUnitTest {
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
             },
-            crashLogger = mock()
+            crashLogger = crashLoggerMock
         )
 
         val result = sut.getReceipt("", "")
@@ -235,7 +251,7 @@ class ReceiptInfoServiceImplUnitTest {
                         headers = headersOf(HttpHeaders.ContentType, "application/json")
                     )
                 },
-                crashLogger = mock()
+                crashLogger = crashLoggerMock
             )
 
             val result = sut.getReceipt("", "")

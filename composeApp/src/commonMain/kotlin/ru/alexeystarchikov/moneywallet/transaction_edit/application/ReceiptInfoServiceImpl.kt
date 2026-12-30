@@ -55,7 +55,7 @@ class ReceiptInfoServiceImpl(
                 setBody(data)
             }
             if (!response.status.isSuccess()) {
-                crashLogger.logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.login(bad response)")
                 NetworkResult.Error(Throwable(response.bodyAsText()))
             } else {
                 val session = response.body<SessionInfo>()
@@ -66,6 +66,7 @@ class ReceiptInfoServiceImpl(
                     NetworkResult.Success(session.sessionId ?: "")
             }
         } catch (error: Throwable) {
+            crashLogger.logError(error, "ReceiptInfoServiceImpl.login")
             NetworkResult.Error(error)
         }
 
@@ -80,7 +81,7 @@ class ReceiptInfoServiceImpl(
                 setBody(QRInfo(qr))
             }
             if (!response.status.isSuccess()) {
-                crashLogger.logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.getTicket(bad response)")
             }
             val receiptInfo = response.body<ReceiptInfo>()
 
@@ -95,6 +96,7 @@ class ReceiptInfoServiceImpl(
             else
                 NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
+            crashLogger.logError(error, "ReceiptInfoServiceImpl.getTicket")
             NetworkResult.Error(error)
         }
 
@@ -110,7 +112,7 @@ class ReceiptInfoServiceImpl(
                 headers.append("sessionId", sessionId)
             }
             if (!response.status.isSuccess()) {
-                crashLogger.logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.getReceipt(bad response)")
             }
             val root = response.body<RootObject>()
 
@@ -133,6 +135,7 @@ class ReceiptInfoServiceImpl(
                 NetworkResult.Error(messageId = Res.string.receipt_error_no_receipt_value)
             }
         } catch (error: Throwable) {
+            crashLogger.logError(error, "ReceiptInfoServiceImpl.getReceipt")
             NetworkResult.Error(error)
         }
 
