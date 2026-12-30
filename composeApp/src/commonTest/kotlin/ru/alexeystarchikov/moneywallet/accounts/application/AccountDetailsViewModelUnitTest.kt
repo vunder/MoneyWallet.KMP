@@ -246,6 +246,17 @@ class AccountDetailsViewModelUnitTest {
     }
 
     @Test
+    fun `resetFilterAndSearch should clear both filter and search`() {
+        savedStateHandleMock["filter"] = TransactionFilterModeEnum.ExcludeTransfers.name
+        savedStateHandleMock["search"] = "coffee"
+
+        sut.resetFilterAndSearch()
+
+        assertEquals(TransactionFilterModeEnum.None.name, savedStateHandleMock["filter"])
+        assertEquals("", savedStateHandleMock["search"])
+    }
+
+    @Test
     fun `clearSelectedIds should set selected_ids with empty list`() {
         savedStateHandleMock["selected_ids"] = listOf("1", "2")
 
