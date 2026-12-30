@@ -12,7 +12,6 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -214,7 +213,9 @@ class BudgetsViewModelUnitTest {
             transactionPreferenceAccessorMock
         )
 
-        val format = viewModel.amountFormat.drop(1).first()
+        // The default formatter may be conflated away, so wait for a new one instead of counting emissions
+        val initial = viewModel.amountFormat.value
+        val format = viewModel.amountFormat.first { it !== initial }
 
         assertEquals(value.formatWith(platform, currency, false), format(value))
     }
