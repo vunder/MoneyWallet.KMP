@@ -80,6 +80,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
@@ -105,7 +107,7 @@ class AccountDetailsViewModel(
     private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid().asString())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern
-        .debounce(400)
+        .debounce { if (it.isBlank()) Duration.ZERO else 400.milliseconds }
         .map { it.trim() }
         .distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
@@ -353,6 +355,11 @@ class AccountDetailsViewModel(
 
     fun clearFilter() {
         setFilter(TransactionFilterModeEnum.None)
+    }
+
+    fun resetFilterAndSearch() {
+        setSearchPattern("")
+        clearFilter()
     }
 
     fun clearSelectedIds() {

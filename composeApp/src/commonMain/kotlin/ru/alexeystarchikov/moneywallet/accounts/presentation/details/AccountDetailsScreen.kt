@@ -151,7 +151,7 @@ fun AccountDetailsScreen(
             filterPanelData.second
         )
         val actionText = stringResource(Res.string.transactions_filter_hide_total_sum)
-        LaunchedEffect(filterPanelData, searchMode) {
+        LaunchedEffect(filterPanelData) {
             if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
                 snackbarHostState.currentSnackbarData?.dismiss()
             val result = snackbarHostState.showSnackbar(
@@ -159,8 +159,10 @@ fun AccountDetailsScreen(
                 duration = SnackbarDuration.Indefinite,
                 actionLabel = actionText
             )
-            if (result == SnackbarResult.ActionPerformed)
-                viewModel.clearFilter()
+            if (result == SnackbarResult.ActionPerformed) {
+                searchMode = false
+                viewModel.resetFilterAndSearch()
+            }
         }
     } else if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite) {
         snackbarHostState.currentSnackbarData?.dismiss()

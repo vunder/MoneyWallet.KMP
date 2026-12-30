@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
@@ -94,7 +95,7 @@ class TransactionsListViewModel(
     private val _drillDownFlow = savedStateHandle.getStateFlow<String?>("review", null)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern
-        .debounce(400.milliseconds)
+        .debounce { if (it.isBlank()) Duration.ZERO else 400.milliseconds }
         .distinctUntilChanged()
         .map { it.trim() }
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
@@ -295,6 +296,11 @@ class TransactionsListViewModel(
 
     fun clearFilter() {
         setFilter(TransactionFilterModeEnum.None)
+    }
+
+    fun resetFilterAndSearch() {
+        setSearchPattern("")
+        clearFilter()
     }
 
     fun clearSelectedIds() {
