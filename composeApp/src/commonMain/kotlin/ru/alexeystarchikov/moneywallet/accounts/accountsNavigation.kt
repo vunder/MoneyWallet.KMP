@@ -35,7 +35,7 @@ fun EntryProviderScope<NavKey>.accountsNavigation(
     navigator: AppNavigator,
     accountEditGuard: UnsavedChangesGuard
 ) {
-    // On wide windows the editor opens next to the main screen (accounts tab), like account details
+    // On wide windows the editors open next to the main screen (accounts tab), like account details
     entry<AccountRoutes.Edit>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) { route ->
         val viewModel = koinViewModel<AccountEditViewModel>()
         viewModel.setId(route.accountId.toUUID())
@@ -100,13 +100,14 @@ fun EntryProviderScope<NavKey>.accountsNavigation(
         )
     }
 
-    entry<AccountRoutes.EditGroup> { route ->
+    entry<AccountRoutes.EditGroup>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) { route ->
         val viewModel = koinViewModel<AccountGroupEditViewModel>()
         viewModel.setGroupId(route.accountGroupId.toUUID())
 
         val coroutineScope = rememberCoroutineScope()
         AccountGroupEditScreen(
             viewModel = viewModel,
+            unsavedChangesGuard = accountEditGuard,
             onGoBack = {
                 coroutineScope.launch {
                     navigator.popBackStack()

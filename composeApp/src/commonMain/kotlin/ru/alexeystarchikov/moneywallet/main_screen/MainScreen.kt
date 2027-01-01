@@ -127,7 +127,7 @@ fun MainScreen(
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)
     }
-    // On wide windows account details or the account editor is shown next to this screen, with the
+    // On wide windows account details or an editor is shown next to this screen, with the
     // accounts tab (e.g. after opening an account from a widget or rotating to landscape)
     LaunchedEffect(accountDetailsBeside) {
         if (accountDetailsBeside && pagerState.currentPage != 1)
@@ -233,7 +233,14 @@ fun MainScreen(
                     } else {
                         MainFab(
                             text = stringResource(Res.string.main_add_account_group),
-                            onClick = { navigator.navigate(AccountRoutes.EditGroup(emptyGuid())) }
+                            onClick = {
+                                accountEditGuard.runOrAsk({
+                                    navigator.navigate(
+                                        AccountRoutes.EditGroup(emptyGuid()),
+                                        popUpTo = MainRoutes.Main::class
+                                    )
+                                })
+                            }
                         )
                     }
                 }
@@ -419,7 +426,11 @@ fun MainScreen(
                             })
                         },
                         onAccountProjection = { navigator.navigateToAccountProjection(it) },
-                        onAccountGroupEdit = { navigator.navigate(AccountRoutes.EditGroup(it)) }
+                        onAccountGroupEdit = {
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(AccountRoutes.EditGroup(it), popUpTo = MainRoutes.Main::class)
+                            })
+                        }
                     )
 
                     2 -> ScheduleScreen(

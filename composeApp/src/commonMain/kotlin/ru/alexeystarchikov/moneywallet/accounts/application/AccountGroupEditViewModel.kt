@@ -9,9 +9,9 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -47,6 +48,9 @@ class AccountGroupEditViewModel(
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
+
+    /** The group as it is in the database; null for a new one */
+    private val _savedGroup = MutableStateFlow<AccountGroupDetails?>(null)
     private val _accounts = savedStateHandle.getStateFlow<List<String>>("accounts", emptyList())
     private val _currencies =
         database.currencyRepo.observeAll
@@ -69,7 +73,8 @@ class AccountGroupEditViewModel(
             _currencies
         ) { accounts, ids, currencies ->
             ids
-                .map { accounts.first { x -> x.id == it } }
+                // An account may be deleted in the list next to the editor
+                .mapNotNull { accounts.firstOrNull { x -> x.id == it } }
                 .map {
                     accountUiModelFactory.create(
                         it,
@@ -95,6 +100,11 @@ class AccountGroupEditViewModel(
 
     private val _changed = savedStateHandle.getStateFlow("changed", false)
     val changed = _changed
+
+    private val _isDeleted = MutableStateFlow(false)
+
+    /** The open group no longer exists, e.g. it was deleted in the list next to the editor */
+    val isDeleted = _isDeleted.asStateFlow()
 
     fun setGroupId(id: Uuid) {
         _idFlow.update { id }
@@ -155,14 +165,22 @@ class AccountGroupEditViewModel(
             )
         }
         GlobalBus.post(DataChangeNotification("AccountsGroup", group))
-        discardChanges()
+        savedStateHandle["changed"] = false
         onSave()
     }
 
     private fun doChange() = savedStateHandle.set("changed", true)
 
+    /** Goes back to the saved group: the editor may stay open when the same group is picked again */
     fun discardChanges() {
+        showGroup(_savedGroup.value)
         savedStateHandle["changed"] = false
+    }
+
+    private fun showGroup(group: AccountGroupDetails?) {
+        savedStateHandle["name"] = group?.accountsGroup?.name ?: ""
+        savedStateHandle["accounts"] =
+            group?.pairs.orEmpty().sortedBy { it.order }.map { it.accountId.asString() }
     }
 
     init {
@@ -170,11 +188,15 @@ class AccountGroupEditViewModel(
             _idFlow
                 .filter { it.isNotEmpty() }
                 .flatMapLatest { database.accountDao.getGroupDetails(it) }
-                .filterNotNull()
                 .collect { group ->
-                    savedStateHandle["name"] = group.accountsGroup.name
-                    savedStateHandle["accounts"] =
-                        group.pairs.sortedBy { it.order }.map { it.accountId.asString() }
+                    if (group == null) {
+                        _isDeleted.value = _savedGroup.value != null
+                        return@collect
+                    }
+                    _savedGroup.value = group
+                    // Groups may change in the list next to the editor or by sync
+                    if (!_changed.value)
+                        showGroup(group)
                 }
         }
     }

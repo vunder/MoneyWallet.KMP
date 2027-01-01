@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Asks before leaving the account editor with unsaved changes. Shared between the editor (back) and
+ * Asks before leaving the account or group editor with unsaved changes. Shared between the editor (back) and
  * the screens next to it on wide windows (picking another account, leaving the accounts tab).
  */
 class UnsavedChangesGuard {

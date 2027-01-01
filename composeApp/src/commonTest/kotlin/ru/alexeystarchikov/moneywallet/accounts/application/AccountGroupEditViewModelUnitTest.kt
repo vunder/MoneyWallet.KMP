@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -40,6 +41,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -205,6 +207,70 @@ class AccountGroupEditViewModelUnitTest {
             listOf(accountId2.asString(), accountId1.asString()),
             savedStateHandlerMock["accounts"]
         )
+    }
+
+    private fun details(name: String, vararg accountIds: Uuid) = AccountGroupDetails().apply {
+        accountsGroup = AccountsGroup(name = name)
+        pairs = accountIds.mapIndexed { index, id ->
+            AccountGroupPair(accountId = id, accountGroupId = Uuid.random(), order = index)
+        }
+    }
+
+    private suspend fun waitForName(name: String) = withContext(Dispatchers.Default) {
+        withTimeout(5.seconds) { sut.name.first { it == name } }
+    }
+
+    @Test
+    fun `changes of the group in the database should not replace unsaved edits`() = runTest {
+        val accountId = Uuid.random()
+        groupDetailsFlow.emit(details("My group", accountId))
+        sut.setGroupId(Uuid.random())
+        waitForName("My group")
+        sut.setName("Edited")
+
+        groupDetailsFlow.emit(details("From sync"))
+        withContext(Dispatchers.Default) { delay(200) }
+
+        assertEquals("Edited", sut.name.value)
+        assertContentEquals(listOf(accountId.asString()), savedStateHandlerMock["accounts"])
+    }
+
+    @Test
+    fun `discardChanges should restore the saved group`() = runTest {
+        val accountId = Uuid.random()
+        groupDetailsFlow.emit(details("My group", accountId))
+        sut.setGroupId(Uuid.random())
+        waitForName("My group")
+        sut.setName("Edited")
+        sut.deleteAccount(accountId)
+
+        sut.discardChanges()
+
+        assertEquals("My group", sut.name.value)
+        assertContentEquals(listOf(accountId.asString()), savedStateHandlerMock["accounts"])
+    }
+
+    @Test
+    fun `discardChanges should clear a new group`() {
+        sut.setName("Edited")
+        sut.addAccount(Uuid.random())
+
+        sut.discardChanges()
+
+        assertEquals("", sut.name.value)
+        assertContentEquals(emptyList<String>(), savedStateHandlerMock["accounts"])
+    }
+
+    @Test
+    fun `isDeleted should be set when the open group is deleted`() = runTest {
+        groupDetailsFlow.emit(details("My group"))
+        sut.setGroupId(Uuid.random())
+        waitForName("My group")
+        assertFalse(sut.isDeleted.value)
+
+        groupDetailsFlow.emit(null)
+
+        withContext(Dispatchers.Default) { withTimeout(5.seconds) { sut.isDeleted.first { it } } }
     }
 
     @Test

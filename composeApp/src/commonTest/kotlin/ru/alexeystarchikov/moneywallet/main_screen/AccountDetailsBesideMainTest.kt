@@ -29,6 +29,11 @@ class AccountDetailsBesideMainTest {
     }
 
     @Test
+    fun `group editor right above the main screen is beside it`() {
+        assertTrue(accountDetailsBesideMain(listOf(MainRoutes.Main(), AccountRoutes.EditGroup("")), twoPanes = true))
+    }
+
+    @Test
     fun `single pane never shows details beside the main screen`() {
         assertFalse(accountDetailsBesideMain(listOf(MainRoutes.Main(), details), twoPanes = false))
     }

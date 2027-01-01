@@ -135,7 +135,7 @@ fun MainNavigation(
 ) {
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
     val resultEventBus = remember { ResultEventBus() }
-    // Shared by the account editor and the main screen next to it on wide windows
+    // Shared by the account and group editors and the main screen next to it on wide windows
     val accountEditGuard = remember { UnsavedChangesGuard() }
 
     // The PIN screen covers the navigation while locked; the back stack stays as it is
