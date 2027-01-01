@@ -425,12 +425,12 @@ class DashboardContentUITest {
         var postpone = ""
         var customDate = ""
         var ok = ""
-        var error = ""
+        var errorTitle = ""
         setContent {
             postpone = stringResource(Res.string.schedule_postpone)
             customDate = stringResource(Res.string.schedule_postpone_custom)
             ok = stringResource(Res.string.dialog_ok)
-            error = stringResource(Res.string.schedule_postpone_wrong_date_title)
+            errorTitle = stringResource(Res.string.schedule_postpone_wrong_date_title)
             DashboardContent(
                 today = due.date,
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
@@ -454,9 +454,9 @@ class DashboardContentUITest {
         onNodeWithText(customDate).performClick()
         onNodeWithText(ok).performClick()
 
-        onNodeWithText(error).assertIsDisplayed()
+        onNodeWithText(errorTitle).assertIsDisplayed()
         onNodeWithText(ok).performClick()
-        onNodeWithText(error).assertDoesNotExist()
+        onNodeWithText(errorTitle).assertDoesNotExist()
         assertEquals(false, postponed)
     }
 }
