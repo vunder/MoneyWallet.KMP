@@ -14,7 +14,8 @@ import ru.alexeystarchikov.moneywallet.currentPlatform
 @Composable
 fun DaysOfWeekTitle(
     firstDayOfWeek: DayOfWeek,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Center
 ) {
     // Monday-first regardless of the locale
     val weekNames = currentPlatform.getShortWeekNames()
@@ -22,7 +23,7 @@ fun DaysOfWeekTitle(
         for (dayOfWeek in daysOfWeek(firstDayOfWeek)) {
             Text(
                 modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
+                textAlign = textAlign,
                 text = weekNames[dayOfWeek.ordinal],
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurface

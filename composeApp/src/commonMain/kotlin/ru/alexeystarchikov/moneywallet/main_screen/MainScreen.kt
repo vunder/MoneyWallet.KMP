@@ -352,7 +352,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navigator.navigate(MainRoutes.Calendar)
+                                    navigator.navigate(MainRoutes.Calendar())
                                 }
                             )
                             DropdownMenuItem(
@@ -456,7 +456,8 @@ fun MainScreen(
                                 TransactionEditRoutes.Editor.duplicateSchedule(it)
                             )
                         },
-                        onScheduleHistory = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) }
+                        onScheduleHistory = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) },
+                        onOpenCalendar = { navigator.navigate(MainRoutes.Calendar(onlyPlanned = true)) }
                     )
 
                     else -> BudgetListScreen(

@@ -24,8 +24,9 @@ sealed interface MainRoutes : NavKey {
     @Serializable
     data object WhatsNew : MainRoutes
 
+    // onlyPlanned: completed transactions are hidden by the filter at first
     @Serializable
-    data object Calendar : MainRoutes
+    data class Calendar(val onlyPlanned: Boolean = false) : MainRoutes
 
     @Serializable
     data object MapView : MainRoutes

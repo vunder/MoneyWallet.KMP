@@ -15,14 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,8 +38,9 @@ import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.baseline_schedule_24
-import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.calendar_planned_open
 import moneywallet.composeapp.generated.resources.recurring_no_items
 import moneywallet.composeapp.generated.resources.schedule_empty_message
 import moneywallet.composeapp.generated.resources.schedule_group_expired
@@ -49,21 +48,15 @@ import moneywallet.composeapp.generated.resources.schedule_group_later
 import moneywallet.composeapp.generated.resources.schedule_group_month
 import moneywallet.composeapp.generated.resources.schedule_group_next_month
 import moneywallet.composeapp.generated.resources.schedule_group_week
-import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
-import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.FabClearance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.ScreenPadding
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.cardPart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleExecutionDialog
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleSkipDialog
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleSummary
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleTabUiState
@@ -85,119 +78,20 @@ fun ScheduleContent(
     getNextPayDate: suspend (Uuid, Int) -> String,
     skipSchedule: (Uuid, Int) -> Unit,
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
-    deleteSchedule: (Uuid) -> Unit
+    deleteSchedule: (Uuid) -> Unit,
+    onOpenCalendar: () -> Unit
 ) {
-
-    var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
-    if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
-        ScheduleExecutionDialog(
-            date = scheduleExecuteConfirmation.date.dateText,
-            amount = scheduleExecuteConfirmation.amount.text,
-            isLastOccurrence = scheduleExecuteConfirmation.isLastOccurrence,
-            onConfirm = {
-                executeSchedule(scheduleExecuteConfirmation.id)
-                scheduleExecuteConfirmation = ScheduleUiModel.EMPTY
-            },
-            onDismiss = { scheduleExecuteConfirmation = ScheduleUiModel.EMPTY }
-        )
-    }
-
-    var scheduleEditAndExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
-    if (scheduleEditAndExecuteConfirmation != ScheduleUiModel.EMPTY) {
-        ScheduleExecutionDialog(
-            date = scheduleEditAndExecuteConfirmation.date.dateText,
-            amount = scheduleEditAndExecuteConfirmation.amount.text,
-            isLastOccurrence = true,
-            onConfirm = {
-                onEditAndExecuteSchedule(scheduleEditAndExecuteConfirmation.id)
-                scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY
-            },
-            onDismiss = { scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY }
-        )
-    }
-
-    var scheduleSkipConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
-    if (scheduleSkipConfirmation != ScheduleUiModel.EMPTY) {
-        val counter = remember { mutableStateOf(1) }
-        val nextDate = remember { mutableStateOf("") }
-        LaunchedEffect(counter.value) {
-            nextDate.value = getNextPayDate(scheduleSkipConfirmation.id, counter.value)
-        }
-        ScheduleSkipDialog(
-            date = scheduleSkipConfirmation.date.dateText,
-            amount = scheduleSkipConfirmation.amount.text,
-            skipCount = counter,
-            onIncSkip = { counter.value += 1 },
-            onDecSkip = { counter.value = (counter.value - 1).coerceAtLeast(1) },
-            nextDate = nextDate,
-            endsSeries = skipEndsSeries(scheduleSkipConfirmation.remainingOccurrences, counter.value),
-            onConfirm = {
-                skipSchedule(scheduleSkipConfirmation.id, counter.value)
-                scheduleSkipConfirmation = ScheduleUiModel.EMPTY
-            },
-            onDismiss = { scheduleSkipConfirmation = ScheduleUiModel.EMPTY }
-        )
-    }
-
-    var schedulePostponeConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
-    var schedulePostponeError by remember { mutableStateOf(false) }
-    if (schedulePostponeConfirmation != ScheduleUiModel.EMPTY && !schedulePostponeError) {
-        SchedulePostponeDialog(
-            date = schedulePostponeConfirmation.date.value,
-            onDismiss = { schedulePostponeConfirmation = ScheduleUiModel.EMPTY },
-            onConfirm = {
-                if (it.date <= schedulePostponeConfirmation.date.value.date) {
-                    schedulePostponeError = true
-                } else {
-                    postponeSchedule(schedulePostponeConfirmation.id, it)
-                }
-                schedulePostponeConfirmation = ScheduleUiModel.EMPTY
-            }
-        )
-    }
-    if (schedulePostponeError) {
-        AlertDialog(
-            onDismissRequest = {
-                schedulePostponeError = false
-            },
-            title = { Text(stringResource(Res.string.schedule_postpone_wrong_date_title)) },
-            text = { Text(stringResource(Res.string.schedule_postpone_wrong_date_message)) },
-            confirmButton = {
-                TextButton(onClick = { schedulePostponeError = false }) {
-                    Text(stringResource(Res.string.dialog_ok))
-                }
-            }
-        )
-    }
-
-    var schedule2Delete by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
-    if (schedule2Delete != ScheduleUiModel.EMPTY) {
-        ScheduleDeleteDialog(
-            date = schedule2Delete.date.dateText,
-            amount = schedule2Delete.amount.text,
-            onDismiss = { schedule2Delete = ScheduleUiModel.EMPTY },
-            onConfirm = {
-                deleteSchedule(schedule2Delete.id)
-                schedule2Delete = ScheduleUiModel.EMPTY
-            }
-        )
-    }
-
-    val actions = ScheduleActions(
-        onExecute = {
-            if (needAskScheduleExecution() || it.isLastOccurrence) scheduleExecuteConfirmation = it
-            else executeSchedule(it.id)
-        },
-        onPostpone = { schedulePostponeConfirmation = it },
-        onSkip = { scheduleSkipConfirmation = it },
-        onEditAndExecute = {
-            if (it.isLastOccurrence) scheduleEditAndExecuteConfirmation = it
-            else onEditAndExecuteSchedule(it.id)
-        },
-        onEdit = { onEditSchedule(it.id) },
-        onDuplicate = { onDuplicateSchedule(it.id) },
-        onHistory = { onScheduleHistory(it.id) },
-        onDelete = { schedule2Delete = it }
+    val actions = rememberScheduleActions(
+        onEditSchedule = onEditSchedule,
+        onEditAndExecuteSchedule = onEditAndExecuteSchedule,
+        onDuplicateSchedule = onDuplicateSchedule,
+        onScheduleHistory = onScheduleHistory,
+        needAskScheduleExecution = needAskScheduleExecution,
+        executeSchedule = executeSchedule,
+        getNextPayDate = getNextPayDate,
+        skipSchedule = skipSchedule,
+        postponeSchedule = postponeSchedule,
+        deleteSchedule = deleteSchedule
     )
 
     var openRow by remember { mutableStateOf<NextDaysRow?>(null) }
@@ -208,14 +102,22 @@ fun ScheduleContent(
     ) {
         if (state != null) {
             openRow?.let { ScheduleDetailsSheet(it, state.today, actions, onDismiss = { openRow = null }) }
-            if (state.groups.isEmpty()) ScheduleEmptyState(Modifier.fillMaxSize())
-            else ScheduleList(state, actions, onRowClick = { openRow = it })
+            if (state.groups.isEmpty()) {
+                ScheduleEmptyState(Modifier.fillMaxSize())
+                CalendarButton(onOpenCalendar, Modifier.align(Alignment.TopEnd).padding(ScreenPadding))
+            }
+            else ScheduleList(state, actions, onRowClick = { openRow = it }, onOpenCalendar = onOpenCalendar)
         }
     }
 }
 
 @Composable
-private fun ScheduleList(state: ScheduleTabUiState, actions: ScheduleActions, onRowClick: (NextDaysRow) -> Unit) {
+private fun ScheduleList(
+    state: ScheduleTabUiState,
+    actions: ScheduleActions,
+    onRowClick: (NextDaysRow) -> Unit,
+    onOpenCalendar: () -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("schedule-list"),
         contentPadding = PaddingValues(
@@ -225,7 +127,12 @@ private fun ScheduleList(state: ScheduleTabUiState, actions: ScheduleActions, on
             bottom = FabClearance
         )
     ) {
-        item(key = "summary") { ScheduleSummaryHeader(state.summary) }
+        item(key = "summary") {
+            Row {
+                ScheduleSummaryHeader(state.summary, Modifier.weight(1f))
+                CalendarButton(onOpenCalendar)
+            }
+        }
         state.groups.forEach { group ->
             val isOverdue = group is ScheduleGroup.ExpiredGroup
             item(key = group::class.simpleName, contentType = "label") {
@@ -260,6 +167,16 @@ private fun ScheduleList(state: ScheduleTabUiState, actions: ScheduleActions, on
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick, modifier) {
+        Icon(
+            painterResource(Res.drawable.baseline_date_range_24),
+            contentDescription = stringResource(Res.string.calendar_planned_open)
+        )
     }
 }
 
@@ -373,7 +290,8 @@ private fun PreviewScheduleContent() {
             getNextPayDate = { _, _ -> "" },
             skipSchedule = { _, _ -> },
             postponeSchedule = { _, _ -> },
-            deleteSchedule = {}
+            deleteSchedule = {},
+            onOpenCalendar = {}
         )
     }
 }

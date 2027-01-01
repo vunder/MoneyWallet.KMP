@@ -152,7 +152,8 @@ class ScheduleScreenUITest {
                     onEditSchedule = {},
                     onEditAndExecuteSchedule = {},
                     onDuplicateSchedule = {},
-                    onScheduleHistory = {}
+                    onScheduleHistory = {},
+                    onOpenCalendar = {}
                 )
             }
         }

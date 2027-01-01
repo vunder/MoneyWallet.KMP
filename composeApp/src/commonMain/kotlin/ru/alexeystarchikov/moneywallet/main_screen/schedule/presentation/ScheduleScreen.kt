@@ -13,7 +13,8 @@ fun ScheduleScreen(
     onEditSchedule: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onDuplicateSchedule: (Uuid) -> Unit,
-    onScheduleHistory: (Uuid) -> Unit
+    onScheduleHistory: (Uuid) -> Unit,
+    onOpenCalendar: () -> Unit
 ) {
     val state by viewModel.scheduleTab.collectAsState()
     // ON_START, not first composition: the app may be resumed on another day without recomposing
@@ -33,6 +34,7 @@ fun ScheduleScreen(
         getNextPayDate = viewModel::getNextPayDate,
         skipSchedule = viewModel::skip,
         postponeSchedule = viewModel::postpone,
-        deleteSchedule = viewModel::delete
+        deleteSchedule = viewModel::delete,
+        onOpenCalendar = onOpenCalendar
     )
 }

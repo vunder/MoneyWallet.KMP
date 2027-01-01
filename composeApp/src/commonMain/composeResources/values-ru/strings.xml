@@ -769,6 +769,50 @@
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>
+    <string name="calendar_back">Назад</string>
+    <string name="calendar_go_to_today">Перейти к сегодняшнему дню</string>
+    <string name="calendar_choose_month">Выбрать месяц</string>
+    <string name="calendar_previous_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+    <string name="calendar_previous_year">Предыдущий год</string>
+    <string name="calendar_next_year">Следующий год</string>
+    <string name="calendar_net">Итого</string>
+    <string name="calendar_this_month">в этом месяце</string>
+    <string name="calendar_planned_amount">%1$s в плане</string>
+    <string name="calendar_planned">Запланировано</string>
+    <string name="calendar_done">Операции</string>
+    <string name="calendar_no_payments">Нет платежей</string>
+    <string name="calendar_more">ещё %1$d</string>
+    <string name="calendar_day_total">итого %1$s</string>
+    <string name="calendar_filter">Фильтр</string>
+    <string name="calendar_filter_active">Фильтр, включён</string>
+    <string name="calendar_filter_show">Показать</string>
+    <string name="calendar_filter_type">Тип</string>
+    <string name="calendar_filter_transfers">Переводы</string>
+    <string name="calendar_filter_reset">Сбросить</string>
+    <string name="calendar_filter_apply">Применить</string>
+    <string name="calendar_planned_open">Календарь запланированных платежей</string>
+    <!-- Names of months after a day -->
+    <string-array name="calendar_day_months">
+        <item>января</item>
+        <item>февраля</item>
+        <item>марта</item>
+        <item>апреля</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>августа</item>
+        <item>сентября</item>
+        <item>октября</item>
+        <item>ноября</item>
+        <item>декабря</item>
+    </string-array>
+    <plurals name="calendar_payments">
+        <item quantity="one">%1$d платеж</item>
+        <item quantity="few">%1$d платежа</item>
+        <item quantity="many">%1$d платежей</item>
+        <item quantity="other">%1$d платежа</item>
+    </plurals>
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Платежи на карте</string>

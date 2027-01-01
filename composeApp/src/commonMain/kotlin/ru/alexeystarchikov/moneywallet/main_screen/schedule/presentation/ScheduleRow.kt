@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -61,7 +63,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
 
-private val TileWidth = 52.dp
+internal val TileWidth = 52.dp
 private val TileGap = 12.dp
 private val RowPadding = 16.dp
 
@@ -81,8 +83,24 @@ internal fun ScheduleRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val model = row.model
     val isRepeat = !row.isNearest && !isOverdue
+    PaymentRow(row, today, isOverdue, isRepeat, onClick, modifier) {
+        DateTile(row.model.date.value.date, today, isOverdue, isRepeat, isMonthShown)
+    }
+}
+
+/** A row with the [tile] at the start: everything about the payment, or only its main fields when [isRepeat] */
+@Composable
+internal fun PaymentRow(
+    row: NextDaysRow,
+    today: LocalDate,
+    isOverdue: Boolean,
+    isRepeat: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tile: @Composable () -> Unit
+) {
+    val model = row.model
     val repeatText = stringResource(Res.string.schedule_repeat)
     Row(
         modifier = modifier
@@ -92,7 +110,7 @@ internal fun ScheduleRow(
             .padding(horizontal = RowPadding, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(TileGap)
     ) {
-        DateTile(model.date.value.date, today, isOverdue, isRepeat, isMonthShown)
+        tile()
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -147,24 +165,7 @@ private fun DateTile(
         modifier = Modifier
             .width(TileWidth)
             .then(
-                if (isRepeat) Modifier.drawBehind {
-                    val stroke = 1.dp.toPx()
-                    drawRoundRect(
-                        color = outline,
-                        topLeft = Offset(stroke / 2, stroke / 2),
-                        size = Size(size.width - stroke, size.height - stroke),
-                        cornerRadius = CornerRadius(12.dp.toPx()),
-                        style = Stroke(
-                            stroke,
-                            pathEffect = PathEffect.dashPathEffect(
-                                floatArrayOf(
-                                    4.dp.toPx(),
-                                    3.dp.toPx()
-                                )
-                            )
-                        )
-                    )
-                }
+                if (isRepeat) Modifier.dashedBorder(outline, 12.dp)
                 else Modifier.clip(shape).background(
                     when {
                         isOverdue -> overdueColor.copy(alpha = .12f)
@@ -195,6 +196,18 @@ private fun DateTile(
             softWrap = false
         )
     }
+}
+
+/** Outline of what is not done yet */
+internal fun Modifier.dashedBorder(color: Color, cornerRadius: Dp): Modifier = drawBehind {
+    val stroke = 1.dp.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = Size(size.width - stroke, size.height - stroke),
+        cornerRadius = CornerRadius(cornerRadius.toPx()),
+        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+    )
 }
 
 /** How late it is, the receiver and the account */
@@ -231,7 +244,16 @@ private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modi
 @Composable
 private fun RepeatRule(model: ScheduleUiModel) {
     val rule = model.repeatRule()
-    if (rule.isEmpty()) return
+    if (rule.isEmpty()) {
+        // A completed payment has the time instead
+        if (model.date.timeText.isNotEmpty())
+            Text(
+                text = model.date.timeText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)

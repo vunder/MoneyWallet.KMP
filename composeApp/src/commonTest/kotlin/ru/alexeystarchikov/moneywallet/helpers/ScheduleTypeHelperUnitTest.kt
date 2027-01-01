@@ -141,6 +141,22 @@ class ScheduleTypeHelperUnitTest {
     }
 
     @Test
+    fun `working days only series do not stop on a Friday at the end of a month`() {
+        val friday = LocalDateTime(2027, 1, 29, 0, 0)
+        val monday = LocalDateTime(2027, 2, 1, 0, 0)
+        // Friday and Saturday
+        val fridayAndSaturday = 0b1100000
+
+        listOf(
+            ScheduleType.EveryNDays to 1,
+            ScheduleType.EveryNDays to 2,
+            ScheduleType.EveryDaysOfWeek to fridayAndSaturday
+        ).forEach { (type, period) ->
+            assertEquals(monday, type.getNextPayDate(friday, friday, 1, period, true, now = friday), "$type $period")
+        }
+    }
+
+    @Test
     fun getNextPayDate_EveryWeek() {
         var calendar = LocalDateTime(2017, 12, 2, 0, 0)
         var date: LocalDateTime = ScheduleType.EveryWeek.getNextPayDate(

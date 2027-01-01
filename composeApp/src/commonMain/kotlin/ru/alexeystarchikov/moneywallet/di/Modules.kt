@@ -35,8 +35,6 @@ import ru.alexeystarchikov.moneywallet.application.StringResourceProviderImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
-import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
-import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.application.ReceiverHierarchyService
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
@@ -333,10 +331,6 @@ val sharedCloudBackupModule = module {
             crashLogger = get()
         )
     }.bind<DatabaseBackupProcessor>()
-}
-
-val calendarModule = module {
-    factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()
 }
 
 val jsonModule = module {

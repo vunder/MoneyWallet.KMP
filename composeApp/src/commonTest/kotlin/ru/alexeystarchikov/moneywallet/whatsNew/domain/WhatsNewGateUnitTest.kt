@@ -33,7 +33,7 @@ class WhatsNewGateUnitTest {
 
     @Test
     fun `launch with a screen on top or with a tab is an action`() {
-        assertTrue(isOpenedForAction(listOf(MainRoutes.Main(), MainRoutes.Calendar)))
+        assertTrue(isOpenedForAction(listOf(MainRoutes.Main(), MainRoutes.Calendar())))
         assertTrue(isOpenedForAction(listOf(MainRoutes.Main(tab = "schedule"))))
     }
 }

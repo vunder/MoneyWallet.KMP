@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,6 +28,7 @@ import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.budget_edit
+import moneywallet.composeapp.generated.resources.calendar_planned_open
 import moneywallet.composeapp.generated.resources.dashboard_missed_times
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.recurring_no_items
@@ -93,7 +95,8 @@ class ScheduleContentUITest {
                 Res.string.schedule_edit_and_execute, Res.string.budget_edit, Res.string.budget_delete,
                 Res.string.transaction_duplicate, Res.string.schedule_show_history, Res.string.schedule_repeat,
                 Res.string.schedule_execute_title, Res.string.schedule_postpone_custom, Res.string.dialog_ok,
-                Res.string.schedule_postpone_wrong_date_title, Res.string.recurring_no_items
+                Res.string.schedule_postpone_wrong_date_title, Res.string.recurring_no_items,
+                Res.string.calendar_planned_open
             ).associateWith { stringResource(it) }
             twoWeeksLate = pluralStringResource(Res.plurals.schedule_days_late, 14, 14)
             missedTwice = stringResource(Res.string.dashboard_missed_times, 2)
@@ -113,7 +116,8 @@ class ScheduleContentUITest {
                     getNextPayDate = { _, _ -> "" },
                     skipSchedule = { _, _ -> calls += "skip" },
                     postponeSchedule = { _, _ -> calls += "postpone" },
-                    deleteSchedule = { calls += "delete" }
+                    deleteSchedule = { calls += "delete" },
+                    onOpenCalendar = { calls += "calendar" }
                 )
             }
         }
@@ -232,6 +236,24 @@ class ScheduleContentUITest {
         onNodeWithText(text(Res.string.dialog_ok)).performClick()
         onNodeWithText(text(Res.string.schedule_postpone_wrong_date_title)).assertDoesNotExist()
         assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun opensTheCalendar() = runComposeUiTest {
+        setSchedules(week(row(17, "Groceries")))
+
+        onNodeWithContentDescription(text(Res.string.calendar_planned_open)).performClick()
+
+        assertEquals(listOf("calendar"), calls)
+    }
+
+    @Test
+    fun opensTheCalendarWithoutSchedules() = runComposeUiTest {
+        setSchedules()
+
+        onNodeWithContentDescription(text(Res.string.calendar_planned_open)).performClick()
+
+        assertEquals(listOf("calendar"), calls)
     }
 
     @Test

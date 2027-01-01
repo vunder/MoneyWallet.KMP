@@ -1,5 +1,5 @@
 Účty: nový kompaktní vzhled a podpora tabletů a počítačů, celkový zůstatek, kolik máte a kolik dlužíte
-Kalendář: názvy dnů nyní odpovídají datům, i když týden začíná nedělí
+Kalendář: nový vzhled, součty měsíce a dne, všechny plánované platby, filtr, správné názvy dnů
 Rozpis: nový kompaktní vzhled, co zbývá tento měsíc, opakování do konce měsíce, rychlé akce
 Rozpis: úprava zachová odložené datum
 Historie rozpisu: správná data, změny a účty převodů
