@@ -22,7 +22,6 @@ import moneywallet.composeapp.generated.resources.account_list_show_all
 import moneywallet.composeapp.generated.resources.account_list_show_only_open
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
