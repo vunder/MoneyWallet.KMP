@@ -167,7 +167,7 @@ class AccountsListScreenUITest {
     }
 
     @Test
-    fun wideListIsOneCentredColumn() = runComposeUiTest {
+    fun listTakesTheFullWidth() = runComposeUiTest {
         var width by mutableStateOf(1000.dp)
         var closedTitle = ""
         setContent {
@@ -194,7 +194,7 @@ class AccountsListScreenUITest {
                 assertEquals(bounds.left - list.left, list.right - bounds.right)
             }
         }
-        check(640.dp)
+        check(1000.dp - 32.dp)
         width = 400.dp
         check(400.dp - 32.dp)
     }

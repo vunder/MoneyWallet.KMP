@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.accounts_closed_count
 import org.jetbrains.compose.resources.stringResource
@@ -23,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
-private val MaxColumnWidth = 640.dp
+private val MinWideListWidth = 640.dp
 private val WideRowEndPadding = 48.dp
 
 @Composable
@@ -39,24 +38,21 @@ fun AccountsListScreen(
     header: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // One column even in wide lists, so that the custom order of accounts stays clear.
-        // Padding instead of a narrower list: it can be scrolled from the sides too.
-        val sidePadding = max(ScreenPadding, (maxWidth - MaxColumnWidth) / 2)
         val config = AccountRowsConfig(
             openAccountId = openAccountId,
             onClick = onClick,
             onLongClick = onLongClick,
             actions = actions,
-            cardWidth = maxWidth - sidePadding * 2,
+            cardWidth = maxWidth - ScreenPadding * 2,
             // Wide rows have enough space for the whole ⋮ button
-            endPadding = if (maxWidth >= MaxColumnWidth) WideRowEndPadding else AccountRowPadding
+            endPadding = if (maxWidth >= MinWideListWidth) WideRowEndPadding else AccountRowPadding
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = sidePadding,
+                start = ScreenPadding,
                 top = ScreenPadding,
-                end = sidePadding,
+                end = ScreenPadding,
                 bottom = FabClearance
             )
         ) {
