@@ -15,6 +15,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -125,6 +127,28 @@ class AccountGroupsContentScreenUITest {
         width = 264.dp
         assertTrue(isAmountUnder("Everyday", "$100"))
         assertTrue(isAmountUnder("My Wallet", accountAmount))
+    }
+
+    @Test
+    fun rightClickOpensTheAccountActions() = runComposeUiTest {
+        var delete = ""
+        var deleted: Uuid? = null
+        setContent {
+            delete = stringResource(Res.string.budget_delete)
+            AccountGroupsContentScreen(
+                groups = persistentListOf(group),
+                isExpanded = { true },
+                onToggle = {},
+                onEditClick = {},
+                onDeleteClick = {},
+                onAccountClick = {},
+                onAccountLongClick = {},
+                actions = AccountActions(onProjection = {}, onDetails = {}, onEdit = {}, onDelete = { deleted = it.id })
+            )
+        }
+        onNodeWithText("My Wallet").performMouseInput { rightClick() }
+        onNodeWithText(delete).performClick()
+        assertEquals(group.accounts.first().account.id, deleted)
     }
 
     @Test

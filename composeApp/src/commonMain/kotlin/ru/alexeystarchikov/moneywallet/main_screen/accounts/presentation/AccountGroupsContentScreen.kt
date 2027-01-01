@@ -49,17 +49,16 @@ fun AccountGroupsContentScreen(
     header: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val contentWidth = maxWidth - ScreenPadding * 2
         val hasTwoColumns = with(LocalDensity.current) {
-            with(TwoColumns) {
-                hasTwoColumns((maxWidth - ScreenPadding * 2).roundToPx(), CardSpacing.roundToPx())
-            }
+            with(TwoColumns) { hasTwoColumns(contentWidth.roundToPx(), CardSpacing.roundToPx()) }
         }
         val config = AccountRowsConfig(
             openAccountId = openAccountId,
             onClick = onAccountClick,
             onLongClick = onAccountLongClick,
             actions = actions,
-            isCompact = isCompactList(maxWidth)
+            cardWidth = if (hasTwoColumns) (contentWidth - CardSpacing) / 2 else contentWidth
         )
         val groupHeader = @Composable { group: AccountGroupUiModel, modifier: Modifier ->
             GroupHeader(
@@ -71,7 +70,7 @@ fun AccountGroupsContentScreen(
                 onToggle = { onToggle(group.id) },
                 onEditClick = { onEditClick(group.id) },
                 onDeleteClick = { onDeleteClick(group) },
-                isCompact = config.isCompact
+                isCompact = isAmountUnderName(group.balance.text, config.cardWidth)
             )
         }
 

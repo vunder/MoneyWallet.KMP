@@ -28,6 +28,7 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_actions
 import moneywallet.composeapp.generated.resources.accounts_closed_count
@@ -42,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -133,7 +135,8 @@ class AccountsListScreenUITest {
                 isClosedExpanded = false,
                 onClosedToggle = {},
                 onClick = { clickedId = it.id },
-                onLongClick = { longClickedId = it.id }
+                onLongClick = { longClickedId = it.id },
+                actions = actions()
             )
         }
 
@@ -194,6 +197,37 @@ class AccountsListScreenUITest {
         check(640.dp)
         width = 400.dp
         check(400.dp - 32.dp)
+    }
+
+    @Test
+    fun onlyLargeAmountsGoUnderTheNameInAWiderListPane() = runComposeUiTest {
+        fun account(name: String, amount: String) = AccountRowUiModel(
+            AccountUiModel.GenericAccountUiModel(
+                id = Uuid.random(),
+                name = name,
+                type = AccountType.Cash,
+                balance = AccountBalance(BigDecimal.ONE, amount)
+            )
+        )
+        setContent {
+            // The list pane of a 1280 dp window without the navigation rail
+            Box(Modifier.requiredWidth(324.dp)) {
+                AccountsListScreen(
+                    accounts = persistentListOf(
+                        account("Wallet", "$250"),
+                        account("Savings for a new house", "12 345 678,90 Kč")
+                    ),
+                    closedAccounts = persistentListOf(),
+                    isClosedExpanded = false,
+                    onClosedToggle = {},
+                    onClick = {},
+                    onLongClick = {}
+                )
+            }
+        }
+        fun bounds(text: String) = onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue(bounds("$250").left >= bounds("Wallet").right)
+        assertTrue(bounds("12 345 678,90 Kč").top >= bounds("Savings for a new house").bottom)
     }
 
     @Test

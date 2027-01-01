@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.round
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_actions
@@ -41,6 +42,8 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
+private val MinButtonWidth = 24.dp
+
 /** What can be done with an account from the list: in the long press sheet and in the mouse menu */
 data class AccountActions(
     val onProjection: (AccountUiModel) -> Unit,
@@ -51,7 +54,7 @@ data class AccountActions(
 
 /**
  * Adds a menu with [actions] to an account [row]: on right click, and under a ⋮ button shown while the mouse is over
- * the row. The button takes only the [endPadding] of the row, so nothing moves when it appears.
+ * the row. The dots of the button are inside the [endPadding] of the row, so nothing moves when it appears.
  */
 @Composable
 internal fun AccountMouseMenu(
@@ -87,7 +90,7 @@ internal fun AccountMouseMenu(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .width(endPadding)
+                    .width(max(endPadding, MinButtonWidth))
                     .height(40.dp)
                     .clickable(role = Role.Button) { isButtonMenuOpen = true },
                 contentAlignment = Alignment.Center

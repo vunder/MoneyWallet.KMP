@@ -24,10 +24,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,11 +50,23 @@ internal val FabClearance = 88.dp
 /** Space above every card and between columns of cards */
 internal val CardSpacing = 12.dp
 
-/** Cards narrower than this are only in the list pane next to details, phones have wider ones */
+// The list pane next to details has narrower cards than most phones
 private val MaxCompactCardWidth = 280.dp
+private val MaxNarrowCardWidth = 320.dp
+private val MaxNarrowCardAmountWidth = 110.dp
 
-/** Whether amounts go under the names, as both do not fit into one line of a list [listWidth] wide */
-internal fun isCompactList(listWidth: Dp): Boolean = listWidth - ScreenPadding * 2 < MaxCompactCardWidth
+/**
+ * Whether the [amount] goes under the name, so that the name stays readable: always in the narrowest cards,
+ * and only when the amount is long in slightly wider ones
+ */
+@Composable
+internal fun isAmountUnderName(amount: String, cardWidth: Dp): Boolean {
+    if (cardWidth < MaxCompactCardWidth) return true
+    if (cardWidth >= MaxNarrowCardWidth) return false
+    val style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+    val amountWidth = rememberTextMeasurer().measure(amount, style, maxLines = 1).size.width
+    return with(LocalDensity.current) { amountWidth.toDp() } > MaxNarrowCardAmountWidth
+}
 
 /** Space around the accounts */
 internal val ScreenPadding = 16.dp
@@ -95,7 +109,7 @@ internal data class AccountRowsConfig(
     val onClick: (AccountUiModel) -> Unit,
     val onLongClick: (AccountUiModel) -> Unit,
     val actions: AccountActions?,
-    val isCompact: Boolean,
+    val cardWidth: Dp,
     val endPadding: Dp = AccountRowPadding
 )
 
@@ -141,7 +155,7 @@ internal fun AccountCardRow(
             AccountRow(
                 row = row,
                 isSelected = row.account.id == config.openAccountId,
-                isCompact = config.isCompact,
+                isCompact = isAmountUnderName(row.account.balance.text, config.cardWidth),
                 onClick = { config.onClick(row.account) },
                 onLongClick = { config.onLongClick(row.account) },
                 endPadding = config.endPadding,

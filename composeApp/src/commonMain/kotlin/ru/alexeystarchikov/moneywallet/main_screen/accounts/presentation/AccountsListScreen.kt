@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
 private val MaxColumnWidth = 640.dp
+private val WideRowEndPadding = 48.dp
 
 @Composable
 fun AccountsListScreen(
@@ -46,9 +47,9 @@ fun AccountsListScreen(
             onClick = onClick,
             onLongClick = onLongClick,
             actions = actions,
-            isCompact = isCompactList(maxWidth),
+            cardWidth = maxWidth - sidePadding * 2,
             // Wide rows have enough space for the whole ⋮ button
-            endPadding = if (maxWidth >= MaxColumnWidth) 48.dp else AccountRowPadding
+            endPadding = if (maxWidth >= MaxColumnWidth) WideRowEndPadding else AccountRowPadding
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

@@ -103,18 +103,10 @@ fun AccountsAndGroupsScreen(
         onEdit = { onAccountEdit(it.id) },
         onDelete = { account2Delete.value = it.id to it.name }
     )
-    // Runs an action from the sheet and closes it
-    fun onSelectedAccount(action: (AccountUiModel) -> Unit) {
-        selectedAccount.value?.let(action)
-        selectedAccount.value = null
-    }
     AccountMenuBottomSheet(
         item = selectedAccount,
         onDismiss = { selectedAccount.value = null },
-        onProjectionClick = { onSelectedAccount(accountActions.onProjection) },
-        onEditClick = { onSelectedAccount(accountActions.onEdit) },
-        onDeleteClick = { onSelectedAccount(accountActions.onDelete) },
-        onDetailsClick = { onSelectedAccount(accountActions.onDetails) }
+        actions = accountActions
     )
     DeleteAccountDialog(
         item = account2Delete,
