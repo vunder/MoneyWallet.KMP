@@ -277,8 +277,11 @@ fun MainScreen(
                     title = {
                         Text(
                             stringResource(
-                                if (pagerState.currentPage == 1) Res.string.title_accounts
-                                else Res.string.app_name
+                                when (pagerState.currentPage) {
+                                    1 -> Res.string.title_accounts
+                                    2 -> Res.string.title_schedule
+                                    else -> Res.string.app_name
+                                }
                             )
                         )
                     },

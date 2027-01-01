@@ -20,9 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsPropertyKey
-import androidx.compose.ui.semantics.SemanticsPropertyReceiver
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,9 +48,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
-val ScheduleStripeColorKey = SemanticsPropertyKey<Color>("ScheduleStripeColor")
-var SemanticsPropertyReceiver.scheduleStripeColor: Color by ScheduleStripeColorKey
-
 @Composable
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
@@ -81,7 +75,6 @@ fun ScheduledTransactionListItem(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .semantics { scheduleStripeColor = highlightColor }
             .padding(vertical = 10.dp)
             .then(modifier)
             .drawBehind {

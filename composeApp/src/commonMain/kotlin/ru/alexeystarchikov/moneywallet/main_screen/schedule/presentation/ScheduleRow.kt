@@ -1,0 +1,263 @@
+package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_bolt_24
+import moneywallet.composeapp.generated.resources.baseline_folder_24
+import moneywallet.composeapp.generated.resources.baseline_repeat_24
+import moneywallet.composeapp.generated.resources.baseline_today_24
+import moneywallet.composeapp.generated.resources.dashboard_missed_times
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.recurring_execute_automatically
+import moneywallet.composeapp.generated.resources.schedule_repeat
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.presentation.Tag
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+
+private val TileWidth = 52.dp
+private val TileGap = 12.dp
+private val RowPadding = 16.dp
+
+/** Where texts of a row start, dividers too */
+internal val ScheduleRowTextStart = RowPadding + TileWidth + TileGap
+
+/**
+ * A scheduled transaction of the schedule tab. A later repeat, which is not [NextDaysRow.isNearest], is dimmed and compact.
+ * [isOverdue] rows show how late they are.
+ */
+@Composable
+internal fun ScheduleRow(
+    row: NextDaysRow,
+    today: LocalDate,
+    isOverdue: Boolean,
+    isMonthShown: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val model = row.model
+    val isRepeat = !row.isNearest && !isOverdue
+    val repeatText = stringResource(Res.string.schedule_repeat)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onClick)
+            .semantics { if (isRepeat) stateDescription = repeatText }
+            .padding(horizontal = RowPadding, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TileGap)
+    ) {
+        DateTile(model.date.value.date, today, isOverdue, isRepeat, isMonthShown)
+        Column(Modifier.weight(1f)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = model.title(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (isRepeat) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = model.amount.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (isRepeat) FontWeight.Normal else FontWeight.SemiBold,
+                    color = if (isRepeat) MaterialTheme.colorScheme.onSurfaceVariant else model.amount.color,
+                    maxLines = 1
+                )
+            }
+            // A long repeat rule goes to the next line
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Details(row, today, isOverdue, Modifier.padding(end = 8.dp))
+                RepeatRule(model)
+            }
+            if (!isRepeat) Extras(model)
+        }
+    }
+}
+
+@Composable
+private fun DateTile(date: LocalDate, today: LocalDate, isOverdue: Boolean, isRepeat: Boolean, isMonthShown: Boolean) {
+    val shape = RoundedCornerShape(12.dp)
+    val isToday = date == today
+    val overdueColor = customColors.dashboardAmountNegativeColor
+    val outline = MaterialTheme.colorScheme.outline
+    val color = when {
+        isRepeat -> MaterialTheme.colorScheme.onSurfaceVariant
+        isOverdue -> overdueColor
+        isToday -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier = Modifier
+            .width(TileWidth)
+            .then(
+                if (isRepeat) Modifier.drawBehind {
+                    val stroke = 1.dp.toPx()
+                    drawRoundRect(
+                        color = outline,
+                        topLeft = Offset(stroke / 2, stroke / 2),
+                        size = Size(size.width - stroke, size.height - stroke),
+                        cornerRadius = CornerRadius(12.dp.toPx()),
+                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                    )
+                }
+                else Modifier.clip(shape).background(
+                    when {
+                        isOverdue -> overdueColor.copy(alpha = .12f)
+                        isToday -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
+                )
+            )
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = date.day.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = if (isRepeat) FontWeight.Normal else FontWeight.Bold,
+            color = color
+        )
+        Text(
+            text = when {
+                isToday -> stringResource(Res.string.notifications_schedule_reminder_today)
+                isMonthShown -> currentPlatform.getShortMonthNames()[date.month.number - 1]
+                else -> currentPlatform.getShortWeekNames()[date.dayOfWeek.ordinal]
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            letterSpacing = 0.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** How late it is, the receiver and the account */
+@Composable
+private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modifier: Modifier) {
+    val late = if (isOverdue) daysLateText(row.model.date.value.date, today) else null
+    val missed = if (row.missed > 1) stringResource(Res.string.dashboard_missed_times, row.missed) else null
+    val other = listOfNotNull(row.model.receiverText(), row.model.accountText())
+    if (late == null && other.isEmpty()) return
+    val overdueColor = customColors.dashboardAmountNegativeColor
+    Text(
+        modifier = modifier,
+        text = buildAnnotatedString {
+            listOfNotNull(late, missed).forEachIndexed { index, text ->
+                if (index > 0) append(" · ")
+                withStyle(SpanStyle(color = overdueColor, fontWeight = FontWeight.SemiBold)) { append(text) }
+            }
+            if (late != null && other.isNotEmpty()) append(" · ")
+            append(other.joinToString(" · "))
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun RepeatRule(model: ScheduleUiModel) {
+    val rule = model.repeatRule()
+    if (rule.isEmpty()) return
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(
+            modifier = Modifier.size(14.dp),
+            painter = painterResource(
+                when {
+                    model.isExecuteAutomatically -> Res.drawable.baseline_bolt_24
+                    model.type == ScheduleType.Once -> Res.drawable.baseline_today_24
+                    else -> Res.drawable.baseline_repeat_24
+                }
+            ),
+            contentDescription =
+                if (model.isExecuteAutomatically) stringResource(Res.string.recurring_execute_automatically) else null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = rule,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Project and memo on one line, tags below */
+@Composable
+private fun Extras(model: ScheduleUiModel) {
+    val project = model.projectText()
+    val memo = model.memo?.ifBlank { null }
+    if (project != null || memo != null)
+        Row(
+            modifier = Modifier.padding(top = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (project != null)
+                Icon(
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(Res.drawable.baseline_folder_24),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            Text(
+                text = listOfNotNull(project, memo).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    if (model.tags.isNotEmpty())
+        FlowRow(
+            modifier = Modifier.padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            model.tags.forEach { Tag(it) }
+        }
+}

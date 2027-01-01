@@ -84,7 +84,7 @@
     <string name="budget_details_spend_overdraft">Overdraft</string>
     <string name="budget_details_over_earned">Profits</string>
 
-    <string name="schedule_group_expired">Expired</string>
+    <string name="schedule_group_expired">Overdue</string>
     <string name="schedule_group_week">This week</string>
     <string name="schedule_group_month">This month</string>
     <string name="schedule_group_next_month">Next month</string>
@@ -854,5 +854,45 @@ Or you can restore all data from server</string>
     <plurals name="dashboard_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="schedule_left_this_month">Left this month</string>
+    <string name="schedule_coming_in">Coming in</string>
+    <string name="schedule_going_out">Going out</string>
+    <string name="schedule_transfer">Transfer</string>
+    <string name="schedule_repeat">Repeat</string>
+    <string name="schedule_next">Next</string>
+    <string name="schedule_repeats">Repeats</string>
+    <string name="schedule_empty_message">Add regular payments and income to see what is left this month</string>
+    <string name="schedule_rule_last_day">Last day of month</string>
+    <string name="schedule_rule_first_business_day">First business day of month</string>
+    <string name="schedule_rule_last_business_day">Last business day of month</string>
+    <string name="schedule_rule_weekday_first">1st %1$s of month</string>
+    <string name="schedule_rule_weekday_second">2nd %1$s of month</string>
+    <string name="schedule_rule_weekday_third">3rd %1$s of month</string>
+    <string name="schedule_rule_weekday_fourth">4th %1$s of month</string>
+    <string name="schedule_rule_weekday_last">Last %1$s of month</string>
+    <plurals name="schedule_every_n_days">
+        <item quantity="one">Every %1$d day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="schedule_every_n_weeks">
+        <item quantity="one">Every %1$d week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <plurals name="schedule_every_n_months">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
+    <plurals name="schedule_payments_left">
+        <item quantity="one">%1$d payment left</item>
+        <item quantity="other">%1$d payments left</item>
+    </plurals>
+    <plurals name="schedule_days_late">
+        <item quantity="one">%1$d day late</item>
+        <item quantity="other">%1$d days late</item>
+    </plurals>
+    <plurals name="schedule_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
     </plurals>
 </resources>

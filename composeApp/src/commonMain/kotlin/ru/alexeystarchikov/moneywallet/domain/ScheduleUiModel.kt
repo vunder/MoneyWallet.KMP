@@ -33,7 +33,9 @@ data class ScheduleUiModel(
     val overdueType: ScheduleOverdue = ScheduleOverdue.Today,
     val tags: List<String> = emptyList(),
     val isLastOccurrence: Boolean = false,
-    val remainingOccurrences: Int? = null
+    val remainingOccurrences: Int? = null,
+    val repeatPeriod: Int? = null,
+    val isExecuteAutomatically: Boolean = false
 ) {
     companion object {
         val EMPTY = ScheduleUiModel()
@@ -105,7 +107,9 @@ data class ScheduleUiModel(
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,
                 overdueType = overdueProvider(details.transaction.nextPayDate.date),
-                tags = if (hasTags) details.tags.map { it.name } else emptyList()
+                tags = if (hasTags) details.tags.map { it.name } else emptyList(),
+                repeatPeriod = details.transaction.repeatPeriod,
+                isExecuteAutomatically = details.transaction.isExecuteAutomatically
             )
         }
 
