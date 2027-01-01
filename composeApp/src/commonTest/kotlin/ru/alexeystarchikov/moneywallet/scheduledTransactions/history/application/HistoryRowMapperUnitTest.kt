@@ -22,6 +22,8 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ChangeValue
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryFormats
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleChange
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleField
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.changesSince
@@ -31,8 +33,7 @@ import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class HistoryRowMapperUnitTest {
-    private val dateTimeFormat = LocalDateTime.Formats.ISO
-    private val dateFormat = LocalDate.Formats.ISO
+    private val formats = HistoryFormats((1..12).map { "M$it" }) { amount, _ -> amount.toString() }
 
     @Test
     fun `map should keep previous null when previous id is missing`() = runTest {
@@ -46,9 +47,7 @@ class HistoryRowMapperUnitTest {
 
         val result = mapper.map(
             item = current,
-            amountFormatter = { amount, _ -> amount.toString() },
-            dateFormatter = dateFormat,
-            dateTimeFormatter = dateTimeFormat
+            formats = formats
         )
 
         assertEquals(current.schedule.id.asString(), result.current.id)
@@ -74,15 +73,11 @@ class HistoryRowMapperUnitTest {
 
         val first = mapper.map(
             item = firstCurrent,
-            amountFormatter = { amount, _ -> amount.toString() },
-            dateFormatter = dateFormat,
-            dateTimeFormatter = dateTimeFormat
+            formats = formats
         )
         val second = mapper.map(
             item = secondCurrent,
-            amountFormatter = { amount, _ -> amount.toString() },
-            dateFormatter = dateFormat,
-            dateTimeFormatter = dateTimeFormat
+            formats = formats
         )
 
         assertEquals(previous.schedule.id.asString(), first.previous?.id)
@@ -101,7 +96,7 @@ class HistoryRowMapperUnitTest {
             editedNumber = "42"
         )
 
-        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+        assertEquals(listOf(textChange(ScheduleField.Number, null, "42")), changes)
     }
 
     // The memo is stored expanded for the due date: the form is filled with the expanded text
@@ -115,7 +110,7 @@ class HistoryRowMapperUnitTest {
             dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
         )
 
-        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+        assertEquals(listOf(textChange(ScheduleField.Number, null, "42")), changes)
     }
 
     @Test
@@ -127,7 +122,7 @@ class HistoryRowMapperUnitTest {
             dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
         )
 
-        assertEquals(listOf(ScheduleChange(ScheduleField.Memo, "Rent 2025-03-07", "Flat")), changes)
+        assertEquals(listOf(textChange(ScheduleField.Memo, "Rent 2025-03-07", "Flat")), changes)
     }
 
     @Test
@@ -139,7 +134,7 @@ class HistoryRowMapperUnitTest {
         )
 
         assertEquals(
-            listOf(ScheduleChange(ScheduleField.Memo, "Rent {day}", "Flat {day}")),
+            listOf(textChange(ScheduleField.Memo, "Rent {day}", "Flat {day}")),
             changes
         )
     }
@@ -172,12 +167,13 @@ class HistoryRowMapperUnitTest {
 
         val row = HistoryRowMapper(databaseMock, memoProcessor).map(
             item = edited,
-            amountFormatter = { amount, _ -> amount.toString() },
-            dateFormatter = dateFormat,
-            dateTimeFormatter = dateTimeFormat
+            formats = formats
         )
         return row.current.changesSince(row.previous)
     }
+
+    private fun textChange(field: ScheduleField, old: String?, new: String?) =
+        ScheduleChange(field, old?.let(ChangeValue::Text), new?.let(ChangeValue::Text))
 
     private fun details(
         historyId: Uuid,

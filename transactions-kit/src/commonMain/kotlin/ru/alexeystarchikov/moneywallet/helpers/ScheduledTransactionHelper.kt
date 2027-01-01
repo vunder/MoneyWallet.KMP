@@ -341,7 +341,7 @@ fun skipEndsSeries(remainingOccurrences: Int?, skipCount: Int): Boolean =
 fun isLastOccurrence(type: ScheduleType, repeatCount: Int?, payedCount: Int): Boolean =
     repeatCount != null && type.isRepeatable() && payedCount == repeatCount - 1
 
-fun ScheduledTransaction.isNothingToExecute(): Boolean {
-    return this.type === ScheduleType.Once ||
-            this.repeatCount != null && this.payedCount >= this.repeatCount!!
-}
+fun ScheduledTransaction.isNothingToExecute(): Boolean = isNothingToExecute(type, repeatCount, payedCount)
+
+fun isNothingToExecute(type: ScheduleType, repeatCount: Int?, payedCount: Int): Boolean =
+    type == ScheduleType.Once || repeatCount != null && payedCount >= repeatCount

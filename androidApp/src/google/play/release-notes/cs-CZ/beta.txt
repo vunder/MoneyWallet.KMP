@@ -2,5 +2,5 @@
 Kalendář: nový vzhled, součty měsíce a dne, všechny plánované platby, filtr, správné názvy dnů
 Rozpis: nový kompaktní vzhled, co zbývá tento měsíc, opakování do konce měsíce, rychlé akce
 Rozpis: úprava zachová odložené datum
-Historie rozpisu: správná data, změny a účty převodů
+Historie rozpisu: nový kompaktní vzhled se souhrnem, správná data a změny
 Dashboard: upozornění na chybné datum při odložení

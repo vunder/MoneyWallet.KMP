@@ -577,19 +577,29 @@
     <string name="schedule_show_history">История изменений</string>
 
     <!-- Scheduled transaction history -->
-    <string name="schedule_history_edit_type_create">Создать</string>
-    <string name="schedule_history_edit_type_edit">Изменить</string>
-    <string name="schedule_history_edit_type_delete">Удалить</string>
-    <string name="schedule_history_edit_type_skip">Пропустить</string>
-    <string name="schedule_history_edit_type_skip_next">Следующий раз:</string>
-    <string name="schedule_history_edit_type_postpone">Отложить</string>
-    <string name="schedule_history_edit_type_execute">Выполнить</string>
-    <string name="schedule_history_edit_type_edit_and_execute">Изменить и выполнить</string>
-    <string name="schedule_history_planned_date">Запланировано на:</string>
-    <string name="schedule_history_empty_value">(пусто)</string>
-    <string name="schedule_history_edit_type_execute_automatically">Выполнить автоматически</string>
+    <string name="schedule_history_edit_type_create">Создано</string>
+    <string name="schedule_history_edit_type_edit">Изменено</string>
+    <string name="schedule_history_edit_type_delete">Удалено</string>
+    <string name="schedule_history_edit_type_skip">Пропущено</string>
+    <string name="schedule_history_edit_type_postpone">Отложено</string>
+    <string name="schedule_history_edit_type_execute">Выполнено</string>
+    <string name="schedule_history_edit_type_edit_and_execute">Изменено и выполнено</string>
+    <string name="schedule_history_edit_type_execute_automatically">Выполнено автоматически</string>
     <string name="schedule_history_edit_type_nothing_to_execute">Нечего выполнять</string>
-    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Нечего выполнять (автоматические)</string>
+    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Нечего выполнять автоматически</string>
+    <string name="schedule_history_title">История</string>
+    <string name="schedule_history_next">Следующий: %1$s</string>
+    <string name="schedule_history_next_last">%1$s, последний в серии</string>
+    <string name="schedule_history_last">Последний в серии</string>
+    <string name="schedule_history_first_payment">Первый платеж: %1$s</string>
+    <string name="schedule_history_due">Срок: %1$s</string>
+    <string name="schedule_history_transaction_deleted">Операция удалена</string>
+    <string name="schedule_history_no_dates">Дат больше нет</string>
+    <string name="schedule_history_progress">Прошло %1$d из %2$d</string>
+    <string name="schedule_history_removed">Удалено</string>
+    <string name="schedule_history_was_now">было %1$s, стало %2$s</string>
+    <string name="schedule_history_next_date">Следующая дата</string>
+    <string name="schedule_history_open_transaction">Открыть операцию</string>
 
     <!-- Review -->
     <string name="review_incomes">Доходы</string>

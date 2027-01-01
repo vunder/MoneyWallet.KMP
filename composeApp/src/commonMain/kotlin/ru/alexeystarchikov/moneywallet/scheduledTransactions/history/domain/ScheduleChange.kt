@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
 
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 
 enum class ScheduleField {
     Date,
@@ -15,8 +16,7 @@ enum class ScheduleField {
     Memo,
     Contact,
     OtherAccount,
-    Type,
-    RepeatPeriod,
+    Repeat,
     RepeatCount,
     WorkingDaysOnly,
     ExecuteAutomatically,
@@ -25,11 +25,17 @@ enum class ScheduleField {
     Tags
 }
 
+sealed interface ChangeValue {
+    data class Text(val text: String) : ChangeValue
+    data class Flag(val isOn: Boolean) : ChangeValue
+    data class Repeat(val type: ScheduleType, val period: Int?) : ChangeValue
+}
+
 /** [oldValue] is null for an added value, [newValue] for a removed one. */
 data class ScheduleChange(
     val field: ScheduleField,
-    val oldValue: String?,
-    val newValue: String?
+    val oldValue: ChangeValue?,
+    val newValue: ChangeValue?
 )
 
 /**
@@ -38,11 +44,16 @@ data class ScheduleChange(
  * The next date is compared with [HistoryItemModel.plannedDateText], as executions and postpones move it between edits.
  */
 fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleChange> = buildList {
-    fun compare(field: ScheduleField, old: Any?, new: Any?) {
-        val oldText = old?.toString()?.ifBlank { null }
-        val newText = new?.toString()?.ifBlank { null }
-        if (oldText != newText) add(ScheduleChange(field, oldText, newText))
+    fun compare(field: ScheduleField, old: ChangeValue?, new: ChangeValue?) {
+        if (old != new) add(ScheduleChange(field, old, new))
     }
+
+    fun compare(field: ScheduleField, old: String?, new: String?) =
+        compare(field, old?.ifBlank { null }?.let(ChangeValue::Text), new?.ifBlank { null }?.let(ChangeValue::Text))
+
+    fun compare(field: ScheduleField, old: Boolean, new: Boolean) =
+        compare(field, ChangeValue.Flag(old), ChangeValue.Flag(new))
+
 
     val current = this@changesSince
     if (previous != null) {
@@ -55,12 +66,11 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
         compare(ScheduleField.Amount, previous.amount.text, current.amount.text)
         compare(ScheduleField.Confirmed, previous.isConfirmed, current.isConfirmed)
         compare(ScheduleField.Number, previous.number, current.number)
-        compare(ScheduleField.Memo, previous.comparedMemo, current.comparedMemo)
+        compare(ScheduleField.Memo, previous.memo, current.memo)
         compare(ScheduleField.Contact, previous.contact, current.contact)
         compare(ScheduleField.OtherAccount, previous.otherAccountName, current.otherAccountName)
-        compare(ScheduleField.Type, previous.type, current.type)
-        compare(ScheduleField.RepeatPeriod, previous.repeatPeriod, current.repeatPeriod)
-        compare(ScheduleField.RepeatCount, previous.repeatCount, current.repeatCount)
+        compare(ScheduleField.Repeat, previous.repeat, current.repeat)
+        compare(ScheduleField.RepeatCount, previous.repeatCount?.toString(), current.repeatCount?.toString())
         compare(ScheduleField.WorkingDaysOnly, previous.isWorkingDaysOnly, current.isWorkingDaysOnly)
         compare(
             ScheduleField.ExecuteAutomatically,
@@ -74,3 +84,18 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
     if (previous != null && previous.tags.toSet() != current.tags.toSet())
         compare(ScheduleField.Tags, previous.tags.joinToString(), current.tags.joinToString())
 }
+
+/** The same rule has one form: every 1 month is every month, and the period is left out when the type does not use it. */
+private val HistoryItemModel.repeat: ChangeValue.Repeat
+    get() {
+        val isEveryOne = (repeatPeriod ?: 1) == 1
+        return when (type) {
+            ScheduleType.EveryNDays if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryDay, null)
+            ScheduleType.EveryNWeeks if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryWeek, null)
+            ScheduleType.EveryNMonths if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryMonth, null)
+            ScheduleType.EveryNDays, ScheduleType.EveryNWeeks, ScheduleType.EveryNMonths,
+            ScheduleType.EveryDaysOfWeek, ScheduleType.EverySomeDayOfWeekOfMonth ->
+                ChangeValue.Repeat(type, repeatPeriod)
+            else -> ChangeValue.Repeat(type, null)
+        }
+    }

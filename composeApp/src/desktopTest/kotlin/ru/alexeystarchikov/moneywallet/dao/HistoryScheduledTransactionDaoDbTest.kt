@@ -12,6 +12,8 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,11 +46,13 @@ class HistoryScheduledTransactionDaoDbTest {
         next: LocalDate,
         payedCount: Int = 0,
         start: LocalDate = sep7,
-        accountId: Uuid? = null
+        accountId: Uuid? = null,
+        executedId: Uuid? = null
     ): Uuid {
         val entry = HistoryScheduledTransaction(
             id = Uuid.random(),
             editMode = mode,
+            executedTransactionId = executedId,
             processingDate = processed,
             parentId = scheduleId,
             accountId = accountId ?: database.accountDao.all().first().id,
@@ -95,6 +99,33 @@ class HistoryScheduledTransactionDaoDbTest {
     private suspend fun plannedDates() = history().map { it.plannedDate?.date }
 
     private suspend fun lastScheduledDate() = dao.getLastHistory(scheduleId).first()?.nextPayDate?.date
+
+    @Test
+    fun onlyAnExecutionWithAnExistingTransactionHasOne() = runTest {
+        val transaction = Transaction(id = Uuid.random(), accountId = database.accountDao.all().first().id)
+        database.transactionDao.add(transaction)
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+        add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1, executedId = transaction.id)
+        add(ScheduleEditHistory.Execute, oct5.atTime(9, 0), nov5, payedCount = 2, executedId = Uuid.random())
+
+        assertEquals(listOf(false, true, false), history().map { it.hasTransaction })
+    }
+
+    @Test
+    fun scheduleDetailsAreEmptyAfterTheScheduleIsDeleted() = runTest {
+        val accounts = listOf(addAccount("Checking"), addAccount("Savings"))
+        val (own, other) = accounts.map {
+            ScheduledTransaction(id = Uuid.random(), accountId = it, type = ScheduleType.EveryMonth)
+        }
+        own.otherTransactionId = other.id
+        listOf(own, other).forEach { database.scheduledTransactionDao.add(it) }
+
+        val details = database.scheduledTransactionDao.getScheduleDetails(own.id)
+        assertEquals("Checking" to "Savings", details.first()?.let { it.accountName to it.otherAccountName })
+
+        database.scheduledTransactionDao.remove(own)
+        assertNull(details.first())
+    }
 
     @Test
     fun executionsWithoutEditsShowTheirOwnDueDates() = runTest {

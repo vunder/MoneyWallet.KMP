@@ -17,6 +17,28 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.uuid.Uuid
 
+/** Schedules with names of everything they refer to; a transfer also has the account on its other side. */
+private const val SCHEDULE_DETAILS = """
+SELECT
+    t.*,
+    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
+    Account.Name AS AccountName,
+    Account.Type AS AccountType,
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    Receiver.FullName AS ReceiverName,
+    Category.FullName AS CategoryName,
+    Project.FullName AS ProjectName,
+    OtherAccount.Name AS OtherAccountName,
+    OtherAccount.Type AS OtherAccountType
+FROM ScheduledTransaction t
+JOIN Account ON Account.AccountID=t.AccountAccountID
+LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
+LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
+LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
+LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
+LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+"""
+
 @Dao
 interface ScheduledTransactionDao {
     @Insert
@@ -71,25 +93,7 @@ interface ScheduledTransactionDao {
     @Transaction
     @ColumnTypeConverters(DateTypeConverter::class)
     @Query(
-        """
-SELECT
-    t.*,
-    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
-    Account.Name AS AccountName,
-    Account.Type AS AccountType,
-    Account.CurrencyCurrencyID AS AccountCurrencyID,
-    Receiver.FullName AS ReceiverName,
-    Category.FullName AS CategoryName,
-    Project.FullName AS ProjectName,
-    OtherAccount.Name AS OtherAccountName,
-    OtherAccount.Type AS OtherAccountType
-FROM ScheduledTransaction t
-JOIN Account ON Account.AccountID=t.AccountAccountID
-LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
-LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
-LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
-LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+        SCHEDULE_DETAILS + """
 WHERE
     t.Type >= 0
     AND Account.AccountId=:accountId
@@ -101,25 +105,7 @@ ORDER BY t.NextPayDate
     @Transaction
     @ColumnTypeConverters(DateTypeConverter::class)
     @Query(
-        """
-SELECT
-    t.*,
-    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
-    Account.Name AS AccountName,
-    Account.Type AS AccountType,
-    Account.CurrencyCurrencyID AS AccountCurrencyID,
-    Receiver.FullName AS ReceiverName,
-    Category.FullName AS CategoryName,
-    Project.FullName AS ProjectName,
-    OtherAccount.Name AS OtherAccountName,
-    OtherAccount.Type AS OtherAccountType
-FROM ScheduledTransaction t
-JOIN Account ON Account.AccountID=t.AccountAccountID
-LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
-LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
-LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
-LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+        SCHEDULE_DETAILS + """
 WHERE
     t.Type >= 0
 ORDER BY t.NextPayDate
@@ -130,31 +116,23 @@ ORDER BY t.NextPayDate
     @Transaction
     @ColumnTypeConverters(DateTypeConverter::class)
     @Query(
-        """
-SELECT
-    t.*,
-    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
-    Account.Name AS AccountName,
-    Account.Type AS AccountType,
-    Account.CurrencyCurrencyID AS AccountCurrencyID,
-    Receiver.FullName AS ReceiverName,
-    Category.FullName AS CategoryName,
-    Project.FullName AS ProjectName,
-    OtherAccount.Name AS OtherAccountName,
-    OtherAccount.Type AS OtherAccountType
-FROM ScheduledTransaction t
-JOIN Account ON Account.AccountID=t.AccountAccountID
-LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
-LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
-LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
-LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+        SCHEDULE_DETAILS + """
 WHERE
     t.Type>0
 ORDER BY t.NextPayDate
 """
     )
     fun getScheduleDetails(): Flow<List<ScheduleDetails>>
+
+    /** One schedule; null when it does not exist, also after it is deleted. */
+    @Transaction
+    @ColumnTypeConverters(DateTypeConverter::class)
+    @Query(
+        SCHEDULE_DETAILS + """
+WHERE t.ScheduleID=:id
+"""
+    )
+    fun getScheduleDetails(id: Uuid): Flow<ScheduleDetails?>
 
     @Query(
         """

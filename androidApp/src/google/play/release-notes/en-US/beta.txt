@@ -2,5 +2,5 @@ Accounts: new compact look with tablet and computer support, your total balance,
 Calendar: new look, month and day totals, every planned payment, filter, correct weekday names
 Schedule: new compact look, what is left this month, repeats until month end, quick actions
 Schedule: editing a schedule keeps its postponed date
-Schedule history: correct dates, changes and transfer accounts
+Schedule history: new compact look with a summary, correct dates and changes
 Dashboard: message when the postponed date is wrong
