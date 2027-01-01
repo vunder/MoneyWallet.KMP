@@ -78,7 +78,6 @@ fun AccountsAndGroupsScreen(
     if (reorder) {
         val reorderItems = remember {
             tab.accounts
-                .filter { it.account.isOpen }
                 .map { it.account.id to it.account.name }
                 .toImmutableList()
         }
@@ -87,7 +86,7 @@ fun AccountsAndGroupsScreen(
             onDismiss = { reorder = false },
             onConfirm = {
                 reorder = false
-                viewModel.setOpenAccountsOrder(it)
+                viewModel.setAccountsOrder(it)
             }
         )
     }

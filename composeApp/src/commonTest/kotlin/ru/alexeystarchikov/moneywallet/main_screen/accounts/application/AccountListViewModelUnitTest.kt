@@ -13,9 +13,11 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -302,6 +304,20 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    fun `accounts should be read once at start`() = runTest {
+        var reads = 0
+        every { accountDaoMock.all } returns flow {
+            reads++
+            emit(listOf(account("a")))
+            awaitCancellation()
+        }
+
+        sut.accounts.first { it.isNotEmpty() }
+
+        assertEquals(1, reads)
+    }
+
+    @Test
     fun `tab rows should have the approximate balance for other currencies only`() = runTest {
         _all.emit(listOf(account("a"), account("b", 10, currency = euro), account("c", currency = Currency(id = Uuid.new()))))
 
@@ -313,7 +329,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    fun `setOpenAccountsOrder should keep closed accounts after the open ones in their order`() = runTest {
+    fun `setAccountsOrder should keep closed accounts after the open ones in their order`() = runTest {
         _showClosedAccountsFlow.value = false
         val a = account("a")
         val b = account("b", isOpen = false)
@@ -322,7 +338,7 @@ class AccountListViewModelUnitTest {
         _accountsOrderFlow.value = listOf(d.id, a.id, b.id, c.id)
         _all.emit(listOf(a, b, c, d))
 
-        sut.setOpenAccountsOrder(listOf(c.id, a.id)).join()
+        sut.setAccountsOrder(listOf(c.id, a.id)).join()
 
         assertEquals(listOf(c.id, a.id, d.id, b.id), _accountsOrderFlow.value)
         val tab = tab { it.accounts.names().first() == "c" }
@@ -331,13 +347,13 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    fun `setOpenAccountsOrder should not lose an account missing from the new order`() = runTest {
+    fun `setAccountsOrder should not lose an account missing from the new order`() = runTest {
         val a = account("a")
         val b = account("b")
         val closed = account("c", isOpen = false)
         _all.emit(listOf(a, b, closed))
 
-        sut.setOpenAccountsOrder(listOf(b.id)).join()
+        sut.setAccountsOrder(listOf(b.id)).join()
 
         assertEquals(listOf(b.id, a.id, closed.id), _accountsOrderFlow.value)
     }
