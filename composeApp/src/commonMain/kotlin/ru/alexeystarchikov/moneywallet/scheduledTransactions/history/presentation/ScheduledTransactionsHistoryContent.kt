@@ -66,7 +66,6 @@ fun ScheduledTransactionsHistoryContent(
                 ScheduleEditHistory.Execute -> ExecuteTemplate(
                     position = position,
                     item = item,
-                    prevItem = prevItem,
                     viewTransactionClick = clickHandler
                 )
 
@@ -85,7 +84,6 @@ fun ScheduledTransactionsHistoryContent(
                 ScheduleEditHistory.ExecuteAutomatically -> ExecuteAutomaticallyTemplate(
                     position = position,
                     item = item,
-                    prevItem = prevItem,
                     viewTransactionClick = clickHandler
                 )
 

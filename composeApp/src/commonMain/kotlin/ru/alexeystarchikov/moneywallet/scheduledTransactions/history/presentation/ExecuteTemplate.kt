@@ -39,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.Hist
 fun ExecuteTemplate(
     position: TimelineNodePosition,
     item: HistoryItemModel,
-    prevItem: HistoryItemModel?,
     viewTransactionClick: () -> Unit
 ) {
     TimelineNode(
@@ -76,7 +75,7 @@ fun ExecuteTemplate(
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
             )
-            prevItem?.let {
+            item.plannedDateText?.let { plannedDateText ->
                 Row {
                     Text(
                         text = stringResource(Res.string.schedule_history_planned_date),
@@ -84,7 +83,7 @@ fun ExecuteTemplate(
                     )
                     Text(
                         modifier = Modifier.padding(start = 4.dp),
-                        text = prevItem.nextPayDateText,
+                        text = plannedDateText,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -202,26 +201,9 @@ fun ExecuteTemplatePreview() {
             repeatPeriod = null,
             repeatCount = null,
             nextPayDateText = "23.11.2023",
+            plannedDateText = "13.11.2023",
             payedCount = 0,
             tags = listOf("1", "23")
-        ),
-        prevItem = HistoryItemModel(
-            id = "",
-            editMode = ScheduleEditHistory.Create,
-            processingDateText = "13.11.2023 11:34",
-            receiverName = "Some receiver",
-            accountName = "My cash",
-            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
-            categoryName = "Cat1:Cat2",
-            projectName = "Project1:Project2",
-            memo = "Some notes for the scheduled transaction",
-            hasSplits = false,
-            otherAccountName = null,
-            type = ScheduleType.EveryDay,
-            repeatPeriod = null,
-            repeatCount = null,
-            nextPayDateText = "23.12.2023",
-            payedCount = 0
         ),
         viewTransactionClick = {}
     )
@@ -248,10 +230,10 @@ fun ExecuteTemplatePreviewWithoutCategoryAndReceiver() {
             repeatPeriod = null,
             repeatCount = null,
             nextPayDateText = "23.11.2023",
+            plannedDateText = "13.11.2023",
             payedCount = 0,
             tags = listOf("1", "23")
         ),
-        prevItem = null,
         viewTransactionClick = {}
     )
 }
@@ -277,27 +259,10 @@ fun ExecuteTemplateWithTransactionPreview() {
             repeatPeriod = null,
             repeatCount = null,
             nextPayDateText = "23.11.2023",
+            plannedDateText = "13.11.2023",
             payedCount = 0,
             tags = listOf("1", "23"),
             hasTransaction = true
-        ),
-        prevItem = HistoryItemModel(
-            id = "",
-            editMode = ScheduleEditHistory.Create,
-            processingDateText = "13.11.2023 11:34",
-            receiverName = "Some receiver",
-            accountName = "My cash",
-            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
-            categoryName = "Cat1:Cat2",
-            projectName = "Project1:Project2",
-            memo = "Some notes for the scheduled transaction",
-            hasSplits = false,
-            otherAccountName = null,
-            type = ScheduleType.EveryDay,
-            repeatPeriod = null,
-            repeatCount = null,
-            nextPayDateText = "23.12.2023",
-            payedCount = 0
         ),
         viewTransactionClick = {}
     )

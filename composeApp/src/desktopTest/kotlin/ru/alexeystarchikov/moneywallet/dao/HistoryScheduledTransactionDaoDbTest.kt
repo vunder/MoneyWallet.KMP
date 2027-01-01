@@ -1,0 +1,122 @@
+package ru.alexeystarchikov.moneywallet.dao
+
+import androidx.paging.PagingSource
+import androidx.room3.Room
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.uuid.Uuid
+
+/** Planned dates of a monthly schedule's history against a real in-memory database. */
+class HistoryScheduledTransactionDaoDbTest {
+    private val database = MoneyWalletDatabase(
+        MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
+    )
+    private val dao = database.historyScheduledTransactionDao
+    private val scheduleId = Uuid.random()
+
+    @AfterTest
+    fun close() = database.close()
+
+    private val sep7 = LocalDate(2026, 9, 7)
+    private val oct5 = LocalDate(2026, 10, 5)
+    private val oct7 = LocalDate(2026, 10, 7)
+    private val oct9 = LocalDate(2026, 10, 9)
+    private val nov5 = LocalDate(2026, 11, 5)
+    private val dec5 = LocalDate(2026, 12, 5)
+
+    private suspend fun add(
+        mode: ScheduleEditHistory,
+        processed: LocalDateTime,
+        next: LocalDate,
+        payedCount: Int = 0
+    ): Uuid {
+        val entry = HistoryScheduledTransaction(
+            id = Uuid.random(),
+            editMode = mode,
+            processingDate = processed,
+            parentId = scheduleId,
+            accountId = database.accountDao.all().first().id,
+            type = ScheduleType.EveryMonth,
+            nextPayDate = next.atTime(0, 0),
+            payedCount = payedCount
+        )
+        dao.add(entry)
+        return entry.id
+    }
+
+    /** Oldest entry first. */
+    private suspend fun history(): List<ScheduleHistoryDetails> {
+        val page = dao.getHistory(scheduleId)
+            .load(PagingSource.LoadParams.Refresh(key = null, loadSize = 50, placeholdersEnabled = false))
+        return assertIs<PagingSource.LoadResult.Page<Int, ScheduleHistoryDetails>>(page).data.reversed()
+    }
+
+    private suspend fun plannedDates() = history().map { it.plannedDate?.date }
+
+    @Test
+    fun executionsWithoutEditsShowTheirOwnDueDates() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+        add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
+        add(ScheduleEditHistory.ExecuteAutomatically, oct5.atTime(9, 0), nov5, payedCount = 2)
+        add(ScheduleEditHistory.EditAndExecute, nov5.atTime(9, 0), dec5, payedCount = 3)
+
+        assertEquals(listOf(null, sep7, oct5, nov5), plannedDates())
+    }
+
+    @Test
+    fun executionAfterAPostponeKeepsTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Execute, oct7.atTime(9, 0), nov5, payedCount = 1)
+
+        assertEquals(oct5, plannedDates().last())
+    }
+
+    @Test
+    fun executionAfterTwoPostponesKeepsTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+        add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7, payedCount = 1)
+        add(ScheduleEditHistory.Postpone, oct7.atTime(9, 0), oct9, payedCount = 1)
+        add(ScheduleEditHistory.Execute, oct9.atTime(9, 0), nov5, payedCount = 2)
+
+        assertEquals(oct5, plannedDates().last())
+    }
+
+    @Test
+    fun editAfterAnExecutionComparesFieldsWithTheCreateEntryButDatesWithTheExecution() = runTest {
+        val created = add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+        add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
+        add(ScheduleEditHistory.Edit, sep7.atTime(10, 0), oct5, payedCount = 1)
+
+        val edit = history().last()
+        assertEquals(oct5, edit.plannedDate?.date)
+        assertEquals(created, edit.previousHistoryId)
+    }
+
+    @Test
+    fun editAfterAPostponeStartsFromThePostponedDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7)
+
+        assertEquals(oct7, plannedDates().last())
+    }
+
+    @Test
+    fun firstEntryHasNoPlannedDate() = runTest {
+        add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
+
+        assertEquals(listOf<LocalDate?>(null), plannedDates())
+    }
+}

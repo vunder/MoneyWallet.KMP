@@ -70,7 +70,7 @@ fun EditTemplate(
             }
 
             val changeLog =
-                buildChangelog(item = item, prevItem = prevItem, includeScheduleFor = true)
+                buildChangelog(item = item, prevItem = prevItem)
             if (changeLog.isNotBlank())
                 Text(
                     modifier = Modifier.padding(top = 4.dp),

@@ -586,6 +586,7 @@
     <string name="schedule_history_edit_type_execute">Выполнить</string>
     <string name="schedule_history_edit_type_edit_and_execute">Изменить и выполнить</string>
     <string name="schedule_history_planned_date">Запланировано на:</string>
+    <string name="schedule_history_empty_value">(пусто)</string>
     <string name="schedule_history_edit_type_execute_automatically">Выполнить автоматически</string>
     <string name="schedule_history_edit_type_nothing_to_execute">Нечего выполнять</string>
     <string name="schedule_history_edit_type_nothing_to_execute_automatically">Нечего выполнять (автоматические)</string>
