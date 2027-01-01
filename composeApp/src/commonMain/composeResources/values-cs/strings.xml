@@ -576,19 +576,29 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_show_history">Zobrazit historii</string>
 
     <!-- Scheduled transaction history -->
-    <string name="schedule_history_edit_type_create">Nový</string>
-    <string name="schedule_history_edit_type_edit">Upravit</string>
-    <string name="schedule_history_edit_type_delete">Vymazat</string>
-    <string name="schedule_history_edit_type_skip">Přeskočit</string>
-    <string name="schedule_history_edit_type_skip_next">Příště:</string>
-    <string name="schedule_history_edit_type_postpone">Odložit</string>
-    <string name="schedule_history_edit_type_execute">Provést</string>
-    <string name="schedule_history_edit_type_edit_and_execute">Upravit a provést</string>
-    <string name="schedule_history_planned_date">Naplánováno na:</string>
-    <string name="schedule_history_empty_value">(prázdné)</string>
-    <string name="schedule_history_edit_type_execute_automatically">Provést automaticky</string>
-    <string name="schedule_history_edit_type_nothing_to_execute">Nothing to execute</string>
-    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Nothing to execute (automatically)</string>
+    <string name="schedule_history_edit_type_create">Vytvořeno</string>
+    <string name="schedule_history_edit_type_edit">Upraveno</string>
+    <string name="schedule_history_edit_type_delete">Smazáno</string>
+    <string name="schedule_history_edit_type_skip">Přeskočeno</string>
+    <string name="schedule_history_edit_type_postpone">Odloženo</string>
+    <string name="schedule_history_edit_type_execute">Provedeno</string>
+    <string name="schedule_history_edit_type_edit_and_execute">Upraveno a provedeno</string>
+    <string name="schedule_history_edit_type_execute_automatically">Provedeno automaticky</string>
+    <string name="schedule_history_edit_type_nothing_to_execute">Není co provést</string>
+    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Není co provést automaticky</string>
+    <string name="schedule_history_title">Historie</string>
+    <string name="schedule_history_next">Příště: %1$s</string>
+    <string name="schedule_history_next_last">%1$s, poslední v sérii</string>
+    <string name="schedule_history_last">Poslední v sérii</string>
+    <string name="schedule_history_first_payment">První platba: %1$s</string>
+    <string name="schedule_history_due">Termín: %1$s</string>
+    <string name="schedule_history_transaction_deleted">Transakce smazána</string>
+    <string name="schedule_history_no_dates">Žádné další termíny</string>
+    <string name="schedule_history_progress">Proběhlo %1$d z %2$d</string>
+    <string name="schedule_history_removed">Odstraněno</string>
+    <string name="schedule_history_was_now">bylo %1$s, nyní %2$s</string>
+    <string name="schedule_history_next_date">Další datum</string>
+    <string name="schedule_history_open_transaction">Otevřít transakci</string>
 
     <!-- Review -->
     <string name="review_incomes">Příjmy</string>

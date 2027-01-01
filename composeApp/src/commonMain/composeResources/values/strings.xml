@@ -588,19 +588,29 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="schedule_show_history">Show history</string>
 
     <!-- Scheduled transaction history -->
-    <string name="schedule_history_edit_type_create">Create</string>
-    <string name="schedule_history_edit_type_edit">Edit</string>
-    <string name="schedule_history_edit_type_delete">Delete</string>
-    <string name="schedule_history_edit_type_skip">Skip</string>
-    <string name="schedule_history_edit_type_skip_next">Next time at:</string>
-    <string name="schedule_history_edit_type_postpone">Postpone</string>
-    <string name="schedule_history_edit_type_execute">Execute</string>
-    <string name="schedule_history_edit_type_edit_and_execute">Edit and execute</string>
-    <string name="schedule_history_planned_date">Scheduled for:</string>
-    <string name="schedule_history_empty_value">(empty)</string>
-    <string name="schedule_history_edit_type_execute_automatically">Execute automatically</string>
+    <string name="schedule_history_edit_type_create">Created</string>
+    <string name="schedule_history_edit_type_edit">Edited</string>
+    <string name="schedule_history_edit_type_delete">Deleted</string>
+    <string name="schedule_history_edit_type_skip">Skipped</string>
+    <string name="schedule_history_edit_type_postpone">Postponed</string>
+    <string name="schedule_history_edit_type_execute">Executed</string>
+    <string name="schedule_history_edit_type_edit_and_execute">Edited and executed</string>
+    <string name="schedule_history_edit_type_execute_automatically">Executed automatically</string>
     <string name="schedule_history_edit_type_nothing_to_execute">Nothing to execute</string>
-    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Nothing to execute (automatically)</string>
+    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Nothing to execute automatically</string>
+    <string name="schedule_history_title">History</string>
+    <string name="schedule_history_next">Next: %1$s</string>
+    <string name="schedule_history_next_last">%1$s, last in the series</string>
+    <string name="schedule_history_last">Last in the series</string>
+    <string name="schedule_history_first_payment">First payment: %1$s</string>
+    <string name="schedule_history_due">Due %1$s</string>
+    <string name="schedule_history_transaction_deleted">Transaction deleted</string>
+    <string name="schedule_history_no_dates">No dates left</string>
+    <string name="schedule_history_progress">%1$d of %2$d passed</string>
+    <string name="schedule_history_removed">Removed</string>
+    <string name="schedule_history_was_now">was %1$s, now %2$s</string>
+    <string name="schedule_history_next_date">Next date</string>
+    <string name="schedule_history_open_transaction">Open transaction</string>
 
     <!-- Review -->
     <string name="review_incomes">Incomes</string>

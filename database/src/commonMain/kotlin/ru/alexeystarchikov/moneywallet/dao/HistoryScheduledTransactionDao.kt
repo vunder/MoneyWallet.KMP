@@ -118,7 +118,8 @@ SELECT
         LIMIT 1
     ) as DueDate,
     Account.CurrencyCurrencyID AS AccountCurrencyID,
-    ohst.AccountAccountID AS OtherAccountID
+    ohst.AccountAccountID AS OtherAccountID,
+    EXISTS(SELECT 1 FROM `Transaction` WHERE TransactionID=hst.ExecutedTransactionId) AS HasTransaction
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
@@ -140,7 +141,8 @@ SELECT
     NULL as PlannedDate,
     NULL as DueDate,
     Account.CurrencyCurrencyID AS AccountCurrencyID,
-    ohst.AccountAccountID AS OtherAccountID
+    ohst.AccountAccountID AS OtherAccountID,
+    EXISTS(SELECT 1 FROM `Transaction` WHERE TransactionID=hst.ExecutedTransactionId) AS HasTransaction
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID

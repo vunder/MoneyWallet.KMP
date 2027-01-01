@@ -82,7 +82,11 @@ internal val Amount.color: Color
 
 /** How often the schedule repeats */
 @Composable
-internal fun ScheduleUiModel.repeatRule(): String {
+internal fun ScheduleUiModel.repeatRule(): String = repeatRule(type, repeatPeriod)
+
+/** [repeatPeriod] is a number, or an encoded weekday for the types that repeat on weekdays */
+@Composable
+internal fun repeatRule(type: ScheduleType, repeatPeriod: Int?): String {
     val period = repeatPeriod ?: 1
     return when (type) {
         ScheduleType.None -> ""

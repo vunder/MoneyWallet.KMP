@@ -4,22 +4,35 @@ import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
-import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistorySummary
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.SeriesProgress
 
 class ScheduledTransactionHistoryViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
@@ -28,6 +41,8 @@ class ScheduledTransactionHistoryViewModelUnitTest {
     private lateinit var platformMock: Platform
     private lateinit var transactionPreferencesMock: TransactionPreferenceAccessor
 
+    private val scheduleId = Uuid.random()
+    private val scheduleDetails = MutableStateFlow<ScheduleDetails?>(null)
     private lateinit var sut: ScheduledTransactionHistoryViewModel
 
     @BeforeTest
@@ -36,9 +51,16 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         historyScheduledTransactionDaoMock = mock()
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { historyScheduledTransactionDao } returns historyScheduledTransactionDaoMock
+            every { scheduledTransactionDao } returns mock {
+                every { getScheduleDetails(scheduleId) } returns scheduleDetails
+            }
         }
         memoProcessorMock = mock()
-        platformMock = mock()
+        platformMock = mock {
+            every { getShortMonthNames() } returns
+                listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+            every { formatNumber(any(), any()) } returns "65"
+        }
         transactionPreferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(true)
         }
@@ -84,5 +106,45 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         sut.setId(id)
 
         assertEquals(id.asString(), savedStateHandleMock.get<String>("scheduleId"))
+    }
+
+    private suspend fun summaryOf(type: ScheduleType, repeatCount: Int?, paid: Int = 0): HistorySummary {
+        scheduleDetails.value = ScheduleDetails(
+            transaction = ScheduledTransaction(
+                id = scheduleId,
+                type = type,
+                repeatCount = repeatCount,
+                payedCount = paid,
+                nextPayDate = LocalDateTime(2026, 12, 6, 0, 0)
+            ),
+            categoryName = "Phone",
+            currencyID = Currency.UNKNOWN.id,
+            currency = Currency.UNKNOWN
+        )
+        sut.setId(scheduleId)
+        return assertNotNull(sut.summarySource.first().summary)
+    }
+
+    @Test
+    fun `summary of a series has its progress and the last payment`() = runTest {
+        val summary = summaryOf(ScheduleType.EveryMonth, repeatCount = 4, paid = 3)
+
+        assertEquals(SeriesProgress(passed = 3, total = 4), summary.progress)
+        assertTrue(summary.schedule.isLastOccurrence)
+        assertEquals("06 Dec 2026", summary.schedule.date.dateText)
+        assertEquals("Phone", summary.schedule.categoryName)
+    }
+
+    @Test
+    fun `endless and one-time schedules have no progress`() = runTest {
+        assertNull(summaryOf(ScheduleType.EveryMonth, repeatCount = null, paid = 3).progress)
+        assertNull(summaryOf(ScheduleType.Once, repeatCount = 1).progress)
+    }
+
+    @Test
+    fun `deleted schedule has no summary`() = runTest {
+        sut.setId(scheduleId)
+
+        assertNull(sut.summarySource.first().summary)
     }
 }

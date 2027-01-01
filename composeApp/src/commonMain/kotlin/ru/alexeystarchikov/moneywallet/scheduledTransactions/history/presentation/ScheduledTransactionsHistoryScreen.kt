@@ -6,11 +6,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.collectAsLazyPagingItems
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.schedule_show_history
+import moneywallet.composeapp.generated.resources.schedule_history_title
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
@@ -28,7 +30,7 @@ fun ScheduledTransactionsHistoryScreen(
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(Res.string.schedule_show_history)) },
+                title = { Text(text = stringResource(Res.string.schedule_history_title)) },
                 navigationIcon = { BackNavigationButton(onClick = onBack) }
             )
         }
@@ -41,12 +43,14 @@ fun ScheduledTransactionsHistoryScreen(
             }
         }
 
+        val state by viewModel.summary.collectAsState()
         ScheduledTransactionsHistoryContent(
+            state = state,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPaddings),
             data = data,
-            onEditTransactionClick = method
+            onOpenTransaction = method
         )
     }
 }

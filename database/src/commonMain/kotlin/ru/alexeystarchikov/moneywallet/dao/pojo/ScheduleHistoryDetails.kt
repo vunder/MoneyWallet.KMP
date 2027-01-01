@@ -99,5 +99,9 @@ data class ScheduleHistoryDetails(
 
     /** Account on the other side of a transfer; null for other schedules. */
     @ColumnInfo(name = "OtherAccountID")
-    val otherAccountId: Uuid? = null
+    val otherAccountId: Uuid? = null,
+
+    /** The executed transaction still exists. */
+    @ColumnInfo(name = "HasTransaction")
+    val hasTransaction: Boolean = false
 )
