@@ -12,9 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,9 +54,8 @@ class AccountListViewModel(
     transactionPreferences: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private val _tableNotification = MutableStateFlow(0)
-    private val triggerFlow = merge(flowOf(1), _tableNotification)
     private val sourceAccountsFlow =
-        triggerFlow.flatMapLatest { database.accountRepo.allWithBalanceNoCache }
+        _tableNotification.flatMapLatest { database.accountRepo.allWithBalanceNoCache }
 
     // No distinctUntilChanged: Account.equals ignores isOpen, isConsiderBalance and other shown fields
     private val orderedAccountsFlow = combine(
@@ -139,10 +136,10 @@ class AccountListViewModel(
         appPreferenceAccessor.setShowClosedAccounts(value)
     }
 
-    /** Saves the order of open accounts; closed ones go after them in their current order */
-    fun setOpenAccountsOrder(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
+    /** Saves the order of the accounts in the first section; the others go after them, closed ones last */
+    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         val (open, closed) = orderedAccountsFlow.first().partition { it.isOpen }
-        // An account opened or created meanwhile is not in the value
+        // Closed accounts with their own section and accounts created meanwhile are not in the value
         val rest = (open + closed).map { it.id } - value.toSet()
         appPreferenceAccessor.setAccountsOrder(value + rest)
     }

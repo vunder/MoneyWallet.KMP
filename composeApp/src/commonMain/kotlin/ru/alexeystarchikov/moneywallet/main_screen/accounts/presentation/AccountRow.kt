@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -185,18 +183,18 @@ private fun AccountRowUiModel.subtitle(): String = buildList {
 /** Custom account image, or the account type icon on a tile */
 @Composable
 private fun AccountIconTile(account: AccountUiModel, modifier: Modifier) {
-    val hasImage = account.image?.isNotEmpty() == true
+//    val hasImage = account.image?.isNotEmpty() == true
     Box(
         modifier = modifier
             .size(IconSize)
-            .clip(RoundedCornerShape(12.dp))
-            .then(
-                if (hasImage) Modifier
-                else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            ),
+        /*.clip(RoundedCornerShape(12.dp))
+        .then(
+            if (hasImage) Modifier
+            else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        )*/,
         contentAlignment = Alignment.Center
     ) {
-        AccountImage(account, dbSize = if (hasImage) 40 else 24)
+        AccountImage(account, dbSize = 40/*if (hasImage) 40 else 24*/)
     }
 }
 
