@@ -94,16 +94,40 @@ class HistoryRowMapperUnitTest {
 
     @Test
     fun `edit of another field does not list a templated memo as changed`() = runTest {
-        listOf(ScheduleEditHistory.Edit, ScheduleEditHistory.EditAndExecute).forEach { editMode ->
-            val changes = changesAfterCreate(
-                createdMemo = "Rent {day}",
-                editMode = editMode,
-                editedMemo = "Rent {day}",
-                editedNumber = "42"
-            )
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.Edit,
+            editedMemo = "Rent {day}",
+            editedNumber = "42"
+        )
 
-            assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
-        }
+        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+    }
+
+    // The memo is stored expanded for the due date: the form is filled with the expanded text
+    @Test
+    fun `edit and execute of another field does not list a templated memo as changed`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.EditAndExecute,
+            editedMemo = "Rent 2025-03-07",
+            editedNumber = "42",
+            dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
+        )
+
+        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+    }
+
+    @Test
+    fun `edit and execute with another memo lists it`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.EditAndExecute,
+            editedMemo = "Flat",
+            dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
+        )
+
+        assertEquals(listOf(ScheduleChange(ScheduleField.Memo, "Rent 2025-03-07", "Flat")), changes)
     }
 
     @Test
@@ -124,7 +148,8 @@ class HistoryRowMapperUnitTest {
         createdMemo: String,
         editMode: ScheduleEditHistory,
         editedMemo: String,
-        editedNumber: String? = null
+        editedNumber: String? = null,
+        dueDate: LocalDateTime? = null
     ): List<ScheduleChange> {
         val createdId = Uuid.random()
         val created = details(createdId, editMode = ScheduleEditHistory.Create, memo = createdMemo)
@@ -134,7 +159,7 @@ class HistoryRowMapperUnitTest {
             editMode = editMode,
             memo = editedMemo,
             number = editedNumber
-        )
+        ).copy(dueDate = dueDate)
         val daoMock = mock<HistoryScheduledTransactionDao>(MockMode.autofill)
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { historyScheduledTransactionDao } returns daoMock

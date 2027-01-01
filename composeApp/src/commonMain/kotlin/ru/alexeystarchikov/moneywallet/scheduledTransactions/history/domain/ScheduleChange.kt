@@ -55,7 +55,7 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
         compare(ScheduleField.Amount, previous.amount.text, current.amount.text)
         compare(ScheduleField.Confirmed, previous.isConfirmed, current.isConfirmed)
         compare(ScheduleField.Number, previous.number, current.number)
-        compare(ScheduleField.Memo, previous.memoTemplate, current.memoTemplate)
+        compare(ScheduleField.Memo, previous.comparedMemo, current.comparedMemo)
         compare(ScheduleField.Contact, previous.contact, current.contact)
         compare(ScheduleField.OtherAccount, previous.otherAccountName, current.otherAccountName)
         compare(ScheduleField.Type, previous.type, current.type)

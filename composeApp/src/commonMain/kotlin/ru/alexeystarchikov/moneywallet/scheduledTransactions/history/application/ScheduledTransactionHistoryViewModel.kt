@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
@@ -68,7 +69,16 @@ internal class HistoryRowMapper(
                 }
             }
 
-        return HistoryRowModel(current = current, previous = previous)
+        return HistoryRowModel(current = current, previous = previous?.comparableWith(item))
+    }
+
+    /** An edit and execute stores its memo with the templates expanded for the due date. */
+    private suspend fun HistoryItemModel.comparableWith(item: ScheduleHistoryDetails): HistoryItemModel {
+        val dueDate = item.dueDate
+        return if (item.schedule.editMode == ScheduleEditHistory.EditAndExecute && dueDate != null)
+            copy(comparedMemo = memoProcessor.processTemplates(comparedMemo, dueDate))
+        else
+            this
     }
 }
 

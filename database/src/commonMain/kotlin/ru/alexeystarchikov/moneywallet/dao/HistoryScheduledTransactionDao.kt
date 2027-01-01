@@ -75,6 +75,18 @@ SELECT
         ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
         LIMIT 1
     ) as PlannedDate,
+    (
+        SELECT ph.NextPayDate
+        FROM HistoryScheduledTransaction ph
+        WHERE ph.ParentScheduledTransactionID = hst.ParentScheduledTransactionID
+          AND ph.Type > 0
+          AND (
+              ph.ProcessingDate < hst.ProcessingDate
+              OR (ph.ProcessingDate = hst.ProcessingDate AND ph.PayedCount < hst.PayedCount)
+          )
+        ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
+        LIMIT 1
+    ) as DueDate,
     Account.CurrencyCurrencyID AS AccountCurrencyID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
@@ -96,6 +108,7 @@ SELECT
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
     NULL as PreviousHistoryScheduleID,
     NULL as PlannedDate,
+    NULL as DueDate,
     Account.CurrencyCurrencyID AS AccountCurrencyID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
