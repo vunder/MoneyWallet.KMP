@@ -2,4 +2,4 @@
 Účty v jiné měně ukazují i částku v hlavní měně
 U kreditních karet je vidět, jaká část limitu je využita
 Skupiny účtů lze sbalit
-Zavřené účty jsou ve vlastní sekci na konci seznamu
+„Zobrazit pouze otevřené účty“ přesune zavřené účty do vlastní sekce na konci

@@ -102,6 +102,7 @@ class AccountListViewModelUnitTest {
         applicationPrefsAccessorMock = mock {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
+            everySuspend { setShowClosedAccounts(any()) } calls { (value: Boolean) -> _showClosedAccountsFlow.value = value }
             every { accountsOrderFlow } returns _accountsOrderFlow
             everySuspend { setAccountsOrder(any()) } calls { (order: List<Uuid>) -> _accountsOrderFlow.value = order }
         }
@@ -244,27 +245,40 @@ class AccountListViewModelUnitTest {
     private fun List<AccountRowUiModel>.names() = map { it.account.name }
 
     @Test
-    fun `tab should split open and closed accounts whatever the show closed setting is`() = runTest {
+    fun `tab should have closed accounts in their own section when only open ones are shown`() = runTest {
         _showClosedAccountsFlow.value = false
         _all.emit(listOf(account("a"), account("b", isOpen = false), account("c")))
 
         val tab = tab()
 
-        assertEquals(listOf("a", "c"), tab.open.names())
+        assertEquals(listOf("a", "c"), tab.accounts.names())
         assertEquals(listOf("b"), tab.closed.names())
     }
 
     @Test
+    fun `tab should have all accounts in the first section when closed ones are shown`() = runTest {
+        _showClosedAccountsFlow.value = false
+        _all.emit(listOf(account("a"), account("b", isOpen = false), account("c")))
+        tab()
+
+        sut.setShowClosedAccounts(true).join()
+
+        val tab = tab { it.closed.isEmpty() }
+        assertEquals(listOf("a", "b", "c"), tab.accounts.names())
+    }
+
+    @Test
     fun `tab should update when only the open or in total flag changes`() = runTest {
+        _showClosedAccountsFlow.value = false
         val a = account("a")
         _all.emit(listOf(a))
-        assertEquals(listOf("a"), tab().open.names())
+        assertEquals(listOf("a"), tab().accounts.names())
 
         _all.emit(listOf(a.copy(isConsiderBalance = false)))
-        assertEquals(listOf("a"), tab { it.open.any { row -> !row.isInTotal } }.open.names())
+        assertEquals(listOf("a"), tab { it.accounts.any { row -> !row.isInTotal } }.accounts.names())
 
         _all.emit(listOf(a.copy(isOpen = false)))
-        assertEquals(listOf("a"), tab { it.open.isEmpty() }.closed.names())
+        assertEquals(listOf("a"), tab { it.accounts.isEmpty() }.closed.names())
     }
 
     @Test
@@ -284,14 +298,14 @@ class AccountListViewModelUnitTest {
         assertEquals(70.0, summary.total.value.doubleValue(false))
         assertEquals(120.0, summary.have.value.doubleValue(false))
         assertEquals(50.0, summary.owe.value.doubleValue(false))
-        assertEquals(listOf(true, true, true, false), tab.open.map { it.isInTotal })
+        assertEquals(listOf(true, true, true, false), tab.accounts.map { it.isInTotal })
     }
 
     @Test
     fun `tab rows should have the approximate balance for other currencies only`() = runTest {
         _all.emit(listOf(account("a"), account("b", 10, currency = euro), account("c", currency = Currency(id = Uuid.new()))))
 
-        val rows = tab().open
+        val rows = tab().accounts
 
         assertNull(rows[0].approximateBalance)
         assertTrue(rows[1].approximateBalance!!.contains("20.0"))
@@ -300,6 +314,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun `setOpenAccountsOrder should keep closed accounts after the open ones in their order`() = runTest {
+        _showClosedAccountsFlow.value = false
         val a = account("a")
         val b = account("b", isOpen = false)
         val c = account("c")
@@ -310,8 +325,8 @@ class AccountListViewModelUnitTest {
         sut.setOpenAccountsOrder(listOf(c.id, a.id)).join()
 
         assertEquals(listOf(c.id, a.id, d.id, b.id), _accountsOrderFlow.value)
-        val tab = tab { it.open.names().first() == "c" }
-        assertEquals(listOf("c", "a"), tab.open.names())
+        val tab = tab { it.accounts.names().first() == "c" }
+        assertEquals(listOf("c", "a"), tab.accounts.names())
         assertEquals(listOf("d", "b"), tab.closed.names())
     }
 

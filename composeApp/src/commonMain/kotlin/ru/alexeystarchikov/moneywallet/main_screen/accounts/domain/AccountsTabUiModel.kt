@@ -7,7 +7,9 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 /** "All accounts" list and the summary above it */
 @Immutable
 data class AccountsTabUiModel(
-    val open: ImmutableList<AccountRowUiModel> = persistentListOf(),
+    /** The first section: all accounts, or only open ones */
+    val accounts: ImmutableList<AccountRowUiModel> = persistentListOf(),
+    /** The "Closed accounts" section; empty when closed accounts are in [accounts] */
     val closed: ImmutableList<AccountRowUiModel> = persistentListOf(),
     /** null until accounts are loaded */
     val summary: AccountsSummaryUiModel? = null

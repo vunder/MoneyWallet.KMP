@@ -18,6 +18,8 @@ import moneywallet.composeapp.generated.resources.account_group_delete_button_ye
 import moneywallet.composeapp.generated.resources.account_group_delete_message
 import moneywallet.composeapp.generated.resources.account_group_delete_title
 import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.account_list_show_all
+import moneywallet.composeapp.generated.resources.account_list_show_only_open
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -49,6 +51,21 @@ fun AccountsAndGroupsScreen(
     val viewAccounts by viewModel.showAccounts.collectAsState()
 
     additionalActions[1] = {
+        val showClosedAccounts by viewModel.showClosedAccounts.collectAsState()
+        DropdownMenuItem(
+            text = {
+                ContextMenuText(
+                    stringResource(
+                        if (showClosedAccounts) Res.string.account_list_show_only_open
+                        else Res.string.account_list_show_all
+                    )
+                )
+            },
+            onClick = {
+                onCloseMenu()
+                viewModel.setShowClosedAccounts(!showClosedAccounts)
+            }
+        )
         DropdownMenuItem(
             enabled = viewAccounts,
             text = { ContextMenuText(stringResource(Res.string.account_list_reorder)) },
@@ -60,7 +77,12 @@ fun AccountsAndGroupsScreen(
     }
 
     if (reorder) {
-        val reorderItems = remember { tab.open.map { it.account.id to it.account.name }.toImmutableList() }
+        val reorderItems = remember {
+            tab.accounts
+                .filter { it.account.isOpen }
+                .map { it.account.id to it.account.name }
+                .toImmutableList()
+        }
         ReorderItemsDialog(
             items = reorderItems,
             onDismiss = { reorder = false },
@@ -118,7 +140,7 @@ fun AccountsAndGroupsScreen(
     if (viewAccounts) {
         AccountsListScreen(
             header = header,
-            accounts = tab.open,
+            accounts = tab.accounts,
             closedAccounts = tab.closed,
             isClosedExpanded = isClosedExpanded,
             onClosedToggle = { isClosedExpanded = !isClosedExpanded },

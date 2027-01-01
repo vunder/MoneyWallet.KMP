@@ -2,4 +2,4 @@ Accounts: new compact look with your total balance, what you have and what you o
 Accounts in other currencies also show the amount in the main currency
 Credit cards show how much of the limit is used
 Account groups can be collapsed
-Closed accounts are in their own section at the bottom of the list
+"Show only open accounts" moves closed accounts to their own section at the bottom

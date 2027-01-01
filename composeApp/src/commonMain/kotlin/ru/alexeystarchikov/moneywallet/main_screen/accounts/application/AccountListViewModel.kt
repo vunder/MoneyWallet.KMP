@@ -84,31 +84,35 @@ class AccountListViewModel(
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    /** The accounts tab: all accounts in the user's order, closed ones separately, and their totals */
+    val showClosedAccounts = appPreferenceAccessor.showClosedAccountsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    /** The accounts tab in the user's order; closed accounts are separate unless they are shown with the others */
     val tab = combine(
         orderedAccountsFlow,
         database.currencyRepo.observeAll,
         database.currencyRateDao.actualRates(),
-        transactionPreferences.preserveDecimalsFlow
-    ) { accounts, currencies, rates, preserveDecimals ->
+        transactionPreferences.preserveDecimalsFlow,
+        appPreferenceAccessor.showClosedAccountsFlow
+    ) { accounts, currencies, rates, preserveDecimals, showClosed ->
         val currencyById = currencies.associateBy { it.id }
         val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
         val converter = MainCurrencyConverter(mainCurrency, rates) {
             it.formatWith(platform, mainCurrency, preserveDecimals)
         }
 
-        val (open, closed) = accounts
+        val (first, closed) = accounts
             .map {
                 accountUiModelFactory.createRow(
                     account = it,
                     currency = currencyById[it.currencyId] ?: Currency.UNKNOWN,
                     converter = converter
-                ) to it.isOpen
+                ) to (showClosed || it.isOpen)
             }
-            .partition { (_, isOpen) -> isOpen }
+            .partition { (_, isFirst) -> isFirst }
         val summary = AccountsSummary.of(accounts, converter)
         AccountsTabUiModel(
-            open = open.map { it.first }.toImmutableList(),
+            accounts = first.map { it.first }.toImmutableList(),
             closed = closed.map { it.first }.toImmutableList(),
             summary = AccountsSummaryUiModel(
                 total = converter.toBalance(summary.total),
@@ -129,6 +133,10 @@ class AccountListViewModel(
 
     fun setViewGroups(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setShowAccountGroups(value)
+    }
+
+    fun setShowClosedAccounts(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        appPreferenceAccessor.setShowClosedAccounts(value)
     }
 
     /** Saves the order of open accounts; closed ones go after them in their current order */
