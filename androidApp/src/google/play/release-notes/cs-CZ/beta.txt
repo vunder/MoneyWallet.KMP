@@ -1,5 +1,2 @@
 Účty: nový kompaktní vzhled, celkový zůstatek, kolik máte a kolik dlužíte
 Účty v jiné měně ukazují i částku v hlavní měně
-U kreditních karet je vidět, jaká část limitu je využita
-Skupiny účtů lze sbalit
-„Zobrazit pouze otevřené účty“ přesune zavřené účty do vlastní sekce na konci
