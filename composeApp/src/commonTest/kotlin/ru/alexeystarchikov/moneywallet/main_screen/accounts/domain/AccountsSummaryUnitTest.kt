@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,13 +11,17 @@ import kotlin.uuid.Uuid
 class AccountsSummaryUnitTest {
     private val main = Uuid.random()
     private val euro = Uuid.random()
-    private val rates = AccountRates(listOf(CurrencyRate(parentCurrencyId = euro, rate = 2.0)))
+    private val converter = MainCurrencyConverter(
+        mainCurrency = Currency(id = main, isMain = true),
+        rates = listOf(CurrencyRate(parentCurrencyId = euro, rate = 2.0)),
+        format = { it.toStringExpanded() }
+    )
 
     private fun account(balance: Int, currencyId: Uuid = main) =
         Account(id = Uuid.random(), currencyId = currencyId, balance = BigDecimal.fromInt(balance))
 
     private fun check(have: Double, owe: Double, total: Double, vararg accounts: Account) {
-        val summary = AccountsSummary.of(accounts.toList(), rates)
+        val summary = AccountsSummary.of(accounts.toList(), converter)
         assertEquals(have, summary.have.doubleValue(false))
         assertEquals(owe, summary.owe.doubleValue(false))
         assertEquals(total, summary.total.doubleValue(false))
@@ -43,5 +48,9 @@ class AccountsSummaryUnitTest {
 
     @Test
     fun accountWithoutBalanceCountsAsZero() =
-        check(have = 1.0, owe = 0.0, total = 1.0, account(1), Account(id = Uuid.random()))
+        check(have = 1.0, owe = 0.0, total = 1.0, account(1), Account(id = Uuid.random(), currencyId = main))
+
+    @Test
+    fun skipsCurrenciesWithoutARateLikeTheDashboardTotal() =
+        check(have = 1.0, owe = 0.0, total = 1.0, account(1), account(500, Uuid.random()))
 }

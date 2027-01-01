@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -31,12 +30,11 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRates
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsSummary
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsSummaryUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsTabUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.MainCurrencyConverter
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.orderedBy
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -95,29 +93,27 @@ class AccountListViewModel(
     ) { accounts, currencies, rates, preserveDecimals ->
         val currencyById = currencies.associateBy { it.id }
         val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
-        val accountRates = AccountRates(rates)
-        fun format(value: BigDecimal) = value.formatWith(platform, mainCurrency, preserveDecimals)
-        fun balance(value: BigDecimal) = AccountBalance(value, format(value))
+        val converter = MainCurrencyConverter(mainCurrency, rates) {
+            it.formatWith(platform, mainCurrency, preserveDecimals)
+        }
 
         val (open, closed) = accounts
             .map {
                 accountUiModelFactory.createRow(
                     account = it,
                     currency = currencyById[it.currencyId] ?: Currency.UNKNOWN,
-                    mainCurrency = mainCurrency,
-                    rates = accountRates,
-                    formatMain = ::format
+                    converter = converter
                 ) to it.isOpen
             }
             .partition { (_, isOpen) -> isOpen }
-        val summary = AccountsSummary.of(accounts, accountRates)
+        val summary = AccountsSummary.of(accounts, converter)
         AccountsTabUiModel(
             open = open.map { it.first }.toImmutableList(),
             closed = closed.map { it.first }.toImmutableList(),
             summary = AccountsSummaryUiModel(
-                total = balance(summary.total),
-                have = balance(summary.have),
-                owe = balance(summary.owe)
+                total = converter.toBalance(summary.total),
+                have = converter.toBalance(summary.have),
+                owe = converter.toBalance(summary.owe)
             )
         )
     }

@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +65,6 @@ private fun Summary(summary: AccountsSummaryUiModel) {
         Column(Modifier.padding(end = 16.dp)) {
             SummaryLabel(stringResource(Res.string.review_total_balance))
             Text(
-                modifier = Modifier.testTag("accounts-total"),
                 text = summary.total.text,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
@@ -77,27 +75,24 @@ private fun Summary(summary: AccountsSummaryUiModel) {
             SummaryAmount(
                 label = stringResource(Res.string.accounts_you_have),
                 amount = summary.have,
-                color = MaterialTheme.colorScheme.onSurface,
-                tag = "accounts-have"
+                color = MaterialTheme.colorScheme.onSurface
             )
             SummaryAmount(
                 label = stringResource(Res.string.account_loan_you_owe),
                 amount = summary.owe,
                 color =
                     if (summary.owe.value > BigDecimal.ZERO) customColors.dashboardAmountNegativeColor
-                    else MaterialTheme.colorScheme.onSurface,
-                tag = "accounts-owe"
+                    else MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
 
 @Composable
-private fun SummaryAmount(label: String, amount: AccountBalance, color: Color, tag: String) {
+private fun SummaryAmount(label: String, amount: AccountBalance, color: Color) {
     Column(horizontalAlignment = Alignment.End) {
         SummaryLabel(label)
         Text(
-            modifier = Modifier.testTag(tag),
             text = amount.text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
