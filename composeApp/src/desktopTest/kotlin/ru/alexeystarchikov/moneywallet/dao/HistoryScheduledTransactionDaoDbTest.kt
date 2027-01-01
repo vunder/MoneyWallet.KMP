@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
 import androidx.room3.Room
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -38,7 +39,8 @@ class HistoryScheduledTransactionDaoDbTest {
         mode: ScheduleEditHistory,
         processed: LocalDateTime,
         next: LocalDate,
-        payedCount: Int = 0
+        payedCount: Int = 0,
+        start: LocalDate = sep7
     ): Uuid {
         val entry = HistoryScheduledTransaction(
             id = Uuid.random(),
@@ -47,6 +49,7 @@ class HistoryScheduledTransactionDaoDbTest {
             parentId = scheduleId,
             accountId = database.accountDao.all().first().id,
             type = ScheduleType.EveryMonth,
+            date = start.atTime(0, 0),
             nextPayDate = next.atTime(0, 0),
             payedCount = payedCount
         )
@@ -62,6 +65,8 @@ class HistoryScheduledTransactionDaoDbTest {
     }
 
     private suspend fun plannedDates() = history().map { it.plannedDate?.date }
+
+    private suspend fun lastScheduledDate() = dao.getLastHistory(scheduleId).first()?.nextPayDate?.date
 
     @Test
     fun executionsWithoutEditsShowTheirOwnDueDates() = runTest {
@@ -111,6 +116,39 @@ class HistoryScheduledTransactionDaoDbTest {
         add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7)
 
         assertEquals(oct7, plannedDates().last())
+    }
+
+    @Test
+    fun editsKeepingThePostponedDateDoNotReplaceTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(11, 0), oct7)
+        assertEquals(oct5, lastScheduledDate())
+
+        add(ScheduleEditHistory.Execute, oct7.atTime(9, 0), nov5, payedCount = 1)
+        assertEquals(oct5, plannedDates().last())
+        assertEquals(nov5, lastScheduledDate())
+    }
+
+    @Test
+    fun editMovingTheScheduleReplacesTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct9, start = oct9)
+        assertEquals(oct9, lastScheduledDate())
+
+        add(ScheduleEditHistory.Execute, oct9.atTime(9, 0), nov5, payedCount = 1, start = oct9)
+        assertEquals(oct9, plannedDates().last())
+    }
+
+    @Test
+    fun editSettingTheStartToThePostponedDateReplacesTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7, start = oct7)
+
+        assertEquals(oct7, lastScheduledDate())
     }
 
     @Test
