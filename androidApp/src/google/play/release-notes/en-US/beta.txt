@@ -1,0 +1,2 @@
+Accounts: new compact look with your total balance, what you have and what you owe
+Accounts in other currencies also show the amount in the main currency

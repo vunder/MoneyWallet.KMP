@@ -42,6 +42,7 @@ sealed interface AccountUiModel {
         override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO,
+        /** Used share of the credit limit: 0 - unused, 1 - all used, more than 1 - over the limit; null without a limit */
         val creditUsage: Float? = null
     ) : AccountUiModel {
         override val type = AccountType.CreditCard

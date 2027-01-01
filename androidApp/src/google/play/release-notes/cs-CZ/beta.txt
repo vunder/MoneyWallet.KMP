@@ -1,0 +1,2 @@
+Účty: nový kompaktní vzhled, celkový zůstatek, kolik máte a kolik dlužíte
+Účty v jiné měně ukazují i částku v hlavní měně

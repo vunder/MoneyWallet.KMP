@@ -17,10 +17,14 @@
     <string name="account_type_loan">Loan</string>
     <string name="account_type_deposit">Deposit</string>
     <string name="account_type_other">Other</string>
-    <string name="account_balance_caption">Balance:</string>
-    <string name="account_loan_you_owe">You owe:</string>
-    <string name="account_loan_owes_you">Owes you:</string>
-    <string name="account_debit_card_available">Available:</string>
+    <string name="account_loan_you_owe">You owe</string>
+    <string name="account_loan_owes_you">Owes you</string>
+    <string name="account_available">%1$s available</string>
+    <string name="account_credit_used">%1$d% used</string>
+    <string name="account_closed">closed</string>
+    <string name="account_not_in_total">not in total</string>
+    <string name="accounts_you_have">You have</string>
+    <string name="accounts_closed_count">Closed accounts (%1$d)</string>
     <string name="account_deposit_start_date">Date of establishment</string>
     <string name="account_credit_card_grace_period">Grace period (in days)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
@@ -477,7 +481,8 @@ Are you sure to restore this backup?</string>
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Groups</string>
-    <string name="account_group_view_accounts">Accounts</string>
+    <string name="account_group_view_accounts">All accounts</string>
+    <string name="account_group_actions">Group actions</string>
     <string name="account_group_create_title">Create group</string>
     <string name="account_group_edit_title">Edit group</string>
     <string name="account_group_edit_name">Name</string>

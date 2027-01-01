@@ -9,5 +9,5 @@ data class AccountGroupUiModel(
     val id: Uuid,
     val name: String,
     val balance: AccountBalance,
-    val accounts: ImmutableList<AccountUiModel>
+    val accounts: ImmutableList<AccountRowUiModel>
 )

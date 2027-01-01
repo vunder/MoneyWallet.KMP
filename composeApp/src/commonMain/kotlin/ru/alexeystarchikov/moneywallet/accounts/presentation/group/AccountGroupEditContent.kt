@@ -40,8 +40,9 @@ import moneywallet.composeapp.generated.resources.baseline_delete_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRowUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountRow
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -121,12 +122,7 @@ fun AccountGroupEditContent(
                             }
                         },
                         content = {
-                            AccountItemComponent(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth(),
-                                item = item
-                            )
+                            AccountRow(AccountRowUiModel(item))
                         },
                         onDismiss = {
                             onDeleteAccount(item)

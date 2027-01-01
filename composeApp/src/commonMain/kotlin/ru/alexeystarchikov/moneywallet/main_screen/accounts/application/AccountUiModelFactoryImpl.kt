@@ -9,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -68,11 +67,10 @@ class AccountUiModelFactoryImpl(
                         AccountBalance.ZERO,
                     creditUsage = if (hasCreditLimit)
                         try {
-                            available
-                                .divide(creditLimit, BigDecimalTypeConverter.DECIMAL_MODE)
-                                .roundBy(currency.digits)
-                                .abs()
+                            balance.negate()
+                                .divide(creditLimit.abs(), BigDecimalTypeConverter.DECIMAL_MODE)
                                 .toFloat()
+                                .coerceAtLeast(0f)
                         } catch (ex: Throwable) {
                             crashLogger.logError(
                                 ex,

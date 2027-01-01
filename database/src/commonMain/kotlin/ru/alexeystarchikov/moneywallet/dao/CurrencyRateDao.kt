@@ -39,6 +39,11 @@ interface CurrencyRateDao {
     @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date DESC) GROUP BY ParentCurrencyCurrencyID ORDER BY Date DESC")
     fun latestRates(): Flow<List<CurrencyRate>>
 
+    /** The rate closest to now for every currency, the same one the dashboard total uses */
+    @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate GROUP BY ParentCurrencyCurrencyID)")
+    @Suppress(RoomWarnings.QUERY_MISMATCH)
+    fun actualRates(seconds: Int = currentPlatform.timeZoneSeconds): Flow<List<CurrencyRate>>
+
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     suspend fun get(currencyId: Uuid): CurrencyRate?
 

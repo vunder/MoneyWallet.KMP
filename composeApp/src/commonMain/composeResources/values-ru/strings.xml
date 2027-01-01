@@ -18,10 +18,14 @@
     <string name="account_type_credit">Кредит</string>
     <string name="account_type_cash">Наличные</string>
     <string name="account_type_bankaccount">Банковский счет</string>
-    <string name="account_balance_caption">Баланс:</string>
-    <string name="account_loan_you_owe">Вы должны:</string>
-    <string name="account_loan_owes_you">Вам должны:</string>
-    <string name="account_debit_card_available">Доступно:</string>
+    <string name="account_loan_you_owe">Вы должны</string>
+    <string name="account_loan_owes_you">Вам должны</string>
+    <string name="account_available">доступно %1$s</string>
+    <string name="account_credit_used">использовано %1$d%</string>
+    <string name="account_closed">закрыт</string>
+    <string name="account_not_in_total">не в итоге</string>
+    <string name="accounts_you_have">У вас есть</string>
+    <string name="accounts_closed_count">Закрытые счета (%1$d)</string>
     <string name="account_deposit_start_date">Дата начала вклада</string>
     <string name="account_credit_card_grace_period">Льготный период (в днях)</string>
     <string name="account_credit_card_grace_period_wrong_value">Льготный период не может быть меньше 0</string>
@@ -466,7 +470,8 @@
 
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Группы</string>
-    <string name="account_group_view_accounts">Счета</string>
+    <string name="account_group_view_accounts">Все счета</string>
+    <string name="account_group_actions">Действия с группой</string>
     <string name="account_group_create_title">Новая группа</string>
     <string name="account_group_edit_title">Изменить группу</string>
     <string name="account_group_edit_name">Наименование</string>
