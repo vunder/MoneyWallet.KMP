@@ -2,5 +2,5 @@
 Kalendář: názvy dnů nyní odpovídají datům, i když týden začíná nedělí
 Rozpis: nový kompaktní vzhled, co zbývá tento měsíc, opakování do konce měsíce, rychlé akce
 Rozpis: úprava zachová odložené datum
-Historie rozpisu: správná data a změny
+Historie rozpisu: správná data, změny a účty převodů
 Dashboard: upozornění na chybné datum při odložení

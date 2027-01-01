@@ -2,5 +2,5 @@ Accounts: new compact look with tablet and computer support, your total balance,
 Calendar: correct weekday names when the week starts on Sunday
 Schedule: new compact look, what is left this month, repeats until month end, quick actions
 Schedule: editing a schedule keeps its postponed date
-Schedule history: correct dates and changes
+Schedule history: correct dates, changes and transfer accounts
 Dashboard: message when the postponed date is wrong
