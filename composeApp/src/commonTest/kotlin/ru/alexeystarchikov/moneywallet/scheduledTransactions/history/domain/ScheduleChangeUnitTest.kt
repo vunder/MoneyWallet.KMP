@@ -42,7 +42,7 @@ class ScheduleChangeUnitTest {
     fun `added value has no old value`() {
         assertEquals(
             listOf(ScheduleChange(ScheduleField.Memo, null, "Family plan")),
-            edited.copy(memo = "Family plan").changesSince(created)
+            edited.copy(comparedMemo = "Family plan").changesSince(created)
         )
     }
 
@@ -64,7 +64,7 @@ class ScheduleChangeUnitTest {
 
     @Test
     fun `empty text is the same as no value`() {
-        assertEquals(emptyList(), edited.copy(memo = "").changesSince(created))
+        assertEquals(emptyList(), edited.copy(comparedMemo = "").changesSince(created))
     }
 
     @Test
@@ -99,7 +99,7 @@ class ScheduleChangeUnitTest {
     @Test
     fun `memo edit after an execution does not list a date change`() {
         val afterExecution = edited.copy(
-            memo = "Family plan",
+            comparedMemo = "Family plan",
             plannedDateText = "05 Oct 2026",
             nextPayDateText = "05 Oct 2026"
         )

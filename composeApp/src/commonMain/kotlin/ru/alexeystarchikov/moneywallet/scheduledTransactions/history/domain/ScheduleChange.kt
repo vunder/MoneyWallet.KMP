@@ -34,6 +34,7 @@ data class ScheduleChange(
 
 /**
  * Fields are compared with [previous], the last create or edit; nothing to compare without it.
+ * The memo is compared as entered, as its templates expand to another text in each entry.
  * The next date is compared with [HistoryItemModel.plannedDateText], as executions and postpones move it between edits.
  */
 fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleChange> = buildList {
@@ -54,7 +55,7 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
         compare(ScheduleField.Amount, previous.amount.text, current.amount.text)
         compare(ScheduleField.Confirmed, previous.isConfirmed, current.isConfirmed)
         compare(ScheduleField.Number, previous.number, current.number)
-        compare(ScheduleField.Memo, previous.memo, current.memo)
+        compare(ScheduleField.Memo, previous.comparedMemo, current.comparedMemo)
         compare(ScheduleField.Contact, previous.contact, current.contact)
         compare(ScheduleField.OtherAccount, previous.otherAccountName, current.otherAccountName)
         compare(ScheduleField.Type, previous.type, current.type)

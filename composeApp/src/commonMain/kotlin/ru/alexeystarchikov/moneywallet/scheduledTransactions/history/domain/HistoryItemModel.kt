@@ -17,6 +17,8 @@ data class HistoryItemModel(
     val categoryName: String?,
     val projectName: String?,
     val memo: String?,
+    /** Memo to find changes by: as stored, with its templates not expanded. [memo] is the text to show. */
+    val comparedMemo: String? = memo,
     val hasSplits: Boolean,
     val otherAccountName: String?,
     val type: ScheduleType,

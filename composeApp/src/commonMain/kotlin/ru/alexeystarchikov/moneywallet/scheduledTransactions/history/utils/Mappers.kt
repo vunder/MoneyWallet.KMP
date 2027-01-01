@@ -51,6 +51,7 @@ suspend fun ScheduleHistoryDetails.toUiModel(
                     schedule.nextPayDate
             )
         },
+        comparedMemo = schedule.memo,
         hasSplits = hasSplits,
         otherAccountName = otherAccount?.name,
         type = schedule.type,

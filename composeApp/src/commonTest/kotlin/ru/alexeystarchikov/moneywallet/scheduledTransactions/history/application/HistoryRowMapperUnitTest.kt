@@ -22,6 +22,9 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleChange
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleField
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.changesSince
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -89,16 +92,110 @@ class HistoryRowMapperUnitTest {
         }
     }
 
-    private fun details(historyId: Uuid, previousId: Uuid? = null): ScheduleHistoryDetails {
+    @Test
+    fun `edit of another field does not list a templated memo as changed`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.Edit,
+            editedMemo = "Rent {day}",
+            editedNumber = "42"
+        )
+
+        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+    }
+
+    // The memo is stored expanded for the due date: the form is filled with the expanded text
+    @Test
+    fun `edit and execute of another field does not list a templated memo as changed`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.EditAndExecute,
+            editedMemo = "Rent 2025-03-07",
+            editedNumber = "42",
+            dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
+        )
+
+        assertEquals(listOf(ScheduleChange(ScheduleField.Number, null, "42")), changes)
+    }
+
+    @Test
+    fun `edit and execute with another memo lists it`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.EditAndExecute,
+            editedMemo = "Flat",
+            dueDate = LocalDate(2025, 3, 7).atTime(1, 1)
+        )
+
+        assertEquals(listOf(ScheduleChange(ScheduleField.Memo, "Rent 2025-03-07", "Flat")), changes)
+    }
+
+    @Test
+    fun `changed memo template is listed as entered`() = runTest {
+        val changes = changesAfterCreate(
+            createdMemo = "Rent {day}",
+            editMode = ScheduleEditHistory.Edit,
+            editedMemo = "Flat {day}"
+        )
+
+        assertEquals(
+            listOf(ScheduleChange(ScheduleField.Memo, "Rent {day}", "Flat {day}")),
+            changes
+        )
+    }
+
+    private suspend fun changesAfterCreate(
+        createdMemo: String,
+        editMode: ScheduleEditHistory,
+        editedMemo: String,
+        editedNumber: String? = null,
+        dueDate: LocalDateTime? = null
+    ): List<ScheduleChange> {
+        val createdId = Uuid.random()
+        val created = details(createdId, editMode = ScheduleEditHistory.Create, memo = createdMemo)
+        val edited = details(
+            historyId = Uuid.random(),
+            previousId = createdId,
+            editMode = editMode,
+            memo = editedMemo,
+            number = editedNumber
+        ).copy(dueDate = dueDate)
+        val daoMock = mock<HistoryScheduledTransactionDao>(MockMode.autofill)
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { historyScheduledTransactionDao } returns daoMock
+        }
+        everySuspend { daoMock.getHistoryItem(createdId) } returns created
+        val memoProcessor = object : MemoProcessor {
+            override suspend fun processTemplates(input: String?, date: LocalDateTime) =
+                input?.replace("{day}", date.date.toString())
+        }
+
+        val row = HistoryRowMapper(databaseMock, memoProcessor).map(
+            item = edited,
+            amountFormatter = { amount, _ -> amount.toString() },
+            dateFormatter = dateFormat,
+            dateTimeFormatter = dateTimeFormat
+        )
+        return row.current.changesSince(row.previous)
+    }
+
+    private fun details(
+        historyId: Uuid,
+        previousId: Uuid? = null,
+        editMode: ScheduleEditHistory = ScheduleEditHistory.Edit,
+        memo: String = "memo",
+        number: String? = null
+    ): ScheduleHistoryDetails {
         val tx = HistoryScheduledTransaction(
             id = historyId,
-            editMode = ScheduleEditHistory.Edit,
+            editMode = editMode,
             processingDate = LocalDate(2025, 1, 1).atTime(1, 1),
             nextPayDate = LocalDate(2025, 2, 1).atTime(1, 1),
             date = LocalDate(2025, 1, 1).atTime(1, 1),
             accountId = Uuid.random(),
             parentId = Uuid.random(),
-            memo = "memo"
+            memo = memo,
+            number = number
         )
 
         return ScheduleHistoryDetails(

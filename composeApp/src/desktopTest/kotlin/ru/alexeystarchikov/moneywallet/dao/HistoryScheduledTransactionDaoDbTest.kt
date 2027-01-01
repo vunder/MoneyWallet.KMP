@@ -116,6 +116,15 @@ class HistoryScheduledTransactionDaoDbTest {
     }
 
     @Test
+    fun dueDateIncludesPostpones() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.EditAndExecute, oct7.atTime(9, 0), nov5, payedCount = 1)
+
+        assertEquals(listOf(null, oct5, oct7), history().map { it.dueDate?.date })
+    }
+
+    @Test
     fun executionAfterTwoPostponesKeepsTheOriginalDueDate() = runTest {
         add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
         add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)

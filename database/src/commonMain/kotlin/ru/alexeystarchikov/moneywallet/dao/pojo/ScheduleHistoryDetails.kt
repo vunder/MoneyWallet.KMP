@@ -93,6 +93,10 @@ data class ScheduleHistoryDetails(
     @ColumnInfo(name = "PlannedDate")
     val plannedDate: LocalDateTime? = null,
 
+    /** Next date set by the preceding entry, postpones included; null for the first one. */
+    @ColumnInfo(name = "DueDate")
+    val dueDate: LocalDateTime? = null,
+
     /** Account on the other side of a transfer; null for other schedules. */
     @ColumnInfo(name = "OtherAccountID")
     val otherAccountId: Uuid? = null
