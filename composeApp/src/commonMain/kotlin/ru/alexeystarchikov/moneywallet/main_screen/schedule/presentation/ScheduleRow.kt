@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -31,9 +32,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_bolt_24
@@ -47,11 +51,15 @@ import moneywallet.composeapp.generated.resources.schedule_repeat
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.Tag
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import kotlin.uuid.Uuid
 
 private val TileWidth = 52.dp
 private val TileGap = 12.dp
@@ -118,7 +126,13 @@ internal fun ScheduleRow(
 }
 
 @Composable
-private fun DateTile(date: LocalDate, today: LocalDate, isOverdue: Boolean, isRepeat: Boolean, isMonthShown: Boolean) {
+private fun DateTile(
+    date: LocalDate,
+    today: LocalDate,
+    isOverdue: Boolean,
+    isRepeat: Boolean,
+    isMonthShown: Boolean
+) {
     val shape = RoundedCornerShape(12.dp)
     val isToday = date == today
     val overdueColor = customColors.dashboardAmountNegativeColor
@@ -140,7 +154,15 @@ private fun DateTile(date: LocalDate, today: LocalDate, isOverdue: Boolean, isRe
                         topLeft = Offset(stroke / 2, stroke / 2),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius(12.dp.toPx()),
-                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                        style = Stroke(
+                            stroke,
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(
+                                    4.dp.toPx(),
+                                    3.dp.toPx()
+                                )
+                            )
+                        )
                     )
                 }
                 else Modifier.clip(shape).background(
@@ -179,7 +201,8 @@ private fun DateTile(date: LocalDate, today: LocalDate, isOverdue: Boolean, isRe
 @Composable
 private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modifier: Modifier) {
     val late = if (isOverdue) daysLateText(row.model.date.value.date, today) else null
-    val missed = if (row.missed > 1) stringResource(Res.string.dashboard_missed_times, row.missed) else null
+    val missed =
+        if (row.missed > 1) stringResource(Res.string.dashboard_missed_times, row.missed) else null
     val other = listOfNotNull(row.model.receiverText(), row.model.accountText())
     if (late == null && other.isEmpty()) return
     val overdueColor = customColors.dashboardAmountNegativeColor
@@ -188,7 +211,12 @@ private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modi
         text = buildAnnotatedString {
             listOfNotNull(late, missed).forEachIndexed { index, text ->
                 if (index > 0) append(" · ")
-                withStyle(SpanStyle(color = overdueColor, fontWeight = FontWeight.SemiBold)) { append(text) }
+                withStyle(
+                    SpanStyle(
+                        color = overdueColor,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                ) { append(text) }
             }
             if (late != null && other.isNotEmpty()) append(" · ")
             append(other.joinToString(" · "))
@@ -204,7 +232,10 @@ private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modi
 private fun RepeatRule(model: ScheduleUiModel) {
     val rule = model.repeatRule()
     if (rule.isEmpty()) return
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         Icon(
             modifier = Modifier.size(14.dp),
             painter = painterResource(
@@ -260,4 +291,75 @@ private fun Extras(model: ScheduleUiModel) {
         ) {
             model.tags.forEach { Tag(it) }
         }
+}
+
+private fun row(day: Int, name: String, amount: Amount, isNearest: Boolean = true) = NextDaysRow(
+    ScheduleUiModel(
+        id = Uuid.random(),
+        date = TransactionDate(null, "$day.12", "", LocalDateTime(2026, 12, day, 0, 0)),
+        amount = amount,
+        categoryName = name,
+        accountName = "Checking",
+        otherAccountName = "Savings",
+        projectName = "Home",
+        tags = listOf("fixed"),
+        type = ScheduleType.EveryWeek
+    ),
+    isNearest = isNearest
+)
+
+@Preview
+@Composable
+private fun PreviewScheduleRowOverdue() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ScheduleRow(
+            row = row(13, "Utilities", Amount.ExpenseAmount("-$112.20", BigDecimal.ZERO)),
+            today = LocalDate(2026, 12, 15),
+            isOverdue = true,
+            isMonthShown = false,
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewScheduleRowToday() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ScheduleRow(
+            row = row(15, "Groceries", Amount.ExpenseAmount("-$120", BigDecimal.ZERO)),
+            today = LocalDate(2026, 12, 15),
+            isOverdue = false,
+            isMonthShown = false,
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewScheduleRowNotToday() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ScheduleRow(
+            row = row(16, "Groceries", Amount.ExpenseAmount("-$120", BigDecimal.ZERO)),
+            today = LocalDate(2026, 11, 15),
+            isOverdue = false,
+            isMonthShown = true,
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewScheduleRowFuture() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ScheduleRow(
+            row = row(31, "Groceries", Amount.ExpenseAmount("-$120", BigDecimal.ZERO), false),
+            today = LocalDate(2026, 12, 15),
+            isOverdue = false,
+            isMonthShown = true,
+            onClick = {}
+        )
+    }
 }
