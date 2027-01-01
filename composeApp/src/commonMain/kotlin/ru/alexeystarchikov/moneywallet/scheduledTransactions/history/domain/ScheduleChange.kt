@@ -21,7 +21,7 @@ enum class ScheduleField {
     WorkingDaysOnly,
     ExecuteAutomatically,
     GenerateNumber,
-    PlannedDate,
+    NextDate,
     Tags
 }
 
@@ -69,7 +69,7 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
         compare(ScheduleField.GenerateNumber, previous.isGenerateNumber, current.isGenerateNumber)
     }
     if (current.editMode == ScheduleEditHistory.Edit && current.plannedDateText != null)
-        compare(ScheduleField.PlannedDate, current.plannedDateText, current.nextPayDateText)
+        compare(ScheduleField.NextDate, current.plannedDateText, current.nextPayDateText)
     if (previous != null && previous.tags.toSet() != current.tags.toSet())
         compare(ScheduleField.Tags, previous.tags.joinToString(), current.tags.joinToString())
 }

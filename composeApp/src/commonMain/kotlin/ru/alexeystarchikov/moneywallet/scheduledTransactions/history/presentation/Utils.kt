@@ -60,6 +60,6 @@ private fun ScheduleField.format(values: String): String = when (this) {
 
     ScheduleField.GenerateNumber -> "${stringResource(Res.string.recurring_generate_number)}: $values"
     // The label ends with a colon
-    ScheduleField.PlannedDate -> "${stringResource(Res.string.schedule_history_planned_date)} $values"
+    ScheduleField.NextDate -> "${stringResource(Res.string.schedule_history_planned_date)} $values"
     ScheduleField.Tags -> "${stringResource(Res.string.transaction_editor_field_tags)}: $values"
 }

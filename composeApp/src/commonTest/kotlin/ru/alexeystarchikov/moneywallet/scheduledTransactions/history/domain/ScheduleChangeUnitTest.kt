@@ -113,7 +113,7 @@ class ScheduleChangeUnitTest {
     @Test
     fun `edit of the next date lists it`() {
         assertEquals(
-            listOf(ScheduleChange(ScheduleField.PlannedDate, "07 Sep 2026", "10 Sep 2026")),
+            listOf(ScheduleChange(ScheduleField.NextDate, "07 Sep 2026", "10 Sep 2026")),
             edited.copy(nextPayDateText = "10 Sep 2026").changesSince(created)
         )
     }
@@ -131,7 +131,7 @@ class ScheduleChangeUnitTest {
     @Test
     fun `without a create or edit entry only the date can be compared`() {
         assertEquals(
-            listOf(ScheduleChange(ScheduleField.PlannedDate, "07 Sep 2026", "10 Sep 2026")),
+            listOf(ScheduleChange(ScheduleField.NextDate, "07 Sep 2026", "10 Sep 2026")),
             edited.copy(nextPayDateText = "10 Sep 2026").changesSince(null)
         )
     }
