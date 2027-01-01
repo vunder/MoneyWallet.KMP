@@ -31,8 +31,8 @@ fun ScheduleHistoryDetails.toUiModel(formats: HistoryFormats): HistoryItemModel 
 
             else -> Amount.ExpenseAmount(formats.amount(schedule.amount, currency), schedule.amount)
         },
-        categoryName = category?.name,
-        projectName = project?.name,
+        categoryName = category?.let { it.fullName ?: it.name },
+        projectName = project?.let { it.fullName ?: it.name },
         memo = schedule.memo,
         hasSplits = hasSplits,
         otherAccountName = otherAccount?.name,

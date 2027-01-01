@@ -7,8 +7,10 @@ import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryFormats
@@ -83,6 +85,16 @@ class MappersUnitTest {
         assertEquals("05 Oct", item.dueText)
         assertEquals("28 Dec 2025", item.postponedFromText)
         assertEquals("05 Nov", item.postponedToText)
+    }
+
+    @Test
+    fun `category and project have their full names`() {
+        val item = details().copy(
+            category = Category(name = "Cafe", fullName = "Food:Cafe"),
+            project = Project(name = "Kitchen", fullName = "Home:Kitchen")
+        ).toUiModel(formats)
+
+        assertEquals("Food:Cafe" to "Home:Kitchen", item.categoryName to item.projectName)
     }
 
     @Test

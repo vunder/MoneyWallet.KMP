@@ -27,6 +27,7 @@ import moneywallet.composeapp.generated.resources.AccountText
 import moneywallet.composeapp.generated.resources.MemoText
 import moneywallet.composeapp.generated.resources.ReceiverText
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.recurring_template_once
 import moneywallet.composeapp.generated.resources.schedule_history_due
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_create
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_delete
@@ -145,7 +146,8 @@ class ScheduledTransactionsHistoryContentUITest {
                 Res.string.schedule_history_edit_type_execute_automatically,
                 Res.string.schedule_history_edit_type_nothing_to_execute,
                 Res.string.schedule_history_edit_type_nothing_to_execute_automatically,
-                Res.string.schedule_history_last, Res.string.schedule_history_no_dates, Res.string.schedule_transfer
+                Res.string.schedule_history_last, Res.string.schedule_history_no_dates, Res.string.schedule_transfer,
+                Res.string.recurring_template_once
             ).associateWith { stringResource(it) }
             AppTheme {
                 Box(Modifier.requiredSize(width, 700.dp)) {
@@ -178,6 +180,15 @@ class ScheduledTransactionsHistoryContentUITest {
 
         onNodeWithText(text("summary next")).assertIsDisplayed()
         onNodeWithText(text("progress")).assertDoesNotExist()
+        onNodeWithText(text("summary last")).assertDoesNotExist()
+    }
+
+    @Test
+    fun summaryOfAOneTimeScheduleShowsItsOnlyDate() = runComposeUiTest {
+        setHistory(HistorySummary(schedule.copy(type = ScheduleType.Once), progress = null))
+
+        onNodeWithText(text(Res.string.recurring_template_once)).assertIsDisplayed()
+        onNodeWithText(text("summary next")).assertIsDisplayed()
         onNodeWithText(text("summary last")).assertDoesNotExist()
     }
 

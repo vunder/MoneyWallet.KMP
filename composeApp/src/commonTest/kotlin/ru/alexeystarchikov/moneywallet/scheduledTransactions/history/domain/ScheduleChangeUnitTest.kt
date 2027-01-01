@@ -157,6 +157,14 @@ class ScheduleChangeUnitTest {
     }
 
     @Test
+    fun `every month and every 1 month are the same rule`() {
+        assertEquals(
+            emptyList(),
+            edited.copy(type = ScheduleType.EveryNMonths, repeatPeriod = 1).changesSince(created)
+        )
+    }
+
+    @Test
     fun `turned on option has both values`() {
         assertEquals(
             listOf(ScheduleChange(ScheduleField.ExecuteAutomatically, ChangeValue.Flag(false), ChangeValue.Flag(true))),

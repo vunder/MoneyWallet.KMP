@@ -105,6 +105,8 @@ class ScheduledTransactionHistoryViewModel(
                 pagingSourceFactory = { database.historyScheduledTransactionDao.getHistory(it) }
             ).flow
         }
+        // The same page is mapped again when the formats change, and a page that is not cached can be read only once
+        .cachedIn(viewModelScope)
 
     val uiData = combine(historyFlow, formats) { history, formats ->
         val mapper = HistoryRowMapper(database, memoProcessor)

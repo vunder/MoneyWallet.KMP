@@ -85,11 +85,17 @@ fun HistoryItemModel.changesSince(previous: HistoryItemModel?): List<ScheduleCha
         compare(ScheduleField.Tags, previous.tags.joinToString(), current.tags.joinToString())
 }
 
-/** The period of the types that do not use it is left out, as it changes nothing. */
+/** The same rule has one form: every 1 month is every month, and the period is left out when the type does not use it. */
 private val HistoryItemModel.repeat: ChangeValue.Repeat
-    get() = ChangeValue.Repeat(
-        type,
-        repeatPeriod.takeIf {
-            type.hasPeriod() || type == ScheduleType.EveryDaysOfWeek || type == ScheduleType.EverySomeDayOfWeekOfMonth
+    get() {
+        val isEveryOne = (repeatPeriod ?: 1) == 1
+        return when (type) {
+            ScheduleType.EveryNDays if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryDay, null)
+            ScheduleType.EveryNWeeks if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryWeek, null)
+            ScheduleType.EveryNMonths if isEveryOne -> ChangeValue.Repeat(ScheduleType.EveryMonth, null)
+            ScheduleType.EveryNDays, ScheduleType.EveryNWeeks, ScheduleType.EveryNMonths,
+            ScheduleType.EveryDaysOfWeek, ScheduleType.EverySomeDayOfWeekOfMonth ->
+                ChangeValue.Repeat(type, repeatPeriod)
+            else -> ChangeValue.Repeat(type, null)
         }
-    )
+    }

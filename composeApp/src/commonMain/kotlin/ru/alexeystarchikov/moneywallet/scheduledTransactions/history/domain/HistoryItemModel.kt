@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
 import androidx.compose.runtime.Stable
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.helpers.isLastOccurrence
+import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 
@@ -51,6 +52,5 @@ data class HistoryItemModel(
     val isLastOccurrence: Boolean get() = isLastOccurrence(type, repeatCount, payedCount)
 
     /** Nothing is left to pay after this entry, so its next pay date means nothing. */
-    val isSeriesFinished: Boolean
-        get() = type == ScheduleType.Once || repeatCount != null && payedCount >= repeatCount
+    val isSeriesFinished: Boolean get() = isNothingToExecute(type, repeatCount, payedCount)
 }
