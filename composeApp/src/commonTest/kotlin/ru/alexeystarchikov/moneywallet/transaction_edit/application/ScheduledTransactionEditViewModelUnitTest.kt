@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -352,6 +354,117 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
         verifySuspend(VerifyMode.not) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
         verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+    }
+
+    private suspend fun openSchedule(schedule: ScheduledTransaction): () -> ScheduledTransaction? {
+        var saved: ScheduledTransaction? = null
+        // a copy per read, like the real DAO: save() changes the instance it gets
+        everySuspend { scheduledTransactionDaoMock.get(schedule.id) } calls { _ -> (saved ?: schedule).copy() }
+        everySuspend { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) } calls { (x: ScheduledTransaction) ->
+            saved = x
+        }
+        sut.setId(schedule.id)
+        withContext(Dispatchers.Default) { withTimeout(5.seconds) { sut.scheduleType.first { it == schedule.type } } }
+        return { saved }
+    }
+
+    private fun postponedMonthly() = ScheduledTransaction(
+        id = Uuid.new(),
+        type = ScheduleType.EveryMonth,
+        date = LocalDateTime(2026, 10, 5, 10, 0),
+        nextPayDate = LocalDateTime(2026, 10, 7, 10, 0)
+    )
+
+    private fun executedDaily() = ScheduledTransaction(
+        id = Uuid.new(),
+        type = ScheduleType.EveryDay,
+        date = LocalDateTime(2026, 10, 5, 10, 0),
+        nextPayDate = LocalDateTime(2026, 10, 15, 10, 0),
+        payedCount = 10
+    )
+
+    @Test
+    fun `NextDate - should keep the postponed date when only the memo is edited`() = runTest {
+        val saved = openSchedule(postponedMonthly())
+
+        savedStateHandle["memo"] = "new memo"
+        sut.save()
+
+        assertEquals("new memo", saved()?.memo)
+        assertEquals(LocalDateTime(2026, 10, 7, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should keep the date reached by executions when nothing is edited`() = runTest {
+        val saved = openSchedule(executedDaily())
+
+        sut.save()
+
+        assertEquals(LocalDateTime(2026, 10, 15, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should keep both the date and the paid count of an execution made while the editor is open`() = runTest {
+        val schedule = executedDaily()
+        val saved = openSchedule(schedule)
+        schedule.payedCount = 11
+        schedule.nextPayDate = LocalDateTime(2026, 10, 16, 10, 0)
+
+        sut.save()
+
+        assertEquals(11, saved()?.payedCount)
+        assertEquals(LocalDateTime(2026, 10, 16, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should be recalculated when the date is changed`() = runTest {
+        val saved = openSchedule(postponedMonthly())
+
+        sut.setDate(LocalDate(2026, 10, 20))
+        sut.save()
+
+        assertEquals(LocalDateTime(2026, 10, 20, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should be recalculated when the schedule type is changed`() = runTest {
+        val saved = openSchedule(postponedMonthly())
+
+        sut.setScheduleType(ScheduleType.LastDayOfEveryMonth)
+        sut.save()
+
+        assertEquals(LocalDateTime(2026, 10, 31, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should be recalculated when the repeat period is changed`() = runTest {
+        val saved = openSchedule(
+            executedDaily().apply {
+                type = ScheduleType.EveryNDays
+                repeatPeriod = 2
+            }
+        )
+
+        sut.setRepeatPeriod(5)
+        sut.save()
+
+        assertEquals(LocalDateTime(2026, 10, 10, 10, 0), saved()?.nextPayDate)
+    }
+
+    @Test
+    fun `NextDate - should be recalculated when business days only is changed`() = runTest {
+        // 3 Oct 2026 is a Saturday
+        val saved = openSchedule(
+            postponedMonthly().apply {
+                date = LocalDateTime(2026, 10, 3, 10, 0)
+                nextPayDate = LocalDateTime(2026, 10, 3, 10, 0)
+            }
+        )
+
+        sut.setBusinessDaysOnly(true)
+        sut.save()
+
+        assertEquals(LocalDateTime(2026, 10, 5, 10, 0), saved()?.nextPayDate)
     }
 
     @Test

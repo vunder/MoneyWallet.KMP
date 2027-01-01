@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,6 +125,60 @@ class ScheduledTransactionExecuteDbTest {
         )
 
         assertEquals(listOf(17, 17, 18), upcomingDays(schedule.id))
+    }
+
+    /** Next date after a schedule due on [dueDate] is postponed, edited without touching its dates and executed. */
+    private suspend fun nextDateAfterPostponeEditAndExecute(
+        scheduleType: ScheduleType,
+        dueDate: LocalDateTime,
+        postponedTo: LocalDateTime
+    ): LocalDateTime {
+        val schedule = ScheduledTransaction(
+            id = Uuid.random(),
+            accountId = accounts().first(),
+            amount = BigDecimal.fromInt(-100),
+            date = dueDate,
+            type = scheduleType,
+            nextPayDate = dueDate
+        )
+
+        suspend fun addHistory(mode: ScheduleEditHistory, hour: Int) =
+            database.historyScheduledTransactionDao.add(
+                HistoryScheduledTransactionFactory.fromScheduledTransaction(schedule, mode, false, null)!!.apply {
+                    id = Uuid.random()
+                    processingDate = dueDate.date.atTime(hour, 0)
+                }
+            )
+        addHistory(ScheduleEditHistory.Create, 8)
+        schedule.nextPayDate = postponedTo
+        addHistory(ScheduleEditHistory.Postpone, 9)
+        schedule.memo = "edited"
+        addHistory(ScheduleEditHistory.Edit, 10)
+        database.scheduledTransactionDao.add(schedule)
+
+        schedule.execute(database, memo)
+
+        return database.scheduledTransactionDao.get(schedule.id)!!.nextPayDate
+    }
+
+    @Test
+    fun dailyScheduleKeepsItsPaceWhenEditedAfterAPostpone() = runTest {
+        assertEquals(
+            LocalDateTime(2026, 1, 16, 0, 0),
+            nextDateAfterPostponeEditAndExecute(ScheduleType.EveryDay, due, LocalDateTime(2026, 1, 17, 0, 0))
+        )
+    }
+
+    @Test
+    fun monthIsNotSkippedWhenEditedAfterAPostponeIntoTheNextMonth() = runTest {
+        assertEquals(
+            LocalDateTime(2026, 2, 28, 0, 0),
+            nextDateAfterPostponeEditAndExecute(
+                ScheduleType.LastDayOfEveryMonth,
+                LocalDateTime(2026, 1, 31, 0, 0),
+                LocalDateTime(2026, 2, 2, 0, 0)
+            )
+        )
     }
 
     /** The last history record was written before the clock moved back, so its local time is still ahead. */

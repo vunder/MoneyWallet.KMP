@@ -88,7 +88,7 @@ data class ScheduleHistoryDetails(
 
     /**
      * Next date set by the preceding entry; null for the first one.
-     * Postpones count as preceding entries only for edits: an execution keeps the date it was originally due.
+     * Postpones, and edits that kept a postponed date, count as preceding entries only for edits: an execution keeps the date it was originally due.
      */
     @ColumnInfo(name = "PlannedDate")
     val plannedDate: LocalDateTime? = null,
