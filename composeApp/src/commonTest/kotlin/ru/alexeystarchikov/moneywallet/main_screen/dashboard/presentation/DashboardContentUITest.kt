@@ -1,5 +1,15 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
+import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_postpone
+import moneywallet.composeapp.generated.resources.schedule_postpone_custom
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
@@ -401,5 +411,52 @@ class DashboardContentUITest {
         onNodeWithText("(6)", substring = true).assertExists()
         onNodeWithTag("dashboard-accounts-all").performScrollTo().performClick()
         assertEquals(1, all)
+    }
+
+    @Test
+    fun `postponing to the same date shows an error until it is confirmed`() = runComposeUiTest {
+        val due = LocalDateTime(2026, 12, 15, 0, 0)
+        val schedule = ScheduleUiModel(
+            id = Uuid.random(),
+            date = TransactionDate(null, "15.12", "", due),
+            receiverName = "Rent"
+        )
+        var postponed = false
+        var postpone = ""
+        var customDate = ""
+        var ok = ""
+        var errorTitle = ""
+        setContent {
+            postpone = stringResource(Res.string.schedule_postpone)
+            customDate = stringResource(Res.string.schedule_postpone_custom)
+            ok = stringResource(Res.string.dialog_ok)
+            errorTitle = stringResource(Res.string.schedule_postpone_wrong_date_title)
+            DashboardContent(
+                today = due.date,
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                nextDays = NextSevenDaysUiState(upcoming = persistentListOf(NextDaysRow(schedule, isNearest = true))),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> postponed = true },
+                onScheduleClick = {},
+                onBudgetClick = {}
+            )
+        }
+
+        onNodeWithTag("dashboard-next-days-row").performScrollTo().performTouchInput { longClick() }
+        onNodeWithText(postpone).performClick()
+        onNodeWithText(customDate).performClick()
+        onNodeWithText(ok).performClick()
+
+        onNodeWithText(errorTitle).assertIsDisplayed()
+        onNodeWithText(ok).performClick()
+        onNodeWithText(errorTitle).assertDoesNotExist()
+        assertEquals(false, postponed)
     }
 }

@@ -4,3 +4,4 @@ Accounts on tablets and computers: groups in two columns, the open account is hi
 Calendar: weekday names now match the dates when the week starts on Sunday
 Schedule: new compact look, what is left this month, repeats until the end of the month, quick actions
 Schedule history: correct dates and changes
+Dashboard: message when the postponed date is wrong

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -49,6 +50,7 @@ import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.baseline_play_arrow_24
 import moneywallet.composeapp.generated.resources.baseline_skip_next_24
 import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
+import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_postpone
@@ -189,7 +191,9 @@ fun DashboardContent(
             title = { Text(stringResource(Res.string.schedule_postpone_wrong_date_title)) },
             text = { Text(stringResource(Res.string.schedule_postpone_wrong_date_message)) },
             confirmButton = {
-                schedulePostponeError = false
+                TextButton(onClick = { schedulePostponeError = false }) {
+                    Text(stringResource(Res.string.dialog_ok))
+                }
             }
         )
     }
