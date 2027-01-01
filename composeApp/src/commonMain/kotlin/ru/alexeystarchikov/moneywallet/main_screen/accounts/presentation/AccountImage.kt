@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -26,7 +27,7 @@ fun AccountImage(item: AccountUiModel, modifier: Modifier = Modifier, dbSize: In
 //            )
 //            null
 //        }
-        val bitmap = item.image!!.toImageBitmap()
+        val bitmap = remember(item.image) { item.image!!.toImageBitmap() }
         Image(
             modifier = modifier.size(dbSize.dp),
             bitmap = bitmap,

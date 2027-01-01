@@ -43,12 +43,8 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_group_view_accounts
-import moneywallet.composeapp.generated.resources.account_group_view_groups
 import moneywallet.composeapp.generated.resources.app_name
 import moneywallet.composeapp.generated.resources.baseline_dashboard_24
-import moneywallet.composeapp.generated.resources.baseline_folder_24
-import moneywallet.composeapp.generated.resources.baseline_format_list_bulleted_24
 import moneywallet.composeapp.generated.resources.baseline_list_24
 import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.baseline_schedule_24
@@ -269,7 +265,14 @@ fun MainScreen(
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(text = stringResource(Res.string.app_name)) },
+                    title = {
+                        Text(
+                            stringResource(
+                                if (pagerState.currentPage == 1) Res.string.title_accounts
+                                else Res.string.app_name
+                            )
+                        )
+                    },
                     actions = {
                         // QR Code scan
                         if (pagerState.currentPage == 0) {
@@ -284,24 +287,6 @@ fun MainScreen(
                         }
                         // Sync
                         SyncButtonComponent(viewModel)
-                        // List/Groups for accounts
-                        if (pagerState.currentPage == 1) {
-                            val showAccounts by accountListViewModel.showAccounts.collectAsState()
-
-                            IconButton(onClick = {
-                                accountListViewModel.setViewGroups(showAccounts)
-                            }) {
-                                Icon(
-                                    painterResource(if (showAccounts) Res.drawable.baseline_folder_24 else Res.drawable.baseline_format_list_bulleted_24),
-                                    stringResource(
-                                        if (showAccounts)
-                                            Res.string.account_group_view_groups
-                                        else
-                                            Res.string.account_group_view_accounts
-                                    )
-                                )
-                            }
-                        }
                         // Menu
                         IconButton(onClick = { menuExpanded = true }) {
                             Icon(painterResource(Res.drawable.baseline_more_vert_24), null)

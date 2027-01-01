@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRates
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -34,28 +35,29 @@ class AccountGroupListViewModel(
         database.accountRepo.groupsWithDetails,
         database.currencyDao.observeAll(),
         preferenceAccessor.preserveDecimalsFlow,
-        database.currencyRateDao.latestRates()
+        database.currencyRateDao.actualRates()
     ) { groups, currencies, preserveDecimals, rates ->
         val currencySet = currencies.associateBy { it.id }
         val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
-        val ratesSet = rates.associateBy { it.parentCurrencyId }
+        val accountRates = AccountRates(rates)
+        fun format(value: BigDecimal) = value.formatWith(platform, mainCurrency, preserveDecimals)
 
         groups.map { g ->
-            var groupBalance = BigDecimal.ZERO
-            g.accounts.forEach { a ->
-                val rate = ratesSet[a.currencyId]?.rate ?: 1.0
-                groupBalance = groupBalance.add(a.balance!!.multiply(BigDecimal.fromDouble(rate)))
-            }
+            // Accounts excluded from the balance count too: the total is the sum of the group's rows
+            val groupBalance = g.accounts.fold(BigDecimal.ZERO) { acc, a -> acc + accountRates.convert(a) }
             AccountGroupUiModel(
                 id = g.accountsGroup.id,
                 name = g.accountsGroup.name,
-                balance = AccountBalance(
-                    groupBalance,
-                    groupBalance.formatWith(platform, mainCurrency, preserveDecimals)
-                ),
+                balance = AccountBalance(groupBalance, format(groupBalance)),
                 accounts = g.accounts
                     .map { a ->
-                        accountUiModelFactory.create(a, currencySet[a.currencyId] ?: mainCurrency)
+                        accountUiModelFactory.createRow(
+                            account = a,
+                            currency = currencySet[a.currencyId] ?: mainCurrency,
+                            mainCurrency = mainCurrency,
+                            rates = accountRates,
+                            formatMain = ::format
+                        )
                     }
                     .toImmutableList()
             )

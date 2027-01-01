@@ -15,35 +15,44 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRowUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsTabUiModel
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @ExperimentalCoroutinesApi
@@ -51,6 +60,9 @@ class AccountListViewModelUnitTest {
     private lateinit var _showAccountGroupsFlow: MutableStateFlow<Boolean>
     private lateinit var _showClosedAccountsFlow: MutableStateFlow<Boolean>
     private lateinit var _preserveDecimalsFlow: MutableStateFlow<Boolean>
+    private val _accountsOrderFlow = MutableStateFlow<List<Uuid>>(emptyList())
+    private val mainCurrency = Currency(id = Uuid.new(), isMain = true)
+    private val euro = Currency(id = Uuid.new())
     private lateinit var _all: MutableSharedFlow<List<Account>>
 
     private lateinit var accountDaoMock: AccountDao
@@ -72,12 +84,16 @@ class AccountListViewModelUnitTest {
         }
 
         val currencyDaoMock = mock<CurrencyDao>(MockMode.autofill) {
-            every { observeAll() } returns flowOf(listOf(Currency(isMain = true)))
+            every { observeAll() } returns flowOf(listOf(mainCurrency, euro))
+        }
+        val currencyRateDaoMock = mock<CurrencyRateDao> {
+            every { actualRates(any()) } returns flowOf(listOf(CurrencyRate(parentCurrencyId = euro.id, rate = 2.0)))
         }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
             every { accountRepo } returns AccountRepository(accountDaoMock)
             every { currencyDao } returns currencyDaoMock
+            every { currencyRateDao } returns currencyRateDaoMock
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
         }
 
@@ -86,7 +102,8 @@ class AccountListViewModelUnitTest {
         applicationPrefsAccessorMock = mock {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
-            every { accountsOrderFlow } returns flowOf(emptyList())
+            every { accountsOrderFlow } returns _accountsOrderFlow
+            everySuspend { setAccountsOrder(any()) } calls { (order: List<Uuid>) -> _accountsOrderFlow.value = order }
         }
 
         _preserveDecimalsFlow = MutableStateFlow(false)
@@ -119,7 +136,13 @@ class AccountListViewModelUnitTest {
             dashboardTotalsStorageMock,
             accountUiModelFactoryMock,
             widgetHelperMock,
-            backgroundWorkerHelperMock
+            backgroundWorkerHelperMock,
+            mock<Platform> {
+                every { formatNumber(any<Double>(), any()) } calls { (value: Double, _: Int?) -> value.toString() }
+            },
+            mock<TransactionPreferenceAccessor> {
+                every { preserveDecimalsFlow } returns _preserveDecimalsFlow
+            }
         )
     }
 
@@ -204,6 +227,104 @@ class AccountListViewModelUnitTest {
                 "Should have open accounts"
             )
         }
+    }
+
+    private fun account(name: String, balance: Int = 1, isOpen: Boolean = true, currency: Currency = mainCurrency) =
+        Account(
+            id = Uuid.new(),
+            name = name,
+            currencyId = currency.id,
+            balance = BigDecimal.fromInt(balance),
+            isOpen = isOpen
+        )
+
+    private suspend fun tab(predicate: (AccountsTabUiModel) -> Boolean = { true }) =
+        sut.tab.first { it.summary != null && predicate(it) }
+
+    private fun List<AccountRowUiModel>.names() = map { it.account.name }
+
+    @Test
+    fun `tab should split open and closed accounts whatever the show closed setting is`() = runTest {
+        _showClosedAccountsFlow.value = false
+        _all.emit(listOf(account("a"), account("b", isOpen = false), account("c")))
+
+        val tab = tab()
+
+        assertEquals(listOf("a", "c"), tab.open.names())
+        assertEquals(listOf("b"), tab.closed.names())
+    }
+
+    @Test
+    fun `tab should update when only the open or in total flag changes`() = runTest {
+        val a = account("a")
+        _all.emit(listOf(a))
+        assertEquals(listOf("a"), tab().open.names())
+
+        _all.emit(listOf(a.copy(isConsiderBalance = false)))
+        assertEquals(listOf("a"), tab { it.open.any { row -> !row.isInTotal } }.open.names())
+
+        _all.emit(listOf(a.copy(isOpen = false)))
+        assertEquals(listOf("a"), tab { it.open.isEmpty() }.closed.names())
+    }
+
+    @Test
+    fun `tab should have totals in the main currency without excluded accounts`() = runTest {
+        _all.emit(
+            listOf(
+                account("a", 100),
+                account("b", 10, currency = euro),
+                account("c", -50),
+                account("d", 7).copy(isConsiderBalance = false)
+            )
+        )
+
+        val tab = tab()
+
+        val summary = tab.summary!!
+        assertEquals(70.0, summary.total.value.doubleValue(false))
+        assertEquals(120.0, summary.have.value.doubleValue(false))
+        assertEquals(50.0, summary.owe.value.doubleValue(false))
+        assertEquals(listOf(true, true, true, false), tab.open.map { it.isInTotal })
+    }
+
+    @Test
+    fun `tab rows should have the approximate balance for other currencies only`() = runTest {
+        _all.emit(listOf(account("a"), account("b", 10, currency = euro), account("c", currency = Currency(id = Uuid.new()))))
+
+        val rows = tab().open
+
+        assertNull(rows[0].approximateBalance)
+        assertTrue(rows[1].approximateBalance!!.contains("20.0"))
+        assertNull(rows[2].approximateBalance, "unknown rate")
+    }
+
+    @Test
+    fun `setOpenAccountsOrder should keep closed accounts after the open ones in their order`() = runTest {
+        val a = account("a")
+        val b = account("b", isOpen = false)
+        val c = account("c")
+        val d = account("d", isOpen = false)
+        _accountsOrderFlow.value = listOf(d.id, a.id, b.id, c.id)
+        _all.emit(listOf(a, b, c, d))
+
+        sut.setOpenAccountsOrder(listOf(c.id, a.id)).join()
+
+        assertEquals(listOf(c.id, a.id, d.id, b.id), _accountsOrderFlow.value)
+        val tab = tab { it.open.names().first() == "c" }
+        assertEquals(listOf("c", "a"), tab.open.names())
+        assertEquals(listOf("d", "b"), tab.closed.names())
+    }
+
+    @Test
+    fun `setOpenAccountsOrder should not lose an account missing from the new order`() = runTest {
+        val a = account("a")
+        val b = account("b")
+        val closed = account("c", isOpen = false)
+        _all.emit(listOf(a, b, closed))
+
+        sut.setOpenAccountsOrder(listOf(b.id)).join()
+
+        assertEquals(listOf(b.id, a.id, closed.id), _accountsOrderFlow.value)
     }
 
     @Test

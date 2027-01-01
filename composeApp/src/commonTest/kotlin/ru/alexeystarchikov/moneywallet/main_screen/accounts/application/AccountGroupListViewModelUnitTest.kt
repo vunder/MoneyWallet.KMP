@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -73,7 +74,7 @@ class AccountGroupListViewModelUnitTest {
         every { currencyDaoMock.observeAll() } returns currencies
 
         currencyRateDaoMock = mock()
-        every { currencyRateDaoMock.latestRates() } returns rates
+        every { currencyRateDaoMock.actualRates(any()) } returns rates
 
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { accountDao } returns accountDaoMock
@@ -155,6 +156,31 @@ class AccountGroupListViewModelUnitTest {
 
         assertEquals(25.0, result.balance.value.doubleValue(false))
         assertTrue(result.balance.text.contains("25.0"))
+    }
+
+    @Test
+    fun `group total should include accounts excluded from the balance`() = runTest {
+        _groupsWithDetails.emit(
+            listOf(group(account(10), account(5).copy(isConsiderBalance = false)))
+        )
+
+        val result = sut.accountGroups.first { it.isNotEmpty() }.single()
+
+        assertEquals(15.0, result.balance.value.doubleValue(false))
+        assertEquals(listOf(true, false), result.accounts.map { it.isInTotal })
+    }
+
+    @Test
+    fun `group rows should have the approximate balance for other currencies only`() = runTest {
+        val usd = Currency(id = Uuid.new())
+        currencies.value = listOf(mainCurrency, usd)
+        rates.value = listOf(CurrencyRate(parentCurrencyId = usd.id, rate = 2.0))
+        _groupsWithDetails.emit(listOf(group(account(10, usd.id), account(5))))
+
+        val rows = sut.accountGroups.first { it.isNotEmpty() }.single().accounts
+
+        assertTrue(rows[0].approximateBalance!!.contains("20.0"))
+        assertNull(rows[1].approximateBalance)
     }
 
     @Test
