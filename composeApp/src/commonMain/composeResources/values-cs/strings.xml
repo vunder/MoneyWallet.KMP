@@ -471,6 +471,7 @@ Are you sure to restore this backup?</string>
     <string name="account_group_view_groups">Skupiny</string>
     <string name="account_group_view_accounts">Všechny účty</string>
     <string name="account_group_actions">Akce se skupinou</string>
+    <string name="account_actions">Akce s účtem</string>
     <string name="account_group_create_title">Create group</string>
     <string name="account_group_edit_title">Edit group</string>
     <string name="account_group_edit_name">Name</string>

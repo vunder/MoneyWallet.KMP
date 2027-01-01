@@ -483,6 +483,7 @@ Are you sure to restore this backup?</string>
     <string name="account_group_view_groups">Groups</string>
     <string name="account_group_view_accounts">All accounts</string>
     <string name="account_group_actions">Group actions</string>
+    <string name="account_actions">Account actions</string>
     <string name="account_group_create_title">Create group</string>
     <string name="account_group_edit_title">Edit group</string>
     <string name="account_group_edit_name">Name</string>

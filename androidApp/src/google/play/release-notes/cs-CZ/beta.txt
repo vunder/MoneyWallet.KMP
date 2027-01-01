@@ -1,2 +1,3 @@
 Účty: nový kompaktní vzhled, celkový zůstatek, kolik máte a kolik dlužíte
 Účty v jiné měně ukazují i částku v hlavní měně
+Účty na tabletech a počítačích: skupiny ve dvou sloupcích, zvýrazněný otevřený účet, akce po kliknutí pravým tlačítkem

@@ -472,6 +472,7 @@
     <string name="account_group_view_groups">Группы</string>
     <string name="account_group_view_accounts">Все счета</string>
     <string name="account_group_actions">Действия с группой</string>
+    <string name="account_actions">Действия со счетом</string>
     <string name="account_group_create_title">Новая группа</string>
     <string name="account_group_edit_title">Изменить группу</string>
     <string name="account_group_edit_name">Наименование</string>

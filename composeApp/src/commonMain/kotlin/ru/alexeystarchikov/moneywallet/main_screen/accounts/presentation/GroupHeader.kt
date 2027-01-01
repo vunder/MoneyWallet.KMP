@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
-/** Name, total and ⋮ menu of an accounts group */
+/** Name, total and ⋮ menu of an accounts group. [isCompact]: the total is under the name. */
 @Composable
 fun GroupHeader(
     name: String,
@@ -36,15 +36,10 @@ fun GroupHeader(
     onToggle: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isCompact: Boolean = false
 ) {
-    CollapsibleCardHeader(
-        modifier = modifier,
-        title = name,
-        isExpanded = isExpanded,
-        hasRows = hasAccounts,
-        onToggle = onToggle
-    ) {
+    val total = @Composable {
         Text(
             text = balance,
             style = MaterialTheme.typography.bodyMedium,
@@ -52,6 +47,16 @@ fun GroupHeader(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
+    }
+    CollapsibleCardHeader(
+        modifier = modifier,
+        title = name,
+        isExpanded = isExpanded,
+        hasRows = hasAccounts,
+        onToggle = onToggle,
+        subtitle = { if (isCompact) total() }
+    ) {
+        if (!isCompact) total()
         GroupMenu(onEditClick, onDeleteClick)
     }
 }

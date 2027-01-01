@@ -1,13 +1,21 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_available
@@ -23,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRowUiM
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import kotlin.test.Test
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -50,6 +59,35 @@ class AccountRowUITest {
         }
         waitForIdle()
         expected.forEach { onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    @Test
+    fun putsTheAmountUnderTheNameInACompactRow() = runComposeUiTest {
+        val name = "Savings for a new house"
+        var isCompact by mutableStateOf(false)
+        setContent {
+            // The narrowest list pane without the navigation rail and paddings
+            Box(Modifier.requiredWidth(232.dp)) {
+                AccountRow(
+                    AccountRowUiModel(
+                        AccountUiModel.GenericAccountUiModel(
+                            id = Uuid.random(),
+                            name = name,
+                            type = AccountType.Cash,
+                            balance = AccountBalance(BigDecimal.fromInt(12345678), "12 345 678,90 Kč")
+                        )
+                    ),
+                    isCompact = isCompact
+                )
+            }
+        }
+        fun bounds(text: String) = onNodeWithText(text).getUnclippedBoundsInRoot()
+        assertTrue(bounds("12 345 678,90 Kč").left >= bounds(name).right)
+
+        isCompact = true
+        waitForIdle()
+        assertTrue(bounds("12 345 678,90 Kč").top >= bounds(name).bottom)
+        assertTrue(bounds(name).right - bounds(name).left > 100.dp)
     }
 
     @Test

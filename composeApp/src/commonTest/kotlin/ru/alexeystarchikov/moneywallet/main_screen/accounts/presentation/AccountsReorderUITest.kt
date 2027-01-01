@@ -93,6 +93,7 @@ class AccountsReorderUITest {
                     AccountsAndGroupsScreen(
                         viewModel = viewModel,
                         groupsViewModel = groupsViewModel,
+                        openAccountId = null,
                         additionalActions = actions,
                         onCloseMenu = {},
                         onAccountClick = {},

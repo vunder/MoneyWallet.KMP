@@ -4,11 +4,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +41,10 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsSumma
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
-/** Totals and the "All accounts / Groups" toggle above the accounts */
+private val MinWideHeaderWidth = 560.dp
+private val WideToggleWidth = 264.dp
+
+/** Totals and the "All accounts / Groups" toggle above the accounts; side by side when there is enough width */
 @Composable
 fun AccountsHeader(
     summary: AccountsSummaryUiModel?,
@@ -47,17 +52,29 @@ fun AccountsHeader(
     onGroupsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (summary != null) Summary(summary)
-        ViewToggle(isGroups, onGroupsChange)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        if (maxWidth >= MinWideHeaderWidth)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.End),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                if (summary != null) Summary(summary, Modifier.weight(1f))
+                ViewToggle(isGroups, onGroupsChange, Modifier.width(WideToggleWidth))
+            }
+        else
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (summary != null) Summary(summary)
+                ViewToggle(isGroups, onGroupsChange)
+            }
     }
 }
 
 @Composable
-private fun Summary(summary: AccountsSummaryUiModel) {
+private fun Summary(summary: AccountsSummaryUiModel, modifier: Modifier = Modifier) {
     // Long amounts move "You have" and "You owe" under the total
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.Bottom
@@ -71,7 +88,10 @@ private fun Summary(summary: AccountsSummaryUiModel) {
                 color = amountColor(summary.total)
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             SummaryAmount(
                 label = stringResource(Res.string.accounts_you_have),
                 amount = summary.have,
@@ -109,9 +129,9 @@ private fun SummaryLabel(text: String) = Text(
 )
 
 @Composable
-private fun ViewToggle(isGroups: Boolean, onGroupsChange: (Boolean) -> Unit) {
+private fun ViewToggle(isGroups: Boolean, onGroupsChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
