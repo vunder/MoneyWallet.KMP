@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.now
 import com.kizitonwose.calendar.core.plusMonths
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import moneywallet.composeapp.generated.resources.Res
@@ -33,6 +34,7 @@ import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
@@ -45,7 +47,8 @@ fun CalendarScreen(
     onAddTransaction: (LocalDate) -> Unit,
     onEditTransaction: (Uuid) -> Unit,
     onEditScheduledTransaction: (Uuid) -> Unit,
-    onGoBack: () -> Unit
+    onGoBack: () -> Unit,
+    firstDayOfWeek: Int = currentPlatform.firstDayOfWeek
 ) {
     val currentMonth = remember { YearMonth.now() }
     val startMonth = remember { YearMonth(2000, 1) } // Adjust as needed
@@ -54,7 +57,8 @@ fun CalendarScreen(
     val calendarState = rememberCalendarState(
         startMonth = startMonth,
         endMonth = endMonth,
-        firstVisibleMonth = currentMonth
+        firstVisibleMonth = currentMonth,
+        firstDayOfWeek = DayOfWeek(firstDayOfWeek)
     )
 
     var openAlertDialogState by remember { mutableStateOf(false) }
@@ -106,7 +110,10 @@ fun CalendarScreen(
         ) {
             Row(modifier = screenModifier) {
                 Column(modifier = Modifier.weight(0.5f)) {
-                    DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
+                    DaysOfWeekTitle(
+                        modifier = Modifier.fillMaxWidth(),
+                        firstDayOfWeek = calendarState.firstDayOfWeek
+                    )
                     CalendarContent(
                         modifier = Modifier.fillMaxWidth(),
                         calendarState = calendarState,
@@ -129,7 +136,10 @@ fun CalendarScreen(
             }
         } else {
             Column(modifier = screenModifier) {
-                DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
+                DaysOfWeekTitle(
+                    modifier = Modifier.fillMaxWidth(),
+                    firstDayOfWeek = calendarState.firstDayOfWeek
+                )
                 CalendarContent(
                     modifier = Modifier.fillMaxWidth(),
                     calendarState = calendarState,
