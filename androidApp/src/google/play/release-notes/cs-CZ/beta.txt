@@ -1,6 +1,5 @@
-Účty: nový kompaktní vzhled, celkový zůstatek, kolik máte a kolik dlužíte
+Účty: nový kompaktní vzhled a podpora tabletů a počítačů, celkový zůstatek, kolik máte a kolik dlužíte
 Účty v jiné měně ukazují i částku v hlavní měně
-Účty na tabletech a počítačích: skupiny ve dvou sloupcích, zvýrazněný otevřený účet, akce po kliknutí pravým tlačítkem
 Kalendář: názvy dnů nyní odpovídají datům, i když týden začíná nedělí
 Rozpis: nový kompaktní vzhled, co zbývá tento měsíc, opakování do konce měsíce, rychlé akce
 Historie rozpisu: správná data a změny
