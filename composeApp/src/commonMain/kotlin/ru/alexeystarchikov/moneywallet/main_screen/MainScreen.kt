@@ -94,6 +94,7 @@ import ru.alexeystarchikov.moneywallet.projection.navigateToProjection
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsRoutes
+import kotlin.uuid.Uuid
 
 @Composable
 fun MainScreen(
@@ -107,6 +108,7 @@ fun MainScreen(
     accountGroupsViewModel: AccountGroupListViewModel,
     activeTab: String,
     accountDetailsBeside: Boolean,
+    openAccountId: Uuid?,
     accountEditGuard: UnsavedChangesGuard,
     tabChangeCallBack: () -> Unit
 ) {
@@ -408,6 +410,7 @@ fun MainScreen(
                     1 -> AccountsAndGroupsScreen(
                         viewModel = accountListViewModel,
                         groupsViewModel = accountGroupsViewModel,
+                        openAccountId = openAccountId,
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         // On wide windows a picked account replaces the open details or editor (asking

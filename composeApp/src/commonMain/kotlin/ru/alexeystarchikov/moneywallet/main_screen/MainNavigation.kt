@@ -254,6 +254,8 @@ fun MainNavigation(
                                 }
                         }
 
+                        // Without the list-detail layout details always cover the main screen
+                        val twoPanes = listDetailEnabled && listDetailHasTwoPanes()
                         MainScreen(
                             navigator = navigator,
                             viewModel = mainViewModel,
@@ -265,10 +267,8 @@ fun MainNavigation(
                             accountGroupsViewModel = accountGroupsVM,
                             activeTab = initialTab,
                             accountEditGuard = accountEditGuard,
-                            accountDetailsBeside = accountDetailsBesideMain(
-                                backStack,
-                                twoPanes = listDetailHasTwoPanes()
-                            ),
+                            accountDetailsBeside = accountDetailsBesideMain(backStack, twoPanes),
+                            openAccountId = openAccountBesideMain(backStack, twoPanes),
                             tabChangeCallBack = tabChangeCallBack
                         )
                     }

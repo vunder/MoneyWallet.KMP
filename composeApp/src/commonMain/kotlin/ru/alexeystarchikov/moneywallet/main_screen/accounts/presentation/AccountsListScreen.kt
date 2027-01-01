@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.accounts_closed_count
 import org.jetbrains.compose.resources.stringResource
@@ -19,6 +21,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.uuid.Uuid
+
+private val MaxColumnWidth = 640.dp
 
 @Composable
 fun AccountsListScreen(
@@ -28,39 +33,58 @@ fun AccountsListScreen(
     onClosedToggle: () -> Unit,
     onClick: (AccountUiModel) -> Unit,
     onLongClick: (AccountUiModel) -> Unit,
+    openAccountId: Uuid? = null,
+    actions: AccountActions? = null,
     header: @Composable () -> Unit = {}
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FabClearance)
-    ) {
-        item(key = "header") { header() }
-        item(key = "spacer") { Spacer(Modifier.height(CardSpacing)) }
-        accountRows(
-            rows = accounts,
-            key = { it.account.id },
-            hasHeader = false,
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // One column even in wide lists, so that the custom order of accounts stays clear.
+        // Padding instead of a narrower list: it can be scrolled from the sides too.
+        val sidePadding = max(ScreenPadding, (maxWidth - MaxColumnWidth) / 2)
+        val config = AccountRowsConfig(
+            openAccountId = openAccountId,
             onClick = onClick,
-            onLongClick = onLongClick
+            onLongClick = onLongClick,
+            actions = actions,
+            isCompact = isCompactList(maxWidth),
+            // Wide rows have enough space for the whole ⋮ button
+            endPadding = if (maxWidth >= MaxColumnWidth) 48.dp else AccountRowPadding
         )
-        if (closedAccounts.isNotEmpty()) {
-            item(key = "closed-header") {
-                CollapsibleCardHeader(
-                    modifier = Modifier.animateItem(),
-                    title = stringResource(Res.string.accounts_closed_count, closedAccounts.size),
-                    isExpanded = isClosedExpanded,
-                    hasRows = true,
-                    onToggle = onClosedToggle
-                )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = sidePadding,
+                top = ScreenPadding,
+                end = sidePadding,
+                bottom = FabClearance
+            )
+        ) {
+            item(key = "header") { header() }
+            item(key = "spacer") { Spacer(Modifier.height(CardSpacing)) }
+            accountRows(
+                rows = accounts,
+                key = { it.account.id },
+                hasHeader = false,
+                config = config
+            )
+            if (closedAccounts.isNotEmpty()) {
+                item(key = "closed-header") {
+                    CollapsibleCardHeader(
+                        modifier = Modifier.animateItem(),
+                        title = stringResource(Res.string.accounts_closed_count, closedAccounts.size),
+                        isExpanded = isClosedExpanded,
+                        hasRows = true,
+                        onToggle = onClosedToggle
+                    )
+                }
+                if (isClosedExpanded)
+                    accountRows(
+                        rows = closedAccounts,
+                        key = { it.account.id },
+                        hasHeader = true,
+                        config = config
+                    )
             }
-            if (isClosedExpanded)
-                accountRows(
-                    rows = closedAccounts,
-                    key = { it.account.id },
-                    hasHeader = true,
-                    onClick = onClick,
-                    onLongClick = onLongClick
-                )
         }
     }
 }

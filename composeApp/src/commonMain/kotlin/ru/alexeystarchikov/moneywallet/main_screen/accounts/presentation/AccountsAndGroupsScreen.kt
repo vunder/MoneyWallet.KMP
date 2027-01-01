@@ -36,6 +36,7 @@ import kotlin.uuid.Uuid
 fun AccountsAndGroupsScreen(
     viewModel: AccountListViewModel,
     groupsViewModel: AccountGroupListViewModel,
+    openAccountId: Uuid?,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit,
     onAccountClick: (Uuid) -> Unit,
@@ -96,25 +97,24 @@ fun AccountsAndGroupsScreen(
     val selectedAccount = remember { mutableStateOf<AccountUiModel?>(null) }
     val account2Delete = remember { mutableStateOf<Pair<Uuid, String>?>(null) }
     val accountDetails = remember { mutableStateOf<AccountUiModel?>(null) }
+    val accountActions = AccountActions(
+        onProjection = { onAccountProjection(it.id) },
+        onDetails = { accountDetails.value = it },
+        onEdit = { onAccountEdit(it.id) },
+        onDelete = { account2Delete.value = it.id to it.name }
+    )
+    // Runs an action from the sheet and closes it
+    fun onSelectedAccount(action: (AccountUiModel) -> Unit) {
+        selectedAccount.value?.let(action)
+        selectedAccount.value = null
+    }
     AccountMenuBottomSheet(
         item = selectedAccount,
         onDismiss = { selectedAccount.value = null },
-        onProjectionClick = {
-            onAccountProjection(selectedAccount.value!!.id)
-            selectedAccount.value = null
-        },
-        onEditClick = {
-            onAccountEdit(selectedAccount.value!!.id)
-            selectedAccount.value = null
-        },
-        onDeleteClick = {
-            account2Delete.value = selectedAccount.value?.let { it.id to it.name }
-            selectedAccount.value = null
-        },
-        onDetailsClick = {
-            accountDetails.value = selectedAccount.value
-            selectedAccount.value = null
-        }
+        onProjectionClick = { onSelectedAccount(accountActions.onProjection) },
+        onEditClick = { onSelectedAccount(accountActions.onEdit) },
+        onDeleteClick = { onSelectedAccount(accountActions.onDelete) },
+        onDetailsClick = { onSelectedAccount(accountActions.onDetails) }
     )
     DeleteAccountDialog(
         item = account2Delete,
@@ -148,7 +148,9 @@ fun AccountsAndGroupsScreen(
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onLongClick = { selectedAccount.value = it }
+            onLongClick = { selectedAccount.value = it },
+            openAccountId = openAccountId,
+            actions = accountActions
         )
     } else {
         val groups by groupsViewModel.accountGroups.collectAsState()
@@ -196,7 +198,9 @@ fun AccountsAndGroupsScreen(
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onAccountLongClick = { selectedAccount.value = it }
+            onAccountLongClick = { selectedAccount.value = it },
+            openAccountId = openAccountId,
+            actions = accountActions
         )
     }
 }

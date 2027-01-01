@@ -19,9 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
@@ -44,19 +47,26 @@ import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 private val IconSize = 40.dp
-private val RowPadding = 16.dp
 private val IconSpacing = 12.dp
 
-/** Where the texts of [AccountRow] start; dividers between rows start there too */
-internal val AccountRowTextStart = RowPadding + IconSize + IconSpacing
+internal val AccountRowPadding = 16.dp
 
-/** One account of any type. Not clickable without [onClick]. */
+/** Where the texts of [AccountRow] start; dividers between rows start there too */
+internal val AccountRowTextStart = AccountRowPadding + IconSize + IconSpacing
+
+/**
+ * One account of any type. Not clickable without [onClick].
+ * [isSelected]: it is open next to the list. [isCompact]: the amount goes under the name, for very narrow lists.
+ */
 @Composable
 fun AccountRow(
     row: AccountRowUiModel,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
+    isCompact: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    endPadding: Dp = AccountRowPadding,
     sharedModifiers: AccountSharedModifiers = AccountSharedModifiers.None
 ) {
     val account = row.account
@@ -65,11 +75,18 @@ fun AccountRow(
         modifier = modifier
             .fillMaxWidth()
             .then(
+                // Other rows have no "not selected" state: it is noise for screen readers
+                if (isSelected) Modifier
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .semantics { selected = true }
+                else Modifier
+            )
+            .then(
                 if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 else Modifier
             )
             .heightIn(min = 64.dp)
-            .padding(horizontal = RowPadding, vertical = 10.dp),
+            .padding(start = AccountRowPadding, end = endPadding, top = 10.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(IconSpacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -91,20 +108,32 @@ fun AccountRow(
                     drawStopIndicator = {}
                 )
             SecondaryText(row.subtitle(), maxLines = 2)
+            if (isCompact) Amounts(row, creditUsage, sharedModifiers.balance, Alignment.Start)
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                modifier = sharedModifiers.balance,
-                text = account.balance.text,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = amountColor(account.balance),
-                maxLines = 1
-            )
-            row.approximateBalance?.let { SecondaryText("≈ $it") }
-            creditUsage?.let {
-                SecondaryText(stringResource(Res.string.account_credit_used, (it * 100).roundToInt()))
-            }
+        if (!isCompact) Amounts(row, creditUsage, sharedModifiers.balance, Alignment.End)
+    }
+}
+
+@Composable
+private fun Amounts(
+    row: AccountRowUiModel,
+    creditUsage: Float?,
+    balanceModifier: Modifier,
+    alignment: Alignment.Horizontal
+) {
+    val balance = row.account.balance
+    Column(horizontalAlignment = alignment) {
+        Text(
+            modifier = balanceModifier,
+            text = balance.text,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = amountColor(balance),
+            maxLines = 1
+        )
+        row.approximateBalance?.let { SecondaryText("≈ $it") }
+        creditUsage?.let {
+            SecondaryText(stringResource(Res.string.account_credit_used, (it * 100).roundToInt()))
         }
     }
 }
