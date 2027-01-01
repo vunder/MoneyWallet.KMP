@@ -768,6 +768,50 @@ Or you can restore all data from server</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>
+    <string name="calendar_back">Zpět</string>
+    <string name="calendar_go_to_today">Přejít na dnešek</string>
+    <string name="calendar_choose_month">Vybrat měsíc</string>
+    <string name="calendar_previous_month">Předchozí měsíc</string>
+    <string name="calendar_next_month">Následující měsíc</string>
+    <string name="calendar_previous_year">Předchozí rok</string>
+    <string name="calendar_next_year">Následující rok</string>
+    <string name="calendar_net">Celkem</string>
+    <string name="calendar_this_month">tento měsíc</string>
+    <string name="calendar_planned_amount">%1$s v plánu</string>
+    <string name="calendar_planned">Plánované</string>
+    <string name="calendar_done">Provedené</string>
+    <string name="calendar_no_payments">Žádné platby</string>
+    <string name="calendar_more">a další %1$d</string>
+    <string name="calendar_day_total">celkem %1$s</string>
+    <string name="calendar_filter">Filtr</string>
+    <string name="calendar_filter_active">Filtr, aktivní</string>
+    <string name="calendar_filter_show">Zobrazit</string>
+    <string name="calendar_filter_type">Typ</string>
+    <string name="calendar_filter_transfers">Převody</string>
+    <string name="calendar_filter_reset">Obnovit</string>
+    <string name="calendar_filter_apply">Použít</string>
+    <string name="calendar_planned_open">Kalendář plánovaných plateb</string>
+    <!-- Names of months after a day -->
+    <string-array name="calendar_day_months">
+        <item>ledna</item>
+        <item>února</item>
+        <item>března</item>
+        <item>dubna</item>
+        <item>května</item>
+        <item>června</item>
+        <item>července</item>
+        <item>srpna</item>
+        <item>září</item>
+        <item>října</item>
+        <item>listopadu</item>
+        <item>prosince</item>
+    </string-array>
+    <plurals name="calendar_payments">
+        <item quantity="one">%1$d platba</item>
+        <item quantity="few">%1$d platby</item>
+        <item quantity="many">%1$d platby</item>
+        <item quantity="other">%1$d plateb</item>
+    </plurals>
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Transactions on Map</string>

@@ -30,7 +30,6 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             synchronizationModule,
             sharedCloudBackupModule,
             cloudBackupModule,
-            calendarModule,
             jsonModule,
             networkModule,
             loanCalculatorModule,

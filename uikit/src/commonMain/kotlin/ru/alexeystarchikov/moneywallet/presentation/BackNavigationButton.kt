@@ -8,11 +8,11 @@ import moneywallet.uikit.generated.resources.baseline_arrow_back_24
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun BackNavigationButton(onClick: () -> Unit) {
+fun BackNavigationButton(contentDescription: String? = null, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
             painterResource(Res.drawable.baseline_arrow_back_24),
-            contentDescription = null
+            contentDescription = contentDescription
         )
     }
 }

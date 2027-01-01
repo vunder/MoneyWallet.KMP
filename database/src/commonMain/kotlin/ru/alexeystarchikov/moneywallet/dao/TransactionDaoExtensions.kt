@@ -263,12 +263,14 @@ fun TransactionDao.getRecentTransactionsDetails(limit: Int): Flow<List<Transacti
     )
 }
 
-fun TransactionDao.getTransactionsDetails(date: LocalDateTime): Flow<List<TransactionDetails>> {
+/** Transactions of the days from [firstDay] to [lastDay], newest first */
+fun TransactionDao.getTransactionsDetails(firstDay: LocalDateTime, lastDay: LocalDateTime): Flow<List<TransactionDetails>> {
     return getTransactionsDetailsList(
         createTransactionsDetailsQuery(
-            "SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)",
+            "SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)>=date(?) AND date(t.Date)<=date(?)",
             SqlParameters().apply {
-                add(DateTypeConverter.toString(date))
+                add(DateTypeConverter.toString(firstDay))
+                add(DateTypeConverter.toString(lastDay))
             }
         )
     )
