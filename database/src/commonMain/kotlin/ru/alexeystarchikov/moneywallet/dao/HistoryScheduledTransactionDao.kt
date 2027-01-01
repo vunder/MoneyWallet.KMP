@@ -75,11 +75,11 @@ SELECT
         ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
         LIMIT 1
     ) as PlannedDate,
-    Account.CurrencyCurrencyID AS AccountCurrencyID
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    ohst.AccountAccountID AS OtherAccountID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE
   hst.ParentScheduledTransactionID=:scheduledTransactionId
   AND hst.Type>0
@@ -96,11 +96,11 @@ SELECT
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
     NULL as PreviousHistoryScheduleID,
     NULL as PlannedDate,
-    Account.CurrencyCurrencyID AS AccountCurrencyID
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    ohst.AccountAccountID AS OtherAccountID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE hst.HistoryScheduleID=:historyScheduleId
 LIMIT 1
     """
