@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -14,9 +15,11 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
-/** Planned dates of a monthly schedule's history against a real in-memory database. */
+/** Planned dates and accounts of a monthly schedule's history against a real in-memory database. */
 class HistoryScheduledTransactionDaoDbTest {
     private val database = MoneyWalletDatabase(
         MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
@@ -38,20 +41,45 @@ class HistoryScheduledTransactionDaoDbTest {
         mode: ScheduleEditHistory,
         processed: LocalDateTime,
         next: LocalDate,
-        payedCount: Int = 0
+        payedCount: Int = 0,
+        accountId: Uuid? = null
     ): Uuid {
         val entry = HistoryScheduledTransaction(
             id = Uuid.random(),
             editMode = mode,
             processingDate = processed,
             parentId = scheduleId,
-            accountId = database.accountDao.all().first().id,
+            accountId = accountId ?: database.accountDao.all().first().id,
             type = ScheduleType.EveryMonth,
             nextPayDate = next.atTime(0, 0),
             payedCount = payedCount
         )
         dao.add(entry)
         return entry.id
+    }
+
+    private suspend fun addAccount(name: String): Uuid {
+        val currencyId = database.accountDao.all().first().currencyId
+        val account = Account(id = Uuid.random(), name = name, currencyId = currencyId)
+        database.accountDao.addAccount(account)
+        return account.id
+    }
+
+    /** Both sides link to each other, as the app records them: only the schedule's own side has a type. */
+    private suspend fun addTransfer(from: Uuid, to: Uuid): Uuid {
+        val id = add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7, accountId = from)
+        val otherSide = HistoryScheduledTransaction(
+            id = Uuid.random(),
+            processingDate = sep7.atTime(8, 0),
+            parentId = Uuid.random(),
+            accountId = to,
+            otherId = id,
+            type = ScheduleType.None,
+            nextPayDate = sep7.atTime(0, 0)
+        )
+        dao.add(otherSide)
+        dao.update(assertNotNull(dao.getHistoryItem(id)).schedule.copy(otherId = otherSide.id))
+        return id
     }
 
     /** Oldest entry first. */
@@ -118,5 +146,23 @@ class HistoryScheduledTransactionDaoDbTest {
         add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
 
         assertEquals(listOf<LocalDate?>(null), plannedDates())
+    }
+
+    @Test
+    fun transferShowsTheAccountOnItsOtherSide() = runTest {
+        val transferId = addTransfer(from = addAccount("Wallet"), to = addAccount("Savings"))
+
+        val entry = history().single()
+        assertEquals("Wallet", entry.account.name)
+        assertEquals("Savings", entry.otherAccount?.name)
+        assertEquals("Savings", dao.getHistoryItem(transferId)?.otherAccount?.name)
+    }
+
+    @Test
+    fun regularScheduleHasNoOtherAccount() = runTest {
+        val id = add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+
+        assertNull(history().single().otherAccount)
+        assertNull(assertNotNull(dao.getHistoryItem(id)).otherAccount)
     }
 }
