@@ -1,0 +1,1 @@
+Kalendář: názvy dnů nyní odpovídají datům, i když týden začíná nedělí
