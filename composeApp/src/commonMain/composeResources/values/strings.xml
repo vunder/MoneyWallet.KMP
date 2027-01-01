@@ -792,7 +792,7 @@ Or you can restore all data from server</string>
     <string name="calendar_this_month">this month</string>
     <string name="calendar_planned_amount">%1$s planned</string>
     <string name="calendar_planned">Planned</string>
-    <string name="calendar_done">Done</string>
+    <string name="calendar_done">Transactions</string>
     <string name="calendar_no_payments">No payments</string>
     <string name="calendar_more">+%1$d more</string>
     <string name="calendar_day_total">total %1$s</string>

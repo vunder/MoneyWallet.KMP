@@ -779,7 +779,7 @@ Or you can restore all data from server</string>
     <string name="calendar_this_month">tento měsíc</string>
     <string name="calendar_planned_amount">%1$s v plánu</string>
     <string name="calendar_planned">Plánované</string>
-    <string name="calendar_done">Provedené</string>
+    <string name="calendar_done">Transakce</string>
     <string name="calendar_no_payments">Žádné platby</string>
     <string name="calendar_more">a další %1$d</string>
     <string name="calendar_day_total">celkem %1$s</string>

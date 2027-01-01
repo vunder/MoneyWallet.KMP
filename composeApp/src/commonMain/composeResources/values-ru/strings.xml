@@ -780,7 +780,7 @@
     <string name="calendar_this_month">в этом месяце</string>
     <string name="calendar_planned_amount">%1$s в плане</string>
     <string name="calendar_planned">Запланировано</string>
-    <string name="calendar_done">Выполнено</string>
+    <string name="calendar_done">Операции</string>
     <string name="calendar_no_payments">Нет платежей</string>
     <string name="calendar_more">ещё %1$d</string>
     <string name="calendar_day_total">итого %1$s</string>
