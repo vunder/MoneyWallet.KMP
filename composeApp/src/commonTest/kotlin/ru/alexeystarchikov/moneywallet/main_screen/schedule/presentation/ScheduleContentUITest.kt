@@ -248,6 +248,15 @@ class ScheduleContentUITest {
     }
 
     @Test
+    fun opensTheCalendarWithoutSchedules() = runComposeUiTest {
+        setSchedules()
+
+        onNodeWithContentDescription(text(Res.string.calendar_planned_open)).performClick()
+
+        assertEquals(listOf("calendar"), calls)
+    }
+
+    @Test
     fun showsEmptyState() = runComposeUiTest {
         setSchedules()
 

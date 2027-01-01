@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -28,7 +29,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -83,6 +86,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -181,7 +185,7 @@ class CalendarScreenUITest {
     private fun ComposeUiTest.setCalendar(
         firstDayOfWeek: Int = 1,
         filter: CalendarFilter = CalendarFilter(),
-        isPhone: Boolean = true
+        size: DpSize? = DpSize(400.dp, 760.dp)
     ) {
         owner.lifecycle.currentState = Lifecycle.State.RESUMED
         setContent {
@@ -197,7 +201,7 @@ class CalendarScreenUITest {
                 val holder = rememberSaveableStateHolder()
                 if (isShown) holder.SaveableStateProvider("calendar") {
                     val viewModel = remember { createViewModel(filter) }
-                    Box(if (isPhone) Modifier.size(400.dp, 760.dp) else Modifier) {
+                    Box(if (size != null) Modifier.requiredSize(size) else Modifier) {
                         CalendarScreen(
                             viewModel = viewModel,
                             scheduleActions = actions,
@@ -327,6 +331,34 @@ class CalendarScreenUITest {
     }
 
     @Test
+    fun `a swipe back during the animation of an arrow selects the shown month`() = runComposeUiTest {
+        setCalendar()
+
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription(texts.getValue(Res.string.calendar_next_month)).performClick()
+        mainClock.advanceTimeBy(100)
+        onNodeWithTag("calendar-list").performTouchInput {
+            swipeRight(startX = left + 40.dp.toPx(), endX = right - 20.dp.toPx(), durationMillis = 100)
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+
+        // The cell of December, not of January
+        onNode(hasText("15") and isSelected()).assertIsDisplayed()
+        onNodeWithText("${currentPlatform.getMonthNames()[11]} 2026").assertIsDisplayed()
+        assertDayAdded("2026-12-15")
+    }
+
+    @Test
+    fun `the list is next to the calendar on a tablet in portrait`() = runComposeUiTest {
+        setCalendar(size = DpSize(800.dp, 1280.dp))
+
+        val calendar = onNode(hasText("15") and hasContentDescription("15 ", substring = true))
+        val list = onNodeWithTag("calendar-list")
+        assertTrue(calendar.fetchSemanticsNode().boundsInRoot.right < list.fetchSemanticsNode().boundsInRoot.left)
+    }
+
+    @Test
     fun `a distant month is picked by its name`() = runComposeUiTest {
         setCalendar()
         val names = currentPlatform.getMonthNames()
@@ -414,7 +446,7 @@ class CalendarScreenUITest {
         weekly(17, -120, "Food:Groceries")
         done(17, -5, "Coffee")
         done(17, -8, "Taxi")
-        setCalendar(isPhone = false)
+        setCalendar(size = null)
 
         onAllNodesWithText("Groceries").assertCountEquals(3)
         onNodeWithText("Coffee").assertIsDisplayed()

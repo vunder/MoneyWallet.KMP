@@ -102,7 +102,10 @@ fun ScheduleContent(
     ) {
         if (state != null) {
             openRow?.let { ScheduleDetailsSheet(it, state.today, actions, onDismiss = { openRow = null }) }
-            if (state.groups.isEmpty()) ScheduleEmptyState(Modifier.fillMaxSize())
+            if (state.groups.isEmpty()) {
+                ScheduleEmptyState(Modifier.fillMaxSize())
+                CalendarButton(onOpenCalendar, Modifier.align(Alignment.TopEnd).padding(ScreenPadding))
+            }
             else ScheduleList(state, actions, onRowClick = { openRow = it }, onOpenCalendar = onOpenCalendar)
         }
     }
@@ -127,12 +130,7 @@ private fun ScheduleList(
         item(key = "summary") {
             Row {
                 ScheduleSummaryHeader(state.summary, Modifier.weight(1f))
-                IconButton(onClick = onOpenCalendar) {
-                    Icon(
-                        painterResource(Res.drawable.baseline_date_range_24),
-                        contentDescription = stringResource(Res.string.calendar_planned_open)
-                    )
-                }
+                CalendarButton(onOpenCalendar)
             }
         }
         state.groups.forEach { group ->
@@ -169,6 +167,16 @@ private fun ScheduleList(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick, modifier) {
+        Icon(
+            painterResource(Res.drawable.baseline_date_range_24),
+            contentDescription = stringResource(Res.string.calendar_planned_open)
+        )
     }
 }
 

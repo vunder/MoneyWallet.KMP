@@ -168,7 +168,7 @@ internal fun CalendarScreen(
         }
     ) { innerPaddings ->
         BoxWithConstraints(Modifier.padding(innerPaddings).fillMaxSize()) {
-            val isTwoPanes = maxWidth >= MinTwoPanesWidth && maxWidth > maxHeight
+            val isTwoPanes = maxWidth >= MinTwoPanesWidth
             val wideCalendarWidth = (maxWidth - ScreenPadding * 3) * 2 / 3
             val areNamesShown = isTwoPanes && wideCalendarWidth >= MinNamesCalendarWidth && maxHeight >= MinNamesHeight
 
@@ -266,11 +266,11 @@ private fun MonthSynchronization(viewModel: CalendarViewModel, calendarState: Ca
                 targetMonth = null
             }
         }
+        // The same month again when a swipe interrupts the way to another one
         snapshotFlow {
             calendarState.firstVisibleMonth.yearMonth.takeIf { targetMonth == null && !calendarState.isScrollInProgress }
         }
             .filterNotNull()
-            .distinctUntilChanged()
             .collect { viewModel.onEvent(CalendarEvent.SelectMonth(it)) }
     }
 }

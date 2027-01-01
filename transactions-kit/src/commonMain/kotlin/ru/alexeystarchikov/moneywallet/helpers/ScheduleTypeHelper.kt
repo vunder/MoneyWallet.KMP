@@ -176,6 +176,7 @@ fun ScheduleType.getNextPayDate(
         var date = nextPayDate
         while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
             date = date.date.plus(1, DateTimeUnit.DAY).atTime(date.time)
+        val workingDay = date
         if (date > maxPeriodDate) {
             date = nextPayDate
             while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
@@ -183,6 +184,9 @@ fun ScheduleType.getNextPayDate(
             if (date < lastDate) {
                 date = nextPayDate
             }
+            // Series counted from the last date would stay on it forever
+            if (date == lastDate && payedCount > 0 && (this === ScheduleType.EveryNDays || this === ScheduleType.EveryDaysOfWeek))
+                date = workingDay
         }
         nextPayDate = date
     }
