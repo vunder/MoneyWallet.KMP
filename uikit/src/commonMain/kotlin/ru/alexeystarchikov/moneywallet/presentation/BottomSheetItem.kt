@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +30,7 @@ fun BottomSheetItem(
     icon: DrawableResource,
     text: String,
     description: String = "",
+    color: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit = {}
 ) {
     Column(
@@ -40,13 +42,11 @@ fun BottomSheetItem(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(icon), null)
+            Icon(painterResource(icon), null, tint = color)
             Spacer(Modifier.size(8.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                style = MaterialTheme.typography.bodyLarge.copy(color = color)
             )
         }
         if (description.isNotBlank())

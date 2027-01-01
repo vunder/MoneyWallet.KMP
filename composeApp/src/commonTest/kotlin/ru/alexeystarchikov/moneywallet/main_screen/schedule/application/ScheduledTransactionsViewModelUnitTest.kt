@@ -118,7 +118,11 @@ class ScheduledTransactionsViewModelUnitTest {
                 every { scheduledTransactionExecutionFlow } returns flowOf()
             },
             transactionPrefsAccessor = transactionPrefsAccessorMock,
-            memoProcessor = mock(MockMode.autofill),
+            memoProcessor = mock {
+                everySuspend { processTemplates(any(), any()) } calls { (memo: String?, date: LocalDateTime) ->
+                    memo?.replace("{day}", date.day.toString())
+                }
+            },
             overdueCalculator = scheduleOverdueCalculatorMock,
             timeService = timeServiceMock,
             platform = platformMock
@@ -187,12 +191,13 @@ class ScheduledTransactionsViewModelUnitTest {
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'expired' group`() = runTest {
+    fun `scheduleTabSource should have 'expired' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 3, 24, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -210,19 +215,20 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ExpiredGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'this week' group with today`() = runTest {
+    fun `scheduleTabSource should have 'this week' group with today`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 3, 25, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -240,19 +246,20 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisWeekGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'this week' group with tomorrow`() = runTest {
+    fun `scheduleTabSource should have 'this week' group with tomorrow`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 3, 26, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -270,14 +277,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisWeekGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'this month' when FDOW=SUNDAY and transaction is on Sunday`() =
+    fun `scheduleTabSource should have 'this month' when FDOW=SUNDAY and transaction is on Sunday`() =
         runTest {
             every { platformMock.firstDayOfWeek } returns 7
             every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
@@ -285,6 +292,7 @@ class ScheduledTransactionsViewModelUnitTest {
                 listOf(
                     ScheduleDetails(
                         transaction = ScheduledTransaction(
+                            type = ScheduleType.Once,
                             nextPayDate = LocalDateTime(2025, 3, 30, 0, 0)
                         ),
                         currencyID = Currency.UNKNOWN.id,
@@ -302,14 +310,14 @@ class ScheduledTransactionsViewModelUnitTest {
                 )
             )
 
-            val result = sut.scheduleGroupsSource.first()
+            val result = sut.scheduleTabSource.first().groups
 
             assertEquals(1, result.size)
             assertIs<ScheduleGroup.ThisMonthGroup>(result[0])
         }
 
     @Test
-    fun `scheduleGroupsSource should have 'this week' for every day of a Sunday-first week`() =
+    fun `scheduleTabSource should have 'this week' for every day of a Sunday-first week`() =
         runTest {
             latestRatesFlow.emit(
                 listOf(CurrencyRate(parentCurrencyId = Currency.UNKNOWN.id, rate = 1.0))
@@ -324,6 +332,7 @@ class ScheduledTransactionsViewModelUnitTest {
                             listOf(
                                 ScheduleDetails(
                                     transaction = ScheduledTransaction(
+                                        type = ScheduleType.Once,
                                         nextPayDate = LocalDateTime(2025, 3, payDay, 0, 0)
                                     ),
                                     currencyID = Currency.UNKNOWN.id,
@@ -332,7 +341,7 @@ class ScheduledTransactionsViewModelUnitTest {
                                 )
                             )
                         )
-                        val group = sut.scheduleGroupsSource.first().single()
+                        val group = sut.scheduleTabSource.first().groups.single()
                         if (payDay == 15)
                             assertIs<ScheduleGroup.ThisWeekGroup>(group, "$payDay on $day")
                         else
@@ -343,12 +352,13 @@ class ScheduledTransactionsViewModelUnitTest {
         }
 
     @Test
-    fun `scheduleGroupsSource should have 'this month' group`() = runTest {
+    fun `scheduleTabSource should have 'this month' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 3, 31, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -366,19 +376,20 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisMonthGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'next month' group`() = runTest {
+    fun `scheduleTabSource should have 'next month' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 4, 25, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -396,19 +407,20 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.NextMonthGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroupsSource should have 'later' group`() = runTest {
+    fun `scheduleTabSource should have 'later' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
                 ScheduleDetails(
                     transaction = ScheduledTransaction(
+                        type = ScheduleType.Once,
                         nextPayDate = LocalDateTime(2025, 5, 25, 0, 0)
                     ),
                     currencyID = Currency.UNKNOWN.id,
@@ -426,9 +438,88 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroupsSource.first()
+        val result = sut.scheduleTabSource.first().groups
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.LaterGroup>(result[0])
+    }
+
+    private suspend fun emitSchedules(vararg schedules: ScheduledTransaction) {
+        scheduleDetailsFlow.emit(schedules.map {
+            ScheduleDetails(transaction = it, currencyID = Currency.UNKNOWN.id, currency = Currency.UNKNOWN, tags = emptyList())
+        })
+        latestRatesFlow.emit(listOf(CurrencyRate(parentCurrencyId = Currency.UNKNOWN.id, rate = 2.0)))
+        every { platformMock.formatNumber(any<Double>(), any()) } calls { (value: Double) -> value.toInt().toString() }
+    }
+
+    private fun money(number: String) = number + Currency.UNKNOWN.suffix
+
+    private fun schedule(type: ScheduleType, next: LocalDateTime, amount: Int, isTransfer: Boolean = false) = ScheduledTransaction(
+        id = Uuid.random(), type = type, date = next, nextPayDate = next, amount = BigDecimal.fromInt(amount),
+        otherTransactionId = if (isTransfer) Uuid.random() else null
+    )
+
+    @Test
+    fun `summary counts missed occurrences and repeats of this month without transfers`() = runTest {
+        // Today is Tuesday, 25 March
+        emitSchedules(
+            schedule(ScheduleType.EveryDay, LocalDateTime(2025, 3, 23, 0, 0), -10), // 2 missed + 7 until 31 March
+            schedule(ScheduleType.EveryMonth, LocalDateTime(2025, 3, 28, 0, 0), 300),
+            schedule(ScheduleType.EveryMonth, LocalDateTime(2025, 4, 2, 0, 0), -5000),
+            schedule(ScheduleType.EveryWeek, LocalDateTime(2025, 3, 26, 0, 0), -700, isTransfer = true)
+        )
+
+        val summary = sut.scheduleTabSource.first().summary
+
+        // In the main currency, the rate is 2
+        assertEquals(money("420"), summary.net)
+        assertEquals(money("600"), summary.comingIn)
+        assertEquals(money("180"), summary.goingOut)
+    }
+
+    @Test
+    fun `group totals match their rows without transfers`() = runTest {
+        emitSchedules(
+            schedule(ScheduleType.EveryDay, LocalDateTime(2025, 3, 23, 0, 0), -10),
+            schedule(ScheduleType.EveryMonth, LocalDateTime(2025, 3, 31, 0, 0), 300),
+            schedule(ScheduleType.EveryWeek, LocalDateTime(2025, 3, 26, 0, 0), -700, isTransfer = true)
+        )
+
+        val groups = sut.scheduleTabSource.first().groups
+
+        assertEquals(listOf(1, 7, 2), groups.map { it.items.size })
+        assertEquals(2, groups[0].items.single().missed)
+        // Overdue counts both missed occurrences; this week has 6 days left; a positive total has a plus
+        assertEquals(listOf("-40", "-120", "+580").map(::money), groups.map { it.balance })
+    }
+
+    @Test
+    fun `rows have their own dates and repeat rule and signed amounts of transfers`() = runTest {
+        val transfer = schedule(ScheduleType.EveryNWeeks, LocalDateTime(2025, 3, 11, 0, 0), -700, isTransfer = true)
+            .copy(repeatPeriod = 3, isExecuteAutomatically = true)
+        val weekly = schedule(ScheduleType.EveryWeek, LocalDateTime(2025, 3, 24, 0, 0), -50)
+        emitSchedules(transfer, weekly)
+
+        val rows = sut.scheduleTabSource.first().groups.flatMap { it.items }
+
+        val transferRow = rows.single { it.model.id == transfer.id }.model
+        assertEquals(money("-700"), transferRow.amount.text)
+        assertEquals(3, transferRow.repeatPeriod)
+        assertEquals(true, transferRow.isExecuteAutomatically)
+        assertEquals(
+            listOf("24.03" to true, "31.03" to false),
+            rows.filter { it.model.id == weekly.id }.map { it.model.date.dateText to it.isNearest }
+        )
+    }
+
+    @Test
+    fun `memo of a repeat has the date of the repeat`() = runTest {
+        emitSchedules(
+            schedule(ScheduleType.EveryWeek, LocalDateTime(2025, 3, 24, 0, 0), -50).copy(memo = "On {day}")
+        )
+
+        val rows = sut.scheduleTabSource.first().groups.flatMap { it.items }
+
+        assertEquals(listOf("On 24", "On 31"), rows.map { it.model.memo })
     }
 }

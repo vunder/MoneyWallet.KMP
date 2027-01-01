@@ -15,8 +15,7 @@ fun ScheduleScreen(
     onDuplicateSchedule: (Uuid) -> Unit,
     onScheduleHistory: (Uuid) -> Unit
 ) {
-    val schedules by viewModel.scheduleGroups.collectAsState()
-    val today by viewModel.today.collectAsState()
+    val state by viewModel.scheduleTab.collectAsState()
     // ON_START, not first composition: the app may be resumed on another day without recomposing
     LifecycleStartEffect(Unit) {
         viewModel.refresh()
@@ -24,8 +23,7 @@ fun ScheduleScreen(
     }
 
     ScheduleContent(
-        schedules = schedules,
-        today = today,
+        state = state,
         onEditSchedule = onEditSchedule,
         onEditAndExecuteSchedule = onEditAndExecuteSchedule,
         onDuplicateSchedule = onDuplicateSchedule,

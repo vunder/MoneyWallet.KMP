@@ -199,7 +199,7 @@
     <string name="prefs_sync_notifications_show_only_with_results">Отображать только с результатами</string>
     <string name="prefs_sync_notifications_show_only_with_results_summary">Отображать уведомление только если какие-либо данные были синхронизированы</string>
     <string name="title_schedule">План</string>
-    <string name="schedule_group_expired">Просрочены</string>
+    <string name="schedule_group_expired">Просрочено</string>
     <string name="schedule_group_week">Эта неделя</string>
     <string name="schedule_group_month">Этот месяц</string>
     <string name="schedule_group_next_month">Следующий месяц</string>
@@ -844,5 +844,57 @@
         <item quantity="few">%1$d дня</item>
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дня</item>
+    </plurals>
+    <string name="schedule_left_this_month">Осталось в этом месяце</string>
+    <string name="schedule_coming_in">Поступит</string>
+    <string name="schedule_going_out">К оплате</string>
+    <string name="schedule_transfer">Перевод</string>
+    <string name="schedule_repeat">Повтор</string>
+    <string name="schedule_next">Следующий</string>
+    <string name="schedule_repeats">Повторяется</string>
+    <string name="schedule_empty_message">Добавьте регулярные платежи и доходы, чтобы видеть, что осталось в этом месяце</string>
+    <string name="schedule_rule_last_day">Последний день месяца</string>
+    <string name="schedule_rule_first_business_day">Первый рабочий день месяца</string>
+    <string name="schedule_rule_last_business_day">Последний рабочий день месяца</string>
+    <string name="schedule_rule_weekday_first">%1$s, 1-й раз в месяце</string>
+    <string name="schedule_rule_weekday_second">%1$s, 2-й раз в месяце</string>
+    <string name="schedule_rule_weekday_third">%1$s, 3-й раз в месяце</string>
+    <string name="schedule_rule_weekday_fourth">%1$s, 4-й раз в месяце</string>
+    <string name="schedule_rule_weekday_last">%1$s, последний раз в месяце</string>
+    <plurals name="schedule_every_n_days">
+        <item quantity="one">Каждый %1$d день</item>
+        <item quantity="few">Каждые %1$d дня</item>
+        <item quantity="many">Каждые %1$d дней</item>
+        <item quantity="other">Каждые %1$d дня</item>
+    </plurals>
+    <plurals name="schedule_every_n_weeks">
+        <item quantity="one">Каждую %1$d неделю</item>
+        <item quantity="few">Каждые %1$d недели</item>
+        <item quantity="many">Каждые %1$d недель</item>
+        <item quantity="other">Каждые %1$d недели</item>
+    </plurals>
+    <plurals name="schedule_every_n_months">
+        <item quantity="one">Каждый %1$d месяц</item>
+        <item quantity="few">Каждые %1$d месяца</item>
+        <item quantity="many">Каждые %1$d месяцев</item>
+        <item quantity="other">Каждые %1$d месяца</item>
+    </plurals>
+    <plurals name="schedule_payments_left">
+        <item quantity="one">остался %1$d платеж</item>
+        <item quantity="few">осталось %1$d платежа</item>
+        <item quantity="many">осталось %1$d платежей</item>
+        <item quantity="other">осталось %1$d платежа</item>
+    </plurals>
+    <plurals name="schedule_days_late">
+        <item quantity="one">%1$d день просрочки</item>
+        <item quantity="few">%1$d дня просрочки</item>
+        <item quantity="many">%1$d дней просрочки</item>
+        <item quantity="other">%1$d дня просрочки</item>
+    </plurals>
+    <plurals name="schedule_in_days">
+        <item quantity="one">через %1$d день</item>
+        <item quantity="few">через %1$d дня</item>
+        <item quantity="many">через %1$d дней</item>
+        <item quantity="other">через %1$d дня</item>
     </plurals>
 </resources>

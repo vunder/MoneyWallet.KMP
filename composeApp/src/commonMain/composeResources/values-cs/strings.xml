@@ -36,8 +36,8 @@
     <string name="budget_create_title">Vytvořit rozpočet</string>
     <string name="budget_edit_title">Editovat a provést</string>
     <string name="budget_add">Add</string>
-    <string name="budget_edit">Edit</string>
-    <string name="budget_delete">Delete</string>
+    <string name="budget_edit">Upravit</string>
+    <string name="budget_delete">Smazat</string>
     <string name="budget_name">Jméno</string>
     <string name="budget_name_empty">Název rozpočtu nesmí být prázdný</string>
     <string name="budget_type">Druh rozpočtu</string>
@@ -85,7 +85,7 @@
     <string name="budget_details_spend_overdraft">Přečerpáno</string>
     <string name="budget_details_over_earned">Přebytek</string>
 
-    <string name="schedule_group_expired">Prošlé</string>
+    <string name="schedule_group_expired">Po splatnosti</string>
     <string name="schedule_group_week">Tento týden</string>
     <string name="schedule_group_month">Tento měsíc</string>
     <string name="schedule_group_next_month">Příští měsíc</string>
@@ -105,7 +105,7 @@
     <string name="clear_receiver">Clear receiver</string>
     <string name="receiver_distance_meters">%1$dm</string>
     <string name="receiver_distance_kilometers">%1$skm</string>
-    <string name="ProjectText">Project</string>
+    <string name="ProjectText">Projekt</string>
     <string name="clear_project">Clear project</string>
     <string name="AccountText">Účet</string>
     <string name="MemoText">Poznámka</string>
@@ -113,7 +113,7 @@
     <string name="ContactText">Kontakt</string>
     <string name="IsConfirmedText">Je potvrzeno</string>
     <string name="UseLocationText">Use location</string>
-    <string name="transaction_editor_field_tags">Tags</string>
+    <string name="transaction_editor_field_tags">Štítky</string>
     <string name="splits_reset_ask">Je několik rozdělení v transakci. Resetovat je?</string>
     <string name="new_split_title">Nové rozdělení</string>
     <string name="edit_split_title">Editace příjemce</string>
@@ -523,14 +523,14 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="recurring_text">návrat</string>
     <string name="recurring_template">Šablona</string>
     <string name="recurring_template_once">Jednou</string>
-    <string name="recurring_template_every_day">Daily</string>
+    <string name="recurring_template_every_day">Denně</string>
     <string name="recurring_template_every_n_days">Every N days</string>
-    <string name="recurring_template_every_day_of_week">Weekly</string>
+    <string name="recurring_template_every_day_of_week">Týdně</string>
     <string name="recurring_template_every_n_weeks">Every N weeks</string>
-    <string name="recurring_template_every_day_of_month">Monthly</string>
+    <string name="recurring_template_every_day_of_month">Měsíčně</string>
     <string name="recurring_template_every_n_moths">Every N months</string>
     <string name="recurring_template_every_last_day_of_month">Every last day of month</string>
-    <string name="recurring_template_every_day_of_year">Yearly</string>
+    <string name="recurring_template_every_day_of_year">Ročně</string>
     <string name="recurring_template_every_days_of_week">Every days of week</string>
     <string name="recurring_template_every_some_day_of_week_of_month">Every day of week in month</string>
     <string name="recurring_template_every_first_business_day_of_month">Every first business day of month</string>
@@ -552,9 +552,9 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="recurring_execute_automatically">Automatické provedení</string>
     <string name="recurring_generate_number">Generate number</string>
     <string name="recurring_options_are_not_correct">Recurring options are not correct</string>
-    <string name="recurring_no_items">No scheduled transactions</string>
+    <string name="recurring_no_items">Žádné naplánované transakce</string>
 
-    <string name="schedule_execute">Execute</string>
+    <string name="schedule_execute">Provést</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
     <string name="schedule_execute_message">Scheduled transaction from %1$s with amount %2$s</string>
     <string name="schedule_last_occurrence_warning">Toto je poslední plánovaná platba v této sérii.</string>
@@ -563,14 +563,14 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_skip">Přeskočit</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>
     <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %1$s s částkou %2$s ?</string>
-    <string name="schedule_postpone">Postpone</string>
+    <string name="schedule_postpone">Odložit</string>
     <string name="schedule_postpone_title">Postpone scheduled transaction</string>
     <string name="schedule_postpone_1day">1 den</string>
     <string name="schedule_postpone_3days">3 dny</string>
     <string name="schedule_postpone_week">Týden</string>
     <string name="schedule_postpone_custom">Select date</string>
     <string name="schedule_postpone_wrong_date_title">Chybné datum</string>
-    <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
+    <string name="schedule_postpone_wrong_date_message">Nové datum musí být pozdější než současné</string>
     <string name="schedule_delete_title">Delete scheduled transaction</string>
     <string name="schedule_delete_message">Scheduled transaction from %1$s with amount %2$s</string>
     <string name="schedule_show_history">Zobrazit historii</string>
@@ -843,5 +843,57 @@ Or you can restore all data from server</string>
         <item quantity="few">%1$d dny</item>
         <item quantity="many">%1$d dne</item>
         <item quantity="other">%1$d dní</item>
+    </plurals>
+    <string name="schedule_left_this_month">Zbývá tento měsíc</string>
+    <string name="schedule_coming_in">Přijde</string>
+    <string name="schedule_going_out">Odejde</string>
+    <string name="schedule_transfer">Převod</string>
+    <string name="schedule_repeat">Opakování</string>
+    <string name="schedule_next">Příště</string>
+    <string name="schedule_repeats">Opakuje se</string>
+    <string name="schedule_empty_message">Přidejte pravidelné platby a příjmy a uvidíte, co zbývá tento měsíc</string>
+    <string name="schedule_rule_last_day">Poslední den v měsíci</string>
+    <string name="schedule_rule_first_business_day">První pracovní den v měsíci</string>
+    <string name="schedule_rule_last_business_day">Poslední pracovní den v měsíci</string>
+    <string name="schedule_rule_weekday_first">%1$s, 1. v měsíci</string>
+    <string name="schedule_rule_weekday_second">%1$s, 2. v měsíci</string>
+    <string name="schedule_rule_weekday_third">%1$s, 3. v měsíci</string>
+    <string name="schedule_rule_weekday_fourth">%1$s, 4. v měsíci</string>
+    <string name="schedule_rule_weekday_last">%1$s, poslední v měsíci</string>
+    <plurals name="schedule_every_n_days">
+        <item quantity="one">Každý %1$d den</item>
+        <item quantity="few">Každé %1$d dny</item>
+        <item quantity="many">Každých %1$d dne</item>
+        <item quantity="other">Každých %1$d dní</item>
+    </plurals>
+    <plurals name="schedule_every_n_weeks">
+        <item quantity="one">Každý %1$d týden</item>
+        <item quantity="few">Každé %1$d týdny</item>
+        <item quantity="many">Každých %1$d týdne</item>
+        <item quantity="other">Každých %1$d týdnů</item>
+    </plurals>
+    <plurals name="schedule_every_n_months">
+        <item quantity="one">Každý %1$d měsíc</item>
+        <item quantity="few">Každé %1$d měsíce</item>
+        <item quantity="many">Každých %1$d měsíce</item>
+        <item quantity="other">Každých %1$d měsíců</item>
+    </plurals>
+    <plurals name="schedule_payments_left">
+        <item quantity="one">zbývá %1$d platba</item>
+        <item quantity="few">zbývají %1$d platby</item>
+        <item quantity="many">zbývá %1$d platby</item>
+        <item quantity="other">zbývá %1$d plateb</item>
+    </plurals>
+    <plurals name="schedule_days_late">
+        <item quantity="one">%1$d den po splatnosti</item>
+        <item quantity="few">%1$d dny po splatnosti</item>
+        <item quantity="many">%1$d dne po splatnosti</item>
+        <item quantity="other">%1$d dní po splatnosti</item>
+    </plurals>
+    <plurals name="schedule_in_days">
+        <item quantity="one">za %1$d den</item>
+        <item quantity="few">za %1$d dny</item>
+        <item quantity="many">za %1$d dne</item>
+        <item quantity="other">za %1$d dní</item>
     </plurals>
 </resources>
