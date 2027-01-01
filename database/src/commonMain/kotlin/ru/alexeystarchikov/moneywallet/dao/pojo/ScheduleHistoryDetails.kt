@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Embedded
 import androidx.room3.Relation
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
@@ -13,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.uuid.Uuid
 
+@ColumnTypeConverters(DateTypeConverter::class)
 data class ScheduleHistoryDetails(
     @Embedded
     val schedule: HistoryScheduledTransaction,
@@ -80,5 +84,12 @@ data class ScheduleHistoryDetails(
     val tags: List<String>,
 
     @ColumnInfo(name = "PreviousHistoryScheduleID")
-    val previousHistoryId: Uuid? = null
+    val previousHistoryId: Uuid? = null,
+
+    /**
+     * Next date set by the preceding entry; null for the first one.
+     * Postpones count as preceding entries only for edits: an execution keeps the date it was originally due.
+     */
+    @ColumnInfo(name = "PlannedDate")
+    val plannedDate: LocalDateTime? = null
 )

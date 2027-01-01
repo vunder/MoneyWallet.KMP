@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class MappersUnitTest {
     private val dateTimeFormatter = LocalDateTime.Formats.ISO //DateFormat.getDateTimeInstance()
@@ -168,6 +169,34 @@ class MappersUnitTest {
                     }
                 }
         }
+
+    @Test
+    fun `toUiModel should format planned date and keep it empty for the first entry`() = runTest {
+        val first = ScheduleHistoryDetails(
+            schedule = HistoryScheduledTransaction(
+                editMode = ScheduleEditHistory.Edit,
+                processingDate = LocalDate(2025, 1, 1).atTime(0, 0)
+            ),
+            account = Account.UNKNOWN,
+            receiver = null,
+            category = null,
+            project = null,
+            currencyId = emptyGuid(),
+            currency = Currency.UNKNOWN,
+            hasSplits = false,
+            splits = emptyList(),
+            otherTransaction = null,
+            otherAccount = null,
+            tags = emptyList()
+        )
+        val next = first.copy(plannedDate = LocalDate(2025, 10, 5).atTime(1, 1))
+
+        val texts = listOf(first, next).map {
+            it.toUiModel(::formatAmount, dateFormatter, dateTimeFormatter, memoProcessorMock).plannedDateText
+        }
+
+        assertEquals(listOf(null, "2025-10-05"), texts)
+    }
 
     private fun formatAmount(amount: BigDecimal, currency: Currency) =
         amount.formatWith(

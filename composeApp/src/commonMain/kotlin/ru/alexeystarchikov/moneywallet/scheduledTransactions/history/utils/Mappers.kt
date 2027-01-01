@@ -57,6 +57,7 @@ suspend fun ScheduleHistoryDetails.toUiModel(
         repeatPeriod = schedule.repeatPeriod,
         repeatCount = schedule.repeatCount,
         nextPayDateText = dateFormat.format(schedule.nextPayDate.date),
+        plannedDateText = plannedDate?.let { dateFormat.format(it.date) },
         payedCount = schedule.payedCount,
         dateText = dateTimeFormat.format(schedule.date),
         isConfirmed = schedule.isConfirmed,

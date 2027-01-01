@@ -23,6 +23,8 @@ data class HistoryItemModel(
     val repeatPeriod: Int?,
     val repeatCount: Int?,
     val nextPayDateText: String,
+    /** Date this entry was due by the preceding one; null for the first entry. */
+    val plannedDateText: String? = null,
     val payedCount: Int,
     val dateText: String = "",
     val isConfirmed: Boolean = false,
