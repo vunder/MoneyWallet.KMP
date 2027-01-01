@@ -17,6 +17,8 @@ data class HistoryItemModel(
     val categoryName: String?,
     val projectName: String?,
     val memo: String?,
+    /** Memo as entered, with its templates not expanded; [memo] is the text to show. */
+    val memoTemplate: String? = memo,
     val hasSplits: Boolean,
     val otherAccountName: String?,
     val type: ScheduleType,
