@@ -1,5 +1,4 @@
 Accounts: new compact look with tablet and computer support, your total balance, what you have and what you owe
-Accounts in other currencies also show the main currency amount
 Calendar: correct weekday names when the week starts on Sunday
 Schedule: new compact look, what is left this month, repeats until month end, quick actions
 Schedule history: correct dates and changes
