@@ -17,6 +17,36 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import kotlin.uuid.Uuid
 
+/**
+ * True for an entry `ph` that says nothing about the scheduled date: a postpone (EditMode 4), or an edit (1) that left the
+ * start, the repeat settings and the next date as they were in the entry before it. Such an edit carries a postponed date on.
+ */
+private const val KEEPS_SCHEDULED_DATE = """
+(
+    ph.EditMode = 4
+    OR ph.EditMode = 1 AND EXISTS(
+        SELECT 1
+        FROM HistoryScheduledTransaction prev
+        WHERE prev.HistoryScheduleID = (
+            SELECT p.HistoryScheduleID
+            FROM HistoryScheduledTransaction p
+            WHERE p.ParentScheduledTransactionID = ph.ParentScheduledTransactionID
+              AND (
+                  p.ProcessingDate < ph.ProcessingDate
+                  OR (p.ProcessingDate = ph.ProcessingDate AND p.PayedCount < ph.PayedCount)
+              )
+            ORDER BY p.ProcessingDate DESC, p.PayedCount DESC
+            LIMIT 1
+        )
+          AND prev.NextPayDate = ph.NextPayDate
+          AND prev.Date = ph.Date
+          AND prev.Type = ph.Type
+          AND prev.RepeatPeriod IS ph.RepeatPeriod
+          AND prev.WorkingDaysOnly = ph.WorkingDaysOnly
+    )
+)
+"""
+
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface HistoryScheduledTransactionDao {
@@ -29,7 +59,7 @@ interface HistoryScheduledTransactionDao {
     @Update
     suspend fun update(transaction: HistoryScheduledTransaction)
 
-    // EditMode: 1 - Edit, 4 - Postpone. PlannedDate skips postpones, except for edits
+    // EditMode: 1 - Edit. For edits PlannedDate is the date just before, for others the last one set by the schedule itself
     @Query(
         """
 SELECT
@@ -71,7 +101,7 @@ SELECT
               ph.ProcessingDate < hst.ProcessingDate
               OR (ph.ProcessingDate = hst.ProcessingDate AND ph.PayedCount < hst.PayedCount)
           )
-          AND (hst.EditMode = 1 OR ph.EditMode <> 4)
+          AND (hst.EditMode = 1 OR NOT """ + KEEPS_SCHEDULED_DATE + """)
         ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
         LIMIT 1
     ) as PlannedDate,
@@ -87,11 +117,11 @@ SELECT
         ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
         LIMIT 1
     ) as DueDate,
-    Account.CurrencyCurrencyID AS AccountCurrencyID
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    ohst.AccountAccountID AS OtherAccountID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE
   hst.ParentScheduledTransactionID=:scheduledTransactionId
   AND hst.Type>0
@@ -109,11 +139,11 @@ SELECT
     NULL as PreviousHistoryScheduleID,
     NULL as PlannedDate,
     NULL as DueDate,
-    Account.CurrencyCurrencyID AS AccountCurrencyID
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    ohst.AccountAccountID AS OtherAccountID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE hst.HistoryScheduleID=:historyScheduleId
 LIMIT 1
     """
@@ -121,8 +151,17 @@ LIMIT 1
     @Transaction
     suspend fun getHistoryItem(historyScheduleId: Uuid): ScheduleHistoryDetails?
 
-    //4 - ScheduleEditHistory.Postpone
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC, PayedCount DESC LIMIT 1")
+    /** Last entry that set the scheduled date: postpones and edits that kept the date are left out. */
+    @Query(
+        """
+SELECT ph.*
+FROM HistoryScheduledTransaction ph
+WHERE ph.ParentScheduledTransactionID=:scheduledTransactionId
+  AND NOT """ + KEEPS_SCHEDULED_DATE + """
+ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
+LIMIT 1
+    """
+    )
     fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     /** Latest processing date of the schedule's history, postpones included. */

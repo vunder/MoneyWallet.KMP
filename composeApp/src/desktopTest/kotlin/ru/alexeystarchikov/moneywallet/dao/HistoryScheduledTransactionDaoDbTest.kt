@@ -2,11 +2,13 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
 import androidx.room3.Room
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -14,9 +16,11 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
-/** Planned dates of a monthly schedule's history against a real in-memory database. */
+/** Planned dates and accounts of a monthly schedule's history against a real in-memory database. */
 class HistoryScheduledTransactionDaoDbTest {
     private val database = MoneyWalletDatabase(
         MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
@@ -38,20 +42,47 @@ class HistoryScheduledTransactionDaoDbTest {
         mode: ScheduleEditHistory,
         processed: LocalDateTime,
         next: LocalDate,
-        payedCount: Int = 0
+        payedCount: Int = 0,
+        start: LocalDate = sep7,
+        accountId: Uuid? = null
     ): Uuid {
         val entry = HistoryScheduledTransaction(
             id = Uuid.random(),
             editMode = mode,
             processingDate = processed,
             parentId = scheduleId,
-            accountId = database.accountDao.all().first().id,
+            accountId = accountId ?: database.accountDao.all().first().id,
             type = ScheduleType.EveryMonth,
+            date = start.atTime(0, 0),
             nextPayDate = next.atTime(0, 0),
             payedCount = payedCount
         )
         dao.add(entry)
         return entry.id
+    }
+
+    private suspend fun addAccount(name: String): Uuid {
+        val currencyId = database.accountDao.all().first().currencyId
+        val account = Account(id = Uuid.random(), name = name, currencyId = currencyId)
+        database.accountDao.addAccount(account)
+        return account.id
+    }
+
+    /** Both sides link to each other, as the app records them: only the schedule's own side has a type. */
+    private suspend fun addTransfer(from: Uuid, to: Uuid): Uuid {
+        val id = add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7, accountId = from)
+        val otherSide = HistoryScheduledTransaction(
+            id = Uuid.random(),
+            processingDate = sep7.atTime(8, 0),
+            parentId = Uuid.random(),
+            accountId = to,
+            otherId = id,
+            type = ScheduleType.None,
+            nextPayDate = sep7.atTime(0, 0)
+        )
+        dao.add(otherSide)
+        dao.update(assertNotNull(dao.getHistoryItem(id)).schedule.copy(otherId = otherSide.id))
+        return id
     }
 
     /** Oldest entry first. */
@@ -62,6 +93,8 @@ class HistoryScheduledTransactionDaoDbTest {
     }
 
     private suspend fun plannedDates() = history().map { it.plannedDate?.date }
+
+    private suspend fun lastScheduledDate() = dao.getLastHistory(scheduleId).first()?.nextPayDate?.date
 
     @Test
     fun executionsWithoutEditsShowTheirOwnDueDates() = runTest {
@@ -123,9 +156,60 @@ class HistoryScheduledTransactionDaoDbTest {
     }
 
     @Test
+    fun editsKeepingThePostponedDateDoNotReplaceTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(11, 0), oct7)
+        assertEquals(oct5, lastScheduledDate())
+
+        add(ScheduleEditHistory.Execute, oct7.atTime(9, 0), nov5, payedCount = 1)
+        assertEquals(oct5, plannedDates().last())
+        assertEquals(nov5, lastScheduledDate())
+    }
+
+    @Test
+    fun editMovingTheScheduleReplacesTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct9, start = oct9)
+        assertEquals(oct9, lastScheduledDate())
+
+        add(ScheduleEditHistory.Execute, oct9.atTime(9, 0), nov5, payedCount = 1, start = oct9)
+        assertEquals(oct9, plannedDates().last())
+    }
+
+    @Test
+    fun editSettingTheStartToThePostponedDateReplacesTheOriginalDueDate() = runTest {
+        add(ScheduleEditHistory.Create, sep7.atTime(8, 0), oct5)
+        add(ScheduleEditHistory.Postpone, oct5.atTime(9, 0), oct7)
+        add(ScheduleEditHistory.Edit, oct5.atTime(10, 0), oct7, start = oct7)
+
+        assertEquals(oct7, lastScheduledDate())
+    }
+
+    @Test
     fun firstEntryHasNoPlannedDate() = runTest {
         add(ScheduleEditHistory.Execute, sep7.atTime(9, 0), oct5, payedCount = 1)
 
         assertEquals(listOf<LocalDate?>(null), plannedDates())
+    }
+
+    @Test
+    fun transferShowsTheAccountOnItsOtherSide() = runTest {
+        val transferId = addTransfer(from = addAccount("Wallet"), to = addAccount("Savings"))
+
+        val entry = history().single()
+        assertEquals("Wallet", entry.account.name)
+        assertEquals("Savings", entry.otherAccount?.name)
+        assertEquals("Savings", dao.getHistoryItem(transferId)?.otherAccount?.name)
+    }
+
+    @Test
+    fun regularScheduleHasNoOtherAccount() = runTest {
+        val id = add(ScheduleEditHistory.Create, sep7.atTime(8, 0), sep7)
+
+        assertNull(history().single().otherAccount)
+        assertNull(assertNotNull(dao.getHistoryItem(id)).otherAccount)
     }
 }

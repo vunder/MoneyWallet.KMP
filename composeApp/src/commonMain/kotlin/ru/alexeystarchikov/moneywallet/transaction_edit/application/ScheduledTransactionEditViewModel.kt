@@ -90,7 +90,6 @@ class ScheduledTransactionEditViewModel(
         savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once.name)
     private val _repeatPeriod = savedStateHandle.getStateFlow<Int?>("schedule-repeat-period", null)
     private val _repeatCount = savedStateHandle.getStateFlow<Int?>("schedule-repeat-count", null)
-    private val _payedCount = savedStateHandle.getStateFlow("schedule-payed-count", 0)
     private val _businessDaysOnly =
         savedStateHandle.getStateFlow("schedule-business-days-only", false)
     private val _executeAutomatically =
@@ -246,16 +245,28 @@ class ScheduledTransactionEditViewModel(
         return changed
     }
 
-    private fun updateNextPayDate() {
-        val dt = LocalDateTime.parse(_date.value)
-        savedStateHandle["schedule-next-pay-date"] =
-            ScheduleType.valueOf(_scheduleType.value).getNextPayDate(
-                dt,
-                dt,
-                _payedCount.value,
+    /**
+     * The next date of the edited schedule. The saved one is kept unless the date or a repeat setting it depends on has
+     * changed: it may come from a postpone or from executions and can't be calculated again.
+     */
+    private fun ScheduledTransaction.editedNextPayDate(): LocalDateTime {
+        val editedDate = LocalDateTime.parse(_date.value)
+        val editedType = ScheduleType.valueOf(_scheduleType.value)
+        val isUnchanged = id.isNotEmpty()
+                && date == editedDate
+                && type == editedType
+                && repeatPeriod == _repeatPeriod.value
+                && isBusinessDaysOnly == _businessDaysOnly.value
+        return if (isUnchanged)
+            nextPayDate
+        else
+            editedType.getNextPayDate(
+                editedDate,
+                editedDate,
+                payedCount,
                 _repeatPeriod.value,
                 _businessDaysOnly.value
-            ).toString()
+            )
     }
 
     private suspend fun saveScheduledTransaction(id: Uuid): Uuid {
@@ -264,14 +275,11 @@ class ScheduledTransactionEditViewModel(
         else
             ScheduledTransaction()
 
+        // Compares with the saved values, so goes before they are overwritten
+        scheduledTransaction.nextPayDate = scheduledTransaction.editedNextPayDate()
         scheduledTransaction.type = ScheduleType.valueOf(_scheduleType.value)
         scheduledTransaction.repeatPeriod = _repeatPeriod.value
         scheduledTransaction.repeatCount = _repeatCount.value
-        scheduledTransaction.nextPayDate =
-            savedStateHandle.get<String>("schedule-next-pay-date")?.let {
-                LocalDateTime.parse(it)
-            } ?: date.value.value
-        scheduledTransaction.payedCount = _payedCount.value
         scheduledTransaction.isBusinessDaysOnly = _businessDaysOnly.value
         scheduledTransaction.isExecuteAutomatically = _executeAutomatically.value
         scheduledTransaction.isGenerateNumber = _generateNumber.value
@@ -498,18 +506,10 @@ class ScheduledTransactionEditViewModel(
                 ?: ScheduleType.Once).name else ScheduleType.Once.name
         savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
         savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
-        savedStateHandle["schedule-payed-count"] =
-            if (!duplicate) (transaction?.payedCount ?: 0) else 0
         savedStateHandle["schedule-business-days-only"] = transaction?.isBusinessDaysOnly ?: false
         savedStateHandle["schedule-execute-automatically"] =
             transaction?.isExecuteAutomatically ?: false
         savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
-        savedStateHandle["schedule-next-pay-date"] = (
-                if (!duplicate)
-                    (transaction?.nextPayDate ?: currentLocalDateTime())
-                else
-                    currentLocalDateTime()
-                ).toString()
     }
 
     init {
@@ -554,31 +554,6 @@ class ScheduledTransactionEditViewModel(
                     // Schedule parameters
                     fillScheduleFields(null, false)
                 }
-        }
-
-        viewModelScope.launch {
-            combine(
-                _scheduleType.map { ScheduleType.valueOf(it) },
-                _date.map { LocalDateTime.parse(it) },
-                _payedCount,
-                _repeatPeriod,
-                _businessDaysOnly
-            ) { type, date, count, period, businessDays ->
-                savedStateHandle["schedule-next-pay-date"] =
-                    type.getNextPayDate(
-                        date,
-                        date,
-                        count,
-                        period,
-                        businessDays
-                    ).toString()
-            }.collect {}
-        }
-
-        viewModelScope.launch {
-            _date.collect {
-                updateNextPayDate()
-            }
         }
     }
 }
