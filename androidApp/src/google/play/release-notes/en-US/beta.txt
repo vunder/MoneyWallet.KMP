@@ -1,8 +1,0 @@
-Budgets: amount left, status colors, "today" mark, groups by period
-Weekly budgets now cover exactly the days you choose
-Weeks starting on Sunday: reports and scheduled transactions use the correct week
-Report and budget filters: receivers are shown as a tree
-Receivers report: totals by parent, or the full tree
-Scheduled transactions: "Second Tuesday" is always the second Tuesday of a month
-The "Database update" popup no longer gets stuck
-Transaction search: "Reset" now clears the search too
