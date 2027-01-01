@@ -156,18 +156,18 @@ private fun AccountRowUiModel.subtitle(): String = buildList {
 /** Custom account image, or the account type icon on a tile */
 @Composable
 private fun AccountIconTile(account: AccountUiModel, modifier: Modifier) {
-    val hasImage = account.image?.isNotEmpty() == true
+//    val hasImage = account.image?.isNotEmpty() == true
     Box(
         modifier = modifier
             .size(IconSize)
-            .clip(RoundedCornerShape(12.dp))
-            .then(
-                if (hasImage) Modifier
-                else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            ),
+        /*.clip(RoundedCornerShape(12.dp))
+        .then(
+            if (hasImage) Modifier
+            else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        )*/,
         contentAlignment = Alignment.Center
     ) {
-        AccountImage(account, dbSize = if (hasImage) 40 else 24)
+        AccountImage(account, dbSize = 40/*if (hasImage) 40 else 24*/)
     }
 }
 
