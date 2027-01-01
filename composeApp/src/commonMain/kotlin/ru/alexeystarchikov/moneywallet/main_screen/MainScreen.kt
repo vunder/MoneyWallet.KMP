@@ -43,12 +43,8 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_group_view_accounts
-import moneywallet.composeapp.generated.resources.account_group_view_groups
 import moneywallet.composeapp.generated.resources.app_name
 import moneywallet.composeapp.generated.resources.baseline_dashboard_24
-import moneywallet.composeapp.generated.resources.baseline_folder_24
-import moneywallet.composeapp.generated.resources.baseline_format_list_bulleted_24
 import moneywallet.composeapp.generated.resources.baseline_list_24
 import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.baseline_schedule_24
@@ -98,6 +94,7 @@ import ru.alexeystarchikov.moneywallet.projection.navigateToProjection
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsRoutes
+import kotlin.uuid.Uuid
 
 @Composable
 fun MainScreen(
@@ -111,6 +108,7 @@ fun MainScreen(
     accountGroupsViewModel: AccountGroupListViewModel,
     activeTab: String,
     accountDetailsBeside: Boolean,
+    openAccountId: Uuid?,
     accountEditGuard: UnsavedChangesGuard,
     tabChangeCallBack: () -> Unit
 ) {
@@ -131,7 +129,7 @@ fun MainScreen(
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)
     }
-    // On wide windows account details or the account editor is shown next to this screen, with the
+    // On wide windows account details or an editor is shown next to this screen, with the
     // accounts tab (e.g. after opening an account from a widget or rotating to landscape)
     LaunchedEffect(accountDetailsBeside) {
         if (accountDetailsBeside && pagerState.currentPage != 1)
@@ -237,7 +235,14 @@ fun MainScreen(
                     } else {
                         MainFab(
                             text = stringResource(Res.string.main_add_account_group),
-                            onClick = { navigator.navigate(AccountRoutes.EditGroup(emptyGuid())) }
+                            onClick = {
+                                accountEditGuard.runOrAsk({
+                                    navigator.navigate(
+                                        AccountRoutes.EditGroup(emptyGuid()),
+                                        popUpTo = MainRoutes.Main::class
+                                    )
+                                })
+                            }
                         )
                     }
                 }
@@ -269,7 +274,14 @@ fun MainScreen(
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(text = stringResource(Res.string.app_name)) },
+                    title = {
+                        Text(
+                            stringResource(
+                                if (pagerState.currentPage == 1) Res.string.title_accounts
+                                else Res.string.app_name
+                            )
+                        )
+                    },
                     actions = {
                         // QR Code scan
                         if (pagerState.currentPage == 0) {
@@ -284,24 +296,6 @@ fun MainScreen(
                         }
                         // Sync
                         SyncButtonComponent(viewModel)
-                        // List/Groups for accounts
-                        if (pagerState.currentPage == 1) {
-                            val showAccounts by accountListViewModel.showAccounts.collectAsState()
-
-                            IconButton(onClick = {
-                                accountListViewModel.setViewGroups(showAccounts)
-                            }) {
-                                Icon(
-                                    painterResource(if (showAccounts) Res.drawable.baseline_folder_24 else Res.drawable.baseline_format_list_bulleted_24),
-                                    stringResource(
-                                        if (showAccounts)
-                                            Res.string.account_group_view_groups
-                                        else
-                                            Res.string.account_group_view_accounts
-                                    )
-                                )
-                            }
-                        }
                         // Menu
                         IconButton(onClick = { menuExpanded = true }) {
                             Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
@@ -416,6 +410,7 @@ fun MainScreen(
                     1 -> AccountsAndGroupsScreen(
                         viewModel = accountListViewModel,
                         groupsViewModel = accountGroupsViewModel,
+                        openAccountId = openAccountId,
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         // On wide windows a picked account replaces the open details or editor (asking
@@ -434,7 +429,11 @@ fun MainScreen(
                             })
                         },
                         onAccountProjection = { navigator.navigateToAccountProjection(it) },
-                        onAccountGroupEdit = { navigator.navigate(AccountRoutes.EditGroup(it)) }
+                        onAccountGroupEdit = {
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(AccountRoutes.EditGroup(it), popUpTo = MainRoutes.Main::class)
+                            })
+                        }
                     )
 
                     2 -> ScheduleScreen(

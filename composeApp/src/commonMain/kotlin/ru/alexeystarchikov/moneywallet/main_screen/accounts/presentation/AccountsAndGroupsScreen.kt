@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import moneywallet.composeapp.generated.resources.Res
@@ -21,7 +22,6 @@ import moneywallet.composeapp.generated.resources.account_list_show_all
 import moneywallet.composeapp.generated.resources.account_list_show_only_open
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
@@ -35,6 +35,7 @@ import kotlin.uuid.Uuid
 fun AccountsAndGroupsScreen(
     viewModel: AccountListViewModel,
     groupsViewModel: AccountGroupListViewModel,
+    openAccountId: Uuid?,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit,
     onAccountClick: (Uuid) -> Unit,
@@ -42,28 +43,29 @@ fun AccountsAndGroupsScreen(
     onAccountProjection: (Uuid) -> Unit,
     onAccountGroupEdit: (Uuid) -> Unit
 ) {
-    val accounts by viewModel.accounts.collectAsState()
+    val tab by viewModel.tab.collectAsState()
+    // Kept here, so that switching between the list and groups does not reset them
+    var isClosedExpanded by rememberSaveable { mutableStateOf(false) }
+    var collapsedGroups by rememberSaveable { mutableStateOf(listOf<String>()) }
     var reorder by remember { mutableStateOf(false) }
     val viewAccounts by viewModel.showAccounts.collectAsState()
 
     additionalActions[1] = {
         val showClosedAccounts by viewModel.showClosedAccounts.collectAsState()
-        if (showClosedAccounts)
-            DropdownMenuItem(
-                text = { ContextMenuText(stringResource(Res.string.account_list_show_only_open)) },
-                onClick = {
-                    onCloseMenu()
-                    viewModel.setShowClosedAccounts(false)
-                }
-            )
-        else
-            DropdownMenuItem(
-                text = { ContextMenuText(stringResource(Res.string.account_list_show_all)) },
-                onClick = {
-                    onCloseMenu()
-                    viewModel.setShowClosedAccounts(true)
-                }
-            )
+        DropdownMenuItem(
+            text = {
+                ContextMenuText(
+                    stringResource(
+                        if (showClosedAccounts) Res.string.account_list_show_only_open
+                        else Res.string.account_list_show_all
+                    )
+                )
+            },
+            onClick = {
+                onCloseMenu()
+                viewModel.setShowClosedAccounts(!showClosedAccounts)
+            }
+        )
         DropdownMenuItem(
             enabled = viewAccounts,
             text = { ContextMenuText(stringResource(Res.string.account_list_reorder)) },
@@ -75,7 +77,11 @@ fun AccountsAndGroupsScreen(
     }
 
     if (reorder) {
-        val reorderItems = remember { accounts.map { it.id to it.name }.toImmutableList() }
+        val reorderItems = remember {
+            tab.accounts
+                .map { it.account.id to it.account.name }
+                .toImmutableList()
+        }
         ReorderItemsDialog(
             items = reorderItems,
             onDismiss = { reorder = false },
@@ -89,25 +95,16 @@ fun AccountsAndGroupsScreen(
     val selectedAccount = remember { mutableStateOf<AccountUiModel?>(null) }
     val account2Delete = remember { mutableStateOf<Pair<Uuid, String>?>(null) }
     val accountDetails = remember { mutableStateOf<AccountUiModel?>(null) }
+    val accountActions = AccountActions(
+        onProjection = { onAccountProjection(it.id) },
+        onDetails = { accountDetails.value = it },
+        onEdit = { onAccountEdit(it.id) },
+        onDelete = { account2Delete.value = it.id to it.name }
+    )
     AccountMenuBottomSheet(
         item = selectedAccount,
         onDismiss = { selectedAccount.value = null },
-        onProjectionClick = {
-            onAccountProjection(selectedAccount.value!!.id)
-            selectedAccount.value = null
-        },
-        onEditClick = {
-            onAccountEdit(selectedAccount.value!!.id)
-            selectedAccount.value = null
-        },
-        onDeleteClick = {
-            account2Delete.value = selectedAccount.value?.let { it.id to it.name }
-            selectedAccount.value = null
-        },
-        onDetailsClick = {
-            accountDetails.value = selectedAccount.value
-            selectedAccount.value = null
-        }
+        actions = accountActions
     )
     DeleteAccountDialog(
         item = account2Delete,
@@ -122,14 +119,28 @@ fun AccountsAndGroupsScreen(
         onDismiss = { accountDetails.value = null }
     )
 
+    val header = @Composable {
+        AccountsHeader(
+            summary = tab.summary,
+            isGroups = !viewAccounts,
+            onGroupsChange = { viewModel.setViewGroups(it) }
+        )
+    }
+
     if (viewAccounts) {
         AccountsListScreen(
-            accounts = accounts,
+            header = header,
+            accounts = tab.accounts,
+            closedAccounts = tab.closed,
+            isClosedExpanded = isClosedExpanded,
+            onClosedToggle = { isClosedExpanded = !isClosedExpanded },
             onClick = {
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onLongClick = { selectedAccount.value = it }
+            onLongClick = { selectedAccount.value = it },
+            openAccountId = openAccountId,
+            actions = accountActions
         )
     } else {
         val groups by groupsViewModel.accountGroups.collectAsState()
@@ -164,14 +175,22 @@ fun AccountsAndGroupsScreen(
         }
 
         AccountGroupsContentScreen(
+            header = header,
             groups = groups,
+            isExpanded = { it.toString() !in collapsedGroups },
+            onToggle = {
+                val id = it.toString()
+                collapsedGroups = if (id in collapsedGroups) collapsedGroups - id else collapsedGroups + id
+            },
             onEditClick = onAccountGroupEdit,
             onDeleteClick = { group2Delete = it },
             onAccountClick = {
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onAccountLongClick = { selectedAccount.value = it }
+            onAccountLongClick = { selectedAccount.value = it },
+            openAccountId = openAccountId,
+            actions = accountActions
         )
     }
 }

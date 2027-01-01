@@ -9,12 +9,10 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -22,12 +20,19 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsSummary
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsSummaryUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountsTabUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.MainCurrencyConverter
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.orderedBy
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -45,26 +50,30 @@ class AccountListViewModel(
     private val accountUiModelFactory: AccountUiModelFactory,
     private val widgetHelper: WidgetHelper,
     private val backgroundWorkerHelper: BackgroundWorkerHelper,
+    private val platform: Platform,
+    transactionPreferences: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private val _tableNotification = MutableStateFlow(0)
-    private val triggerFlow = merge(flowOf(1), _tableNotification)
     private val sourceAccountsFlow =
-        triggerFlow.flatMapLatest { database.accountRepo.allWithBalanceNoCache }
+        _tableNotification.flatMapLatest { database.accountRepo.allWithBalanceNoCache }
 
-    private val accountsFlow = combine(
-        sourceAccountsFlow.map { it.toMutableList() },
-        appPreferenceAccessor.accountsOrderFlow,
-        appPreferenceAccessor.showClosedAccountsFlow
-    ) { accounts, order, showClosed ->
+    // No distinctUntilChanged: Account.equals ignores isOpen, isConsiderBalance and other shown fields
+    private val orderedAccountsFlow = combine(
+        sourceAccountsFlow,
+        appPreferenceAccessor.accountsOrderFlow
+    ) { accounts, order ->
         Log.d("AccountListViewModel", "viewmodel: New list of accounts from repo")
-        accounts.orderedBy(order).filter { showClosed || it.isOpen }
-    }.distinctUntilChanged()
+        accounts.orderedBy(order)
+    }
 
+    /** Accounts for the account pickers */
     val accounts = combine(
-        accountsFlow,
+        orderedAccountsFlow,
+        appPreferenceAccessor.showClosedAccountsFlow,
         database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
-    ) { accounts, currencies ->
+    ) { accounts, showClosed, currencies ->
         accounts
+            .filter { showClosed || it.isOpen }
             .map {
                 accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN)
             }
@@ -74,6 +83,42 @@ class AccountListViewModel(
 
     val showClosedAccounts = appPreferenceAccessor.showClosedAccountsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    /** The accounts tab in the user's order; closed accounts are separate unless they are shown with the others */
+    val tab = combine(
+        orderedAccountsFlow,
+        database.currencyRepo.observeAll,
+        database.currencyRateDao.actualRates(),
+        transactionPreferences.preserveDecimalsFlow,
+        appPreferenceAccessor.showClosedAccountsFlow
+    ) { accounts, currencies, rates, preserveDecimals, showClosed ->
+        val currencyById = currencies.associateBy { it.id }
+        val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
+        val converter = MainCurrencyConverter(mainCurrency, rates) {
+            it.formatWith(platform, mainCurrency, preserveDecimals)
+        }
+
+        val (first, closed) = accounts
+            .map {
+                accountUiModelFactory.createRow(
+                    account = it,
+                    currency = currencyById[it.currencyId] ?: Currency.UNKNOWN,
+                    converter = converter
+                ) to (showClosed || it.isOpen)
+            }
+            .partition { (_, isFirst) -> isFirst }
+        val summary = AccountsSummary.of(accounts, converter)
+        AccountsTabUiModel(
+            accounts = first.map { it.first }.toImmutableList(),
+            closed = closed.map { it.first }.toImmutableList(),
+            summary = AccountsSummaryUiModel(
+                total = converter.toBalance(summary.total),
+                have = converter.toBalance(summary.have),
+                owe = converter.toBalance(summary.owe)
+            )
+        )
+    }
+        .stateIn(viewModelScope, SharingStarted.Lazily, AccountsTabUiModel())
 
     val showAccounts = appPreferenceAccessor.showAccountGroupsFlow
         .map { !it }
@@ -87,12 +132,16 @@ class AccountListViewModel(
         appPreferenceAccessor.setShowAccountGroups(value)
     }
 
-    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
-        appPreferenceAccessor.setAccountsOrder(value)
-    }
-
     fun setShowClosedAccounts(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setShowClosedAccounts(value)
+    }
+
+    /** Saves the order of the accounts in the first section; the others go after them, closed ones last */
+    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
+        val (open, closed) = orderedAccountsFlow.first().partition { it.isOpen }
+        // Closed accounts with their own section and accounts created meanwhile are not in the value
+        val rest = (open + closed).map { it.id } - value.toSet()
+        appPreferenceAccessor.setAccountsOrder(value + rest)
     }
 
     fun deleteAccount(accountId: Uuid) =

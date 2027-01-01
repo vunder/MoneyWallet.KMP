@@ -1,60 +1,86 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_add_24
-import org.jetbrains.compose.resources.painterResource
+import moneywallet.composeapp.generated.resources.accounts_closed_count
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
-import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountRowUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
+
+private val MinWideListWidth = 640.dp
+private val WideRowEndPadding = 48.dp
 
 @Composable
 fun AccountsListScreen(
-    accounts: ImmutableList<AccountUiModel>,
+    accounts: ImmutableList<AccountRowUiModel>,
+    closedAccounts: ImmutableList<AccountRowUiModel>,
+    isClosedExpanded: Boolean,
+    onClosedToggle: () -> Unit,
     onClick: (AccountUiModel) -> Unit,
-    onLongClick: (AccountUiModel) -> Unit
+    onLongClick: (AccountUiModel) -> Unit,
+    openAccountId: Uuid? = null,
+    actions: AccountActions? = null,
+    header: @Composable () -> Unit = {}
 ) {
-    val lazyListState = rememberLazyListState()
-
-    Scaffold { innerPaddings ->
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val config = AccountRowsConfig(
+            openAccountId = openAccountId,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            actions = actions,
+            cardWidth = maxWidth - ScreenPadding * 2,
+            // Wide rows have enough space for the whole ⋮ button
+            endPadding = if (maxWidth >= MinWideListWidth) WideRowEndPadding else AccountRowPadding
+        )
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize(),
-//                .padding(innerPaddings),
-            state = lazyListState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = ScreenPadding,
+                top = ScreenPadding,
+                end = ScreenPadding,
+                bottom = FabClearance
+            )
         ) {
-            items(
-                items = accounts,
-                key = { it.id },
-                contentType = { it.type }
-            ) {
-                AccountItemComponent(
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .animateItem(),
-                    item = it,
-                    onClick = { onClick(it) },
-                    onLongClick = { onLongClick(it) },
-                    sharedModifiers = accountSharedModifiers(it.id)
-                )
+            item(key = "header") { header() }
+            item(key = "spacer") { Spacer(Modifier.height(CardSpacing)) }
+            accountRows(
+                rows = accounts,
+                key = { it.account.id },
+                hasHeader = false,
+                config = config
+            )
+            if (closedAccounts.isNotEmpty()) {
+                item(key = "closed-header") {
+                    CollapsibleCardHeader(
+                        modifier = Modifier.animateItem(),
+                        title = stringResource(Res.string.accounts_closed_count, closedAccounts.size),
+                        isExpanded = isClosedExpanded,
+                        hasRows = true,
+                        onToggle = onClosedToggle
+                    )
+                }
+                if (isClosedExpanded)
+                    accountRows(
+                        rows = closedAccounts,
+                        key = { it.account.id },
+                        hasHeader = true,
+                        config = config
+                    )
             }
         }
     }
@@ -65,65 +91,13 @@ fun AccountsListScreen(
 private fun PreviewAccountsListScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountsListScreen(
-            accounts = persistentListOf(
-                AccountUiModel.EMPTY,
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Foo",
-                    AccountType.DebitCard,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Bar",
-                    AccountType.CreditCard,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Cash,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Cash,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Cash,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Other,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Loan,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Credit,
-                    balance = AccountBalance.ZERO
-                ),
-                AccountUiModel.GenericAccountUiModel(
-                    Uuid.new(),
-                    "Goo",
-                    AccountType.Other,
-                    balance = AccountBalance.ZERO
-                ),
-            ),
-            onClick = { },
-            onLongClick = { }
+            accounts = previewAccountRows.toImmutableList(),
+            closedAccounts = persistentListOf(AccountRowUiModel(AccountUiModel.EMPTY)),
+            isClosedExpanded = true,
+            onClosedToggle = {},
+            onClick = {},
+            onLongClick = {},
+            header = { AccountsHeader(previewAccountsSummary, isGroups = false, onGroupsChange = {}) }
         )
     }
 }

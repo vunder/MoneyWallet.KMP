@@ -323,7 +323,29 @@ class AccountUiModelFactoryImplUnitTest {
         ) as AccountUiModel.CreditCardAccountUiModel
 
         assertNotNull(result.creditUsage)
-        assertEquals(0.333, result.creditUsage.toDouble(), 0.01)
+        assertEquals(0.667, result.creditUsage.toDouble(), 0.01)
+    }
+
+    @Test
+    fun `credit usage should be the used share of the limit`() = runTest {
+        listOf(
+            0 to 0f, // unused
+            100 to 0f, // own money on the card
+            -450 to 0.09f,
+            -5000 to 1f,
+            -6000 to 1.2f // over the limit keeps growing
+        ).forEach { (balance, expected) ->
+            val result = sut.create(
+                Account(
+                    type = AccountType.CreditCard,
+                    balance = BigDecimal.fromInt(balance),
+                    additionalInfo = Account.CREDIT_LIMIT_INFO + "=-5000"
+                ),
+                Currency.UNKNOWN
+            ) as AccountUiModel.CreditCardAccountUiModel
+
+            assertEquals(expected, assertNotNull(result.creditUsage), 1e-4f, "balance $balance")
+        }
     }
 
     @Test
@@ -332,12 +354,12 @@ class AccountUiModelFactoryImplUnitTest {
             Triple(
                 "{\"significand\":{\"magnitude\":[8788701000000000],\"sign\":\"NEGATIVE\"},\"exponent\":5,\"decimalMode\":{\"decimalPrecision\":16,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":10}}",
                 "CreditLimit=-900000.0&GracePeriod=180",
-                0.02f
+                0.9765f
             ),
             Triple(
                 "{\"significand\":{\"magnitude\":[1506558700000000],\"sign\":\"NEGATIVE\"},\"exponent\":5,\"decimalMode\":{\"decimalPrecision\":16,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":10}}",
                 "CreditLimit=-166000.0&GracePeriod=120",
-                0.09f
+                0.9076f
             ),
         ).forEach { (jsonBalance, info, expected) ->
             val accountBalance = jsonBalance.convertToBigDecimal()

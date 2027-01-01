@@ -17,10 +17,14 @@
     <string name="account_type_loan">Půjčka/Výpůjčka</string>
     <string name="account_type_deposit">Termínovaný vklad</string>
     <string name="account_type_other">Další</string>
-    <string name="account_balance_caption">Zůstatek:</string>
-    <string name="account_loan_you_owe">Dlužím:</string>
-    <string name="account_loan_owes_you">Dostanu zpět:</string>
-    <string name="account_debit_card_available">Dostupný:</string>
+    <string name="account_loan_you_owe">Dlužím</string>
+    <string name="account_loan_owes_you">Dostanu zpět</string>
+    <string name="account_available">k dispozici %1$s</string>
+    <string name="account_credit_used">využito %1$d %</string>
+    <string name="account_closed">zavřený</string>
+    <string name="account_not_in_total">mimo součet</string>
+    <string name="accounts_you_have">Mám</string>
+    <string name="accounts_closed_count">Zavřené účty (%1$d)</string>
     <string name="account_deposit_start_date">Datum založení</string>
     <string name="account_credit_card_grace_period">Вoba odkladu (ve dnech)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
@@ -464,8 +468,10 @@ Are you sure to restore this backup?</string>
     <string name="account_no_accounts">Žádné účty</string>
 
     <!-- Group of accounts -->
-    <string name="account_group_view_groups">Groups</string>
-    <string name="account_group_view_accounts">Accounts</string>
+    <string name="account_group_view_groups">Skupiny</string>
+    <string name="account_group_view_accounts">Všechny účty</string>
+    <string name="account_group_actions">Akce se skupinou</string>
+    <string name="account_actions">Akce s účtem</string>
     <string name="account_group_create_title">Create group</string>
     <string name="account_group_edit_title">Edit group</string>
     <string name="account_group_edit_name">Name</string>

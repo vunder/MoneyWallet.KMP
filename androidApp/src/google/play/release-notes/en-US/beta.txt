@@ -1,1 +1,4 @@
+Accounts: new compact look with your total balance, what you have and what you owe
+Accounts in other currencies also show the amount in the main currency
+Accounts on tablets and computers: groups in two columns, the open account is highlighted, actions on right click
 Calendar: weekday names now match the dates when the week starts on Sunday

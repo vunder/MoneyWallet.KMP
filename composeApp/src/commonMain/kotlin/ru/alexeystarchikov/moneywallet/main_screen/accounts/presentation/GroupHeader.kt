@@ -1,65 +1,90 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_group_delete_title
-import moneywallet.composeapp.generated.resources.account_group_edit_title
-import moneywallet.composeapp.generated.resources.baseline_delete_24
-import moneywallet.composeapp.generated.resources.baseline_edit_24
+import moneywallet.composeapp.generated.resources.account_group_actions
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
+/** Name, total and ⋮ menu of an accounts group. [isCompact]: the total is under the name. */
 @Composable
 fun GroupHeader(
-    modifier: Modifier = Modifier,
     name: String,
     balance: String,
+    isExpanded: Boolean,
+    hasAccounts: Boolean,
+    onToggle: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isCompact: Boolean = false
 ) {
-    Row(
-        modifier = modifier.background(MaterialTheme.colorScheme.primary).padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically
+    val total = @Composable {
+        Text(
+            text = balance,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+    }
+    CollapsibleCardHeader(
+        modifier = modifier,
+        title = name,
+        isExpanded = isExpanded,
+        hasRows = hasAccounts,
+        onToggle = onToggle,
+        subtitle = { if (isCompact) total() }
     ) {
-        IconButton(onClick = onEditClick) {
+        if (!isCompact) total()
+        GroupMenu(onEditClick, onDeleteClick)
+    }
+}
+
+@Composable
+private fun GroupMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
+    var isMenuOpen by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { isMenuOpen = true }) {
             Icon(
-                painterResource(Res.drawable.baseline_edit_24),
-                contentDescription = stringResource(Res.string.account_group_edit_title),
-                tint = MaterialTheme.colorScheme.onPrimary
+                painterResource(Res.drawable.baseline_more_vert_24),
+                contentDescription = stringResource(Res.string.account_group_actions)
             )
         }
-        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = name,
-                fontSize = 26.sp,
-                color = MaterialTheme.colorScheme.onPrimary
+        DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(Res.string.budget_edit)) },
+                onClick = {
+                    isMenuOpen = false
+                    onEditClick()
+                }
             )
-            Text(
-                text = balance,
-                fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        }
-        IconButton(onClick = onDeleteClick) {
-            Icon(
-                painterResource(Res.drawable.baseline_delete_24),
-                contentDescription = stringResource(Res.string.account_group_delete_title),
-                tint = MaterialTheme.colorScheme.onPrimary
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(Res.string.budget_delete)) },
+                onClick = {
+                    isMenuOpen = false
+                    onDeleteClick()
+                }
             )
         }
     }
@@ -70,8 +95,11 @@ fun GroupHeader(
 private fun PreviewGroupHeader() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         GroupHeader(
-            name = "Some goup",
+            name = "Some group",
             balance = "$123 456.789",
+            isExpanded = false,
+            hasAccounts = true,
+            onToggle = {},
             onEditClick = {},
             onDeleteClick = {}
         )

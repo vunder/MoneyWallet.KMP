@@ -50,12 +50,13 @@ import kotlin.uuid.Uuid
 fun AccountMenuBottomSheet(
     item: State<AccountUiModel?>,
     onDismiss: () -> Unit,
-    onProjectionClick: () -> Unit,
-    onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    onDetailsClick: () -> Unit
+    actions: AccountActions
 ) {
     val itemValue = item.value ?: return
+    fun run(action: (AccountUiModel) -> Unit) {
+        action(itemValue)
+        onDismiss()
+    }
 
     val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val coroutineScope = rememberCoroutineScope()
@@ -89,7 +90,7 @@ fun AccountMenuBottomSheet(
                         .clickable {
                             coroutineScope.launch {
                                 modalBottomSheetState.hide()
-                                onDetailsClick()
+                                run(actions.onDetails)
                             }
                         }
                         .padding(8.dp),
@@ -104,17 +105,17 @@ fun AccountMenuBottomSheet(
             BottomSheetItem(
                 icon = Res.drawable.baseline_timelapse_24,
                 text = stringResource(moneywallet.projection.generated.resources.Res.string.projection),
-                onClick = onProjectionClick
+                onClick = { run(actions.onProjection) }
             )
         BottomSheetItem(
             icon = Res.drawable.baseline_edit_24,
             text = stringResource(Res.string.budget_edit),
-            onClick = onEditClick
+            onClick = { run(actions.onEdit) }
         )
         BottomSheetItem(
             icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.budget_delete),
-            onClick = onDeleteClick
+            onClick = { run(actions.onDelete) }
         )
 
         BottomSheetSystemSpacer()
@@ -138,10 +139,7 @@ private fun PreviewAccountMenuBottomSheet() {
                 )
             },
             onDismiss = {},
-            onProjectionClick = {},
-            onEditClick = {},
-            onDeleteClick = {},
-            onDetailsClick = {}
+            actions = AccountActions(onProjection = {}, onDetails = {}, onEdit = {}, onDelete = {})
         )
     }
 }
