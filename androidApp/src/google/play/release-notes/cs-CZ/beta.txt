@@ -4,3 +4,4 @@ Rozpis: nový kompaktní vzhled, co zbývá tento měsíc, opakování do konce 
 Rozpis: úprava zachová odložené datum
 Historie rozpisu: nový kompaktní vzhled se souhrnem, správná data a změny
 Dashboard: upozornění na chybné datum při odložení
+Odstraněn dotaz na dvoupanelové zobrazení

@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.application
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -32,26 +31,8 @@ class ListDetailExperimentAccessorImpl(dataStoreFactory: DataStoreFactory) :
         preferences.edit { it[LIST_DETAIL_ENABLED] = value }
     }
 
-    override suspend fun registerSessionAndCheckFeedback(): Boolean {
-        assignGroup()
-        val prefs = preferences.edit {
-            it[LIST_DETAIL_SESSIONS] = (it[LIST_DETAIL_SESSIONS] ?: 0) + 1
-        }
-        return prefs[LIST_DETAIL_ENABLED] == true &&
-                prefs[LIST_DETAIL_FEEDBACK_ASKED] != true &&
-                (prefs[LIST_DETAIL_SESSIONS] ?: 0) >= FEEDBACK_AFTER_SESSIONS
-    }
-
-    override suspend fun setFeedbackAsked() {
-        preferences.edit { it[LIST_DETAIL_FEEDBACK_ASKED] = true }
-    }
-
     companion object {
         private const val EXPERIMENTS_LIST_DETAILS_PREFS_NAME = "experiments-list-details"
-        private const val FEEDBACK_AFTER_SESSIONS = 3
         private val LIST_DETAIL_ENABLED = booleanPreferencesKey("exp_list_detail")
-        private val LIST_DETAIL_SESSIONS = intPreferencesKey("exp_list_detail_sessions")
-        private val LIST_DETAIL_FEEDBACK_ASKED =
-            booleanPreferencesKey("exp_list_detail_feedback_asked")
     }
 }

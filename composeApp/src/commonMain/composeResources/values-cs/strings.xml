@@ -842,10 +842,6 @@ Or you can restore all data from server</string>
     <string name="prefs_app_list_detail_description">Na širokých obrazovkách se podrobnosti otevírají vedle seznamu</string>
     <string name="prefs_app_apply_date_on_selection">Použít datum při výběru</string>
     <string name="prefs_app_apply_date_on_selection_description">Kliknutí na den v kalendáři použije datum bez tlačítka OK</string>
-    <string name="list_detail_feedback_title">Jak se vám líbí dvoupanelové zobrazení?</string>
-    <string name="list_detail_feedback_text">Na širokých obrazovkách se podrobnosti nyní otevírají vedle seznamu. Můžete ho vypnout v Nastavení.</string>
-    <string name="list_detail_feedback_like">Líbí se mi</string>
-    <string name="list_detail_feedback_dislike">Nelíbí se mi</string>
     <string name="dashboard_period_day">Den</string>
     <string name="dashboard_period_week">Týden</string>
     <string name="dashboard_period_month">Měsíc</string>

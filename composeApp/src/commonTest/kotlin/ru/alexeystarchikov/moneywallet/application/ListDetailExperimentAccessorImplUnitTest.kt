@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -32,19 +31,7 @@ class ListDetailExperimentAccessorImplUnitTest : PreferenceAccessorImplUnitTest(
     }
 
     @Test
-    fun `feedback is asked once on the third session of the enabled group`() = runTest {
-        sut.setEnabled(true)
-        val answers = List(5) { sut.registerSessionAndCheckFeedback() }
-        assertEquals(listOf(false, false, true, true, true), answers)
-
-        sut.setFeedbackAsked()
-
-        assertFalse(sut.registerSessionAndCheckFeedback())
-    }
-
-    @Test
-    fun `feedback is never asked of the disabled group`() = runTest {
-        sut.setEnabled(false)
-        repeat(5) { assertFalse(sut.registerSessionAndCheckFeedback()) }
+    fun `enabledFlow is on by default`() = runTest {
+        assertTrue(sut.enabledFlow.first())
     }
 }
