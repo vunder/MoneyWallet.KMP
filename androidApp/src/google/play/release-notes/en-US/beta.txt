@@ -1,7 +1,6 @@
-Accounts: new compact look, tablet and computer support, total balance, what you have and owe
+Accounts: new compact look with tablet and computer support, your total balance, what you have and what you owe
 Calendar: new look, month and day totals, every planned payment, filter, correct weekday names
 Schedule: new compact look, what is left this month, repeats until month end, quick actions, due colors
-Schedule: editing keeps the postponed date
+Schedule: editing a schedule keeps its postponed date
 Schedule history: new compact look with a summary, correct dates and changes
-Dashboard: message if the postponed date is wrong
-Backup: restoring no longer crashes
+Dashboard: message when the postponed date is wrong
