@@ -60,7 +60,8 @@ class DatabaseResetDbTest {
             preferencesToRestore = emptyList(),
             dashboardStorage = mock(MockMode.autofill),
             widgetHelper = mock(),
-            crashLogger = mock(MockMode.autofill)
+            crashLogger = mock(MockMode.autofill),
+            dataStoreFactory = mock(MockMode.autofill)
         )
     }
 

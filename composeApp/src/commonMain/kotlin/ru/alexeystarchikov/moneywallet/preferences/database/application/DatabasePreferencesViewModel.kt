@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -91,7 +92,8 @@ class DatabasePreferencesViewModel(
     private val preferencesToRestore: List<PreferenceBackupRestore>,
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val dataStoreFactory: DataStoreFactory
 ) : ViewModel() {
     data class RestoreError(
         val error: DatabaseHelper.Error,
@@ -373,6 +375,8 @@ class DatabasePreferencesViewModel(
             syncPreferenceAccessor.setAutoSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
             isRestartRequired = true
+            // Open screens would query the closed database when the preferences are restored
+            dataStoreFactory.stopUpdates()
             database.close()
             swap.replaceWith(fileManager.getDatabasePath(path))
             restorePreferences(preferencesRollback.reportStorageProvider)

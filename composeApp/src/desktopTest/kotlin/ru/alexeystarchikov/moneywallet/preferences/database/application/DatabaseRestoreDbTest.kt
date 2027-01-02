@@ -21,13 +21,17 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -35,6 +39,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.io.Buffer
 import kotlinx.io.IOException
 import kotlinx.io.RawSource
@@ -44,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.PreferenceUpdates
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -89,8 +95,10 @@ class DatabaseRestoreDbTest {
     private var autoSyncEnabled = true
 
     private val stores = mutableMapOf<String, DataStore<Preferences>>()
+    private val preferenceUpdates = PreferenceUpdates()
     private val dataStoreFactory = mock<DataStoreFactory> {
-        every { create(any()) } calls { (name: String) -> store(name) }
+        every { create(any()) } calls { (name: String) -> preferenceUpdates.stoppable(store(name)) }
+        every { stopUpdates() } calls { _ -> preferenceUpdates.stop() }
     }
     private val confirmations = ConfirmationsPreferenceAccessorImpl(dataStoreFactory)
     private val exportPreferences =
@@ -145,7 +153,8 @@ class DatabaseRestoreDbTest {
             ),
             dashboardStorage = mock(MockMode.autofill),
             widgetHelper = widgetHelper,
-            crashLogger = mock(MockMode.autofill)
+            crashLogger = mock(MockMode.autofill),
+            dataStoreFactory = dataStoreFactory
         )
     }
 
@@ -371,6 +380,31 @@ class DatabaseRestoreDbTest {
 
         assertEquals("backup", databaseName())
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    /** They would query the closed database and crash the app in the middle of the restore (#256). */
+    @Test
+    fun `open screens do not react to restored preferences once the database is closed`() = runTest {
+        addOptionsToBackup()
+        fillPreferences()
+        val isClosed = MutableStateFlow(false)
+        every { databaseMock.close() } calls { _ -> isClosed.value = true }
+        val screenOpened = CompletableDeferred<Unit>()
+        val reactions = MutableStateFlow(0)
+        val screen = CoroutineScope(Dispatchers.IO).launch {
+            realAppPreferences.yearlyDashboardValuesMonthFlow.collect {
+                if (isClosed.value) reactions.update { it + 1 }
+                screenOpened.complete(Unit)
+            }
+        }
+        screenOpened.await()
+
+        assertEquals(true, restore())
+
+        // Reactions come from other threads
+        withContext(Dispatchers.IO) { delay(300.milliseconds) }
+        screen.cancel()
+        assertEquals(0, reactions.value)
     }
 
     /** Makes sure the rollback tests below do not pass just because nothing is overwritten. */
