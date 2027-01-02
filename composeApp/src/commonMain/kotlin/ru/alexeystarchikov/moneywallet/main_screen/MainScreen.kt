@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.app_name
 import moneywallet.composeapp.generated.resources.baseline_dashboard_24
 import moneywallet.composeapp.generated.resources.baseline_list_24
 import moneywallet.composeapp.generated.resources.baseline_more_vert_24
@@ -275,15 +274,7 @@ fun MainScreen(
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-                        Text(
-                            stringResource(
-                                when (pagerState.currentPage) {
-                                    1 -> Res.string.title_accounts
-                                    2 -> Res.string.title_schedule
-                                    else -> Res.string.app_name
-                                }
-                            )
-                        )
+                        Text(stringResource(mainTabTitle(pagerState.currentPage)))
                     },
                     actions = {
                         // QR Code scan
