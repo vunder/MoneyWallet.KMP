@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import kotlin.time.Duration
 
 enum class StartupDialog {
-    WrongStore, DatabaseUpdate, SyncConflict, AnalyticsConsent, AppRate, ListDetailFeedback, VersionUpdate,
+    WrongStore, DatabaseUpdate, SyncConflict, AnalyticsConsent, AppRate, VersionUpdate,
 
     /** Shown by the store's SDK over the app, so it can't wait for What's new to close */
     StoreUpdate

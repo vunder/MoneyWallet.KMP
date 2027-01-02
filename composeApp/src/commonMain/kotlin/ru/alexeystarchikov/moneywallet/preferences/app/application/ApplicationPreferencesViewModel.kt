@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.getCurrentStore
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -28,15 +27,15 @@ class ApplicationPreferencesViewModel(
     private val dashboardStorage: DashboardTotalsStorage,
     private val database: IMoneyWalletDatabase,
     private val platform: Platform,
-    private val appService: AppServices,
-    private val listDetailExperiment: ListDetailExperimentAccessor
+    private val appService: AppServices
 ) : ViewModel() {
-    val listDetail = listDetailExperiment.enabledFlow
+    val listDetail = preferenceAccessor.listDetailFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setListDetail(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
-        listDetailExperiment.setEnabled(value)
+        preferenceAccessor.setListDetail(value)
     }
+
 
     val theme = preferenceAccessor.themeFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, Theme.System)

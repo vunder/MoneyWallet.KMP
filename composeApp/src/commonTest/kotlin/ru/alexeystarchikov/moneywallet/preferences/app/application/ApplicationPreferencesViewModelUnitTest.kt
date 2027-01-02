@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.models.Theme
 import kotlin.test.AfterTest
@@ -42,7 +41,6 @@ class ApplicationPreferencesViewModelUnitTest {
     private lateinit var platformMock: Platform
     private lateinit var appServicesMock: AppServices
     private lateinit var databaseMock: IMoneyWalletDatabase
-    private lateinit var listDetailExperimentMock: ListDetailExperimentAccessor
 
     private lateinit var sut: ApplicationPreferencesViewModel
 
@@ -62,7 +60,6 @@ class ApplicationPreferencesViewModelUnitTest {
 
         platformMock = mock(MockMode.autofill)
         appServicesMock = mock(MockMode.autofill)
-        listDetailExperimentMock = mock(MockMode.autofill)
 
         createSut()
     }
@@ -79,8 +76,7 @@ class ApplicationPreferencesViewModelUnitTest {
             dashboardStorageMock,
             databaseMock,
             platformMock,
-            appServicesMock,
-            listDetailExperimentMock
+            appServicesMock
         )
     }
 
@@ -194,13 +190,13 @@ class ApplicationPreferencesViewModelUnitTest {
         listOf(false, true).forEach { value ->
             sut.setListDetail(value).join()
 
-            verifySuspend { listDetailExperimentMock.setEnabled(value) }
+            verifySuspend { preferenceAccessorMock.setListDetail(value) }
         }
     }
 
     @Test
     fun `state flows should expose stored values`() = runTest {
-        every { listDetailExperimentMock.enabledFlow } returns flowOf(true)
+        every { preferenceAccessorMock.listDetailFlow } returns flowOf(true)
         every { preferenceAccessorMock.themeFlow } returns flowOf(Theme.Dark)
         every { preferenceAccessorMock.useDynamicColorFlow } returns flowOf(false)
         every { preferenceAccessorMock.languageFlow } returns flowOf("cs")

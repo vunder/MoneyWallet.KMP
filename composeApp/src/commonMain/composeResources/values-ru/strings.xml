@@ -843,10 +843,6 @@
     <string name="prefs_app_list_detail_description">На широких экранах подробности открываются рядом со списком</string>
     <string name="prefs_app_apply_date_on_selection">Применять дату при выборе</string>
     <string name="prefs_app_apply_date_on_selection_description">Нажатие на день в календаре применяет дату без кнопки OK</string>
-    <string name="list_detail_feedback_title">Как вам двухпанельный режим?</string>
-    <string name="list_detail_feedback_text">На широких экранах подробности теперь открываются рядом со списком. Его можно отключить в настройках.</string>
-    <string name="list_detail_feedback_like">Нравится</string>
-    <string name="list_detail_feedback_dislike">Не нравится</string>
     <string name="dashboard_period_day">День</string>
     <string name="dashboard_period_week">Неделя</string>
     <string name="dashboard_period_month">Месяц</string>

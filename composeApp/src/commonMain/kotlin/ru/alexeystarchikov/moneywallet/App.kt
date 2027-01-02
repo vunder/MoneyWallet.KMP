@@ -12,14 +12,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
@@ -28,14 +26,6 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_db_update_message
 import moneywallet.composeapp.generated.resources.notifications_db_update_title
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.window.core.layout.WindowSizeClass
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
-import moneywallet.composeapp.generated.resources.list_detail_feedback_title
-import moneywallet.composeapp.generated.resources.list_detail_feedback_text
-import moneywallet.composeapp.generated.resources.list_detail_feedback_like
-import moneywallet.composeapp.generated.resources.list_detail_feedback_dislike
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.mp.KoinPlatform
@@ -193,8 +183,6 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
         }
 
         val appAnalytics = koinInject<AppAnalytics>()
-        val listDetailExperiment = koinInject<ListDetailExperimentAccessor>()
-        val listDetailEnabled by listDetailExperiment.enabledFlow.collectAsState(initial = false)
         LaunchedEffect(backStack) {
             topEntries(backStack).collect {
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -205,39 +193,8 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
                 Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                 appAnalytics.trackScreen(
                     name = screen.route.replace(BuildKonfig.APPLICATION_ID, "").trim('.'),
-                    properties = screen.arguments +
-                        (LIST_DETAIL_EXPERIMENT to if (listDetailEnabled) "on" else "off")
+                    properties = screen.arguments
                 )
-            }
-        }
-
-        val isWideWindow = currentWindowAdaptiveInfoV2().windowSizeClass
-            .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
-        val currentIsWideWindow by rememberUpdatedState(isWideWindow)
-        var showListDetailFeedback by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            startupDialogs.check(StartupDialog.ListDetailFeedback, flow {
-                showListDetailFeedback = listDetailExperiment.registerSessionAndCheckFeedback()
-                emit(showListDetailFeedback && currentIsWideWindow)
-            })
-        }
-        LaunchedEffect(showListDetailFeedback, isWideWindow) {
-            startupDialogs.setOpen(
-                StartupDialog.ListDetailFeedback,
-                showListDetailFeedback && isWideWindow
-            )
-        }
-        if (startupDialogsState.isVisible(StartupDialog.ListDetailFeedback)) {
-            ListDetailFeedbackDialog { vote ->
-                showListDetailFeedback = false
-                vote?.let {
-                    // shortcut: AppAnalytics has no custom events, so the vote is a screen view; add trackEvent if more events appear
-                    appAnalytics.trackEvent(
-                        LIST_DETAIL_FEEDBACK,
-                        mapOf(LIST_DETAIL_EXPERIMENT to it)
-                    )
-                    CoroutineScope(Dispatchers.IO).launch { listDetailExperiment.setFeedbackAsked() }
-                }
             }
         }
 
@@ -272,30 +229,6 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
             )
         }
     }
-}
-
-private const val LIST_DETAIL_EXPERIMENT = "exp_list_detail"
-private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail"
-
-/** Asks once whether the two-pane layout works; [onResult] gets "up", "down" or null if dismissed. */
-@Composable
-private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
-    AlertDialog(
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        onDismissRequest = { onResult(null) },
-        title = { Text(stringResource(Res.string.list_detail_feedback_title)) },
-        text = { Text(stringResource(Res.string.list_detail_feedback_text)) },
-        confirmButton = {
-            TextButton(onClick = { onResult("up") }) {
-                Text(stringResource(Res.string.list_detail_feedback_like))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { onResult("down") }) {
-                Text(stringResource(Res.string.list_detail_feedback_dislike))
-            }
-        }
-    )
 }
 
 @Composable
