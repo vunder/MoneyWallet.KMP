@@ -12,15 +12,12 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.jetbrains.compose.resources.StringResource
@@ -57,7 +54,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -112,7 +108,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             receiptInfoServiceFactory,
             memoProcessorMock,
             fileManagerMock,
-            crashLoggerMock
+            crashLoggerMock,
+            dispatchers
         )
     }
 
@@ -232,7 +229,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.setId(Uuid.new())
             savedStateHandle["duplicate"] = true
 
-
             sut.setCanTrackLocation(false)
             sut.setUseLocation(true)
 
@@ -246,7 +242,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         runTest {
             sut.setId(Uuid.new())
             savedStateHandle["duplicate"] = true
-
 
             sut.setCanTrackLocation(true)
             sut.setUseLocation(false)
@@ -262,7 +257,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.setId(Uuid.new())
             savedStateHandle["duplicate"] = true
 
-
             sut.setCanTrackLocation(false)
             sut.setUseLocation(false)
 
@@ -277,7 +271,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.setId(Uuid.new())
             savedStateHandle["duplicate"] = true
 
-
             sut.setCanTrackLocation(true)
             sut.setUseLocation(true)
 
@@ -291,7 +284,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         runTest {
             sut.setId(Uuid.new())
 
-
             sut.setCanTrackLocation(false)
 
             val value = sut.canChangeLocation.first()
@@ -303,7 +295,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be false when editing transaction and able to track and removed location`() =
         runTest {
             sut.setId(Uuid.new())
-
 
             sut.setCanTrackLocation(true)
             sut.removeLocation()
@@ -317,7 +308,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be true when editing transaction and able track and manual location`() =
         runTest {
             sut.setId(Uuid.new())
-
 
             sut.setCanTrackLocation(true)
             sut.setManualLocation(.0, .0)
@@ -380,7 +370,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 sut.receiptScanState.collect { status = it }
             }
 
-
             sut.handleReceiptInfo(ReceiptInfo.Error(StringResource("", "", emptySet())))
 
             assertIs<ReceiptScanStatus.ReceiptError>(status)
@@ -407,7 +396,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.receiptScanState.collect { status = it }
         }
 
-
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("")
         fnsPassword.emit("1")
@@ -423,7 +411,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         CoroutineScope(testDispatcher).launch {
             sut.receiptScanState.collect { status = it }
         }
-
 
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("1")
@@ -442,7 +429,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 sut.receiptScanState.collect { status = it }
             }
 
-
             fillSplitsFromReceipt.emit(true)
             fnsLogin.emit("")
             fnsPassword.emit("")
@@ -458,7 +444,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         CoroutineScope(testDispatcher).launch {
             sut.receiptScanState.collect { status = it }
         }
-
 
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("1")
@@ -476,7 +461,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         CoroutineScope(testDispatcher).launch {
             sut.receiptScanState.collect { status = it }
         }
-
 
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("1")
@@ -500,7 +484,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.receiptScanState.collect { status = it }
         }
 
-
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("1")
         fnsPassword.emit("1")
@@ -522,7 +505,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         CoroutineScope(testDispatcher).launch {
             sut.receiptScanState.collect { status = it }
         }
-
 
         fillSplitsFromReceipt.emit(true)
         fnsLogin.emit("1")
@@ -835,8 +817,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
             sut.setId(Uuid.new())
 
-            withContext(Dispatchers.Default) { delay(500.milliseconds) }
-
             assertTrue(_sut.hasChanges.first())
         }
 
@@ -849,8 +829,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             everySuspend { transactionDaoMock.get(any()) } returns Transaction(accountId = account.id)
 
             sut.setId(Uuid.new())
-            // load runs on Dispatchers.IO; let it settle before reading hasChanges
-            withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
             assertFalse(_sut.hasChanges.first())
         }
@@ -873,8 +851,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         )
         lastUsedAccountFlow.emit(id2)
         sut.setId(Uuid.new())
-
-        withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
         _sut.account.test {
             val account = awaitItem()
@@ -903,8 +879,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         lastUsedAccountFlow.emit(emptyGuid())
         sut.setId(Uuid.new())
 
-        withContext(Dispatchers.Default) { delay(100.milliseconds) }
-
         assertEquals(id1, _sut.account.first().id)
     }
 
@@ -927,8 +901,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 
-        withContext(Dispatchers.Default) { delay(100.milliseconds) }
-
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
 
@@ -938,8 +910,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
-
-        withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }

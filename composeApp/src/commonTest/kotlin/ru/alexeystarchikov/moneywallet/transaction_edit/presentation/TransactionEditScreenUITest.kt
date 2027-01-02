@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.AppDispatchers
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -129,7 +130,8 @@ class TransactionEditScreenUITest {
             receiptInfoServiceFactory = mock(),
             memoProcessor = mock(),
             fileManager = fileManagerMock,
-            crashLogger = mock()
+            crashLogger = mock(),
+            dispatchers = AppDispatchers()
         )
     }
 

@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.zero
+import ru.alexeystarchikov.moneywallet.helpers.AppDispatchers
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -70,7 +71,8 @@ class ScheduledTransactionEditViewModel(
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     memoProcessor: MemoProcessor,
     fileManager: FileManager,
-    crashLogger: CrashLogger
+    crashLogger: CrashLogger,
+    dispatchers: AppDispatchers
 ) : TransactionEditViewModel(
     savedStateHandle,
     database,
@@ -84,7 +86,8 @@ class ScheduledTransactionEditViewModel(
     receiptInfoServiceFactory,
     memoProcessor,
     fileManager,
-    crashLogger
+    crashLogger,
+    dispatchers
 ) {
     private val _scheduleType =
         savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once.name)

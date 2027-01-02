@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,12 +13,15 @@ import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import kotlin.uuid.Uuid
 
-class AccountRepository(private val dao: AccountDao) {
+class AccountRepository(
+    private val dao: AccountDao,
+    private val sharingDispatcher: CoroutineDispatcher = Dispatchers.Default
+) {
     val all by lazy {
         dao.all
             .onEach { Log.d("dao", "AccountRepository.all before sharing") }
             // disabled
-            .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
+            .shareIn(CoroutineScope(sharingDispatcher), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.all after sharing") }
     }
 
@@ -57,7 +61,7 @@ class AccountRepository(private val dao: AccountDao) {
                     group.accounts = group.accounts.sortedBy { a -> pairs[a.id]?.order ?: 0 }
                 }
             }
-            .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
+            .shareIn(CoroutineScope(sharingDispatcher), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
     }
 

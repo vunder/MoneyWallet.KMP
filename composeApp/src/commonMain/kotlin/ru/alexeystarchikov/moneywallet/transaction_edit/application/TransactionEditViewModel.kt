@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.toLocationData
+import ru.alexeystarchikov.moneywallet.helpers.AppDispatchers
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -104,7 +104,8 @@ open class TransactionEditViewModel(
     private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     private val memoProcessor: MemoProcessor,
     private val fileManager: FileManager,
-    crashLogger: CrashLogger
+    crashLogger: CrashLogger,
+    dispatchers: AppDispatchers
 ) : TransactionEditViewModelBase(
     savedStateHandle,
     database,
@@ -114,7 +115,8 @@ open class TransactionEditViewModel(
     splitDataModelFactory,
     contactsReader,
     platform,
-    crashLogger
+    crashLogger,
+    dispatchers
 ) {
     private val eventsReceiver = EventsReceiver()
 
@@ -394,7 +396,7 @@ open class TransactionEditViewModel(
     }
 
     fun confirmTransfer(destAmount: BigDecimal, onSave: (changed: Boolean) -> Unit) =
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatchers.io) {
             savedStateHandle["other-amount"] = destAmount.convertToString()
             val saveResult = save()
             withContext(Dispatchers.Main) {
@@ -637,7 +639,7 @@ open class TransactionEditViewModel(
         }
     }
 
-    fun setFieldsOrder(value: List<String>) = viewModelScope.launch(Dispatchers.IO) {
+    fun setFieldsOrder(value: List<String>) = viewModelScope.launch(dispatchers.io) {
         transactionPreferenceAccessor.setFieldsOrder(value)
     }
 
