@@ -118,6 +118,32 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
         assertFalse(sut.applyDateOnSelectionFlow.first())
     }
 
+
+    @Test
+    fun `listDetailFlow should be on by default`() = runTest {
+        assertTrue(sut.listDetailFlow.first())
+    }
+
+    @Test
+    fun `setListDetail should keep the value`() = runTest {
+        listOf(false, true).forEach { value ->
+            sut.setListDetail(value)
+
+            assertEquals(value, sut.listDetailFlow.first())
+        }
+    }
+
+    @Test
+    fun `listDetail should not be in the backup and should survive a restore`() = runTest {
+        sut.setListDetail(false)
+
+        val backup = sut.backup()
+        sut.restore(emptyList())
+
+        assertTrue(backup.isEmpty())
+        assertFalse(sut.listDetailFlow.first())
+    }
+
     @Test
     fun `whatsNewSeenVersionFlow should be null by default`() = runTest {
         assertEquals(null, sut.whatsNewSeenVersionFlow.first())

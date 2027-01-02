@@ -26,7 +26,6 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_db_update_message
 import moneywallet.composeapp.generated.resources.notifications_db_update_title
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.mp.KoinPlatform
@@ -184,8 +183,6 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
         }
 
         val appAnalytics = koinInject<AppAnalytics>()
-        val listDetailExperiment = koinInject<ListDetailExperimentAccessor>()
-        val listDetailEnabled by listDetailExperiment.enabledFlow.collectAsState(initial = false)
         LaunchedEffect(backStack) {
             topEntries(backStack).collect {
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -196,8 +193,7 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
                 Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                 appAnalytics.trackScreen(
                     name = screen.route.replace(BuildKonfig.APPLICATION_ID, "").trim('.'),
-                    properties = screen.arguments +
-                        (LIST_DETAIL_EXPERIMENT to if (listDetailEnabled) "on" else "off")
+                    properties = screen.arguments
                 )
             }
         }
@@ -234,8 +230,6 @@ fun App(startupDialogs: StartupDialogs = koinViewModel()) {
         }
     }
 }
-
-private const val LIST_DETAIL_EXPERIMENT = "exp_list_detail"
 
 @Composable
 fun AppRateDialogWrapper(startupDialogs: StartupDialogs) {

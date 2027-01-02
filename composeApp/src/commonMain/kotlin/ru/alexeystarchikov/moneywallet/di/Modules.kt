@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.ListDetailExperimentAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
@@ -50,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
@@ -161,7 +159,6 @@ val sharedModule = module {
         .bind<DatabasePreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
-    single<ListDetailExperimentAccessor> { ListDetailExperimentAccessorImpl(get()) }
     single {
         WhatsNewService(
             preferences = get(),

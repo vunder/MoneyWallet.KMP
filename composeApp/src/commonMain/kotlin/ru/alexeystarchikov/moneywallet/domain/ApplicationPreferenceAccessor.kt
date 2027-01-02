@@ -28,6 +28,11 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     /** Whether a click on a day in the date picker applies it without "OK". */
     val applyDateOnSelectionFlow: Flow<Boolean>
     suspend fun setApplyDateOnSelection(value: Boolean)
+
+    /** Whether wide windows show a list and its details side by side. Device state, not backed up. */
+    val listDetailFlow: Flow<Boolean>
+    suspend fun setListDetail(value: Boolean)
+
     suspend fun setTransactionOperations(value: TransactionOperations)
     val transactionOperationsFlow: Flow<TransactionOperations>
 

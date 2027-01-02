@@ -232,6 +232,13 @@ class ApplicationPreferenceAccessorImpl(
         _preferences.edit { it[APPLY_DATE_ON_SELECTION] = value }
     }
 
+    override val listDetailFlow: Flow<Boolean> = _preferences.data
+        .map { it[LIST_DETAIL] ?: true }
+
+    override suspend fun setListDetail(value: Boolean) {
+        _preferences.edit { it[LIST_DETAIL] = value }
+    }
+
     override suspend fun setTransactionOperations(value: TransactionOperations) {
         _preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
     }
@@ -397,6 +404,7 @@ class ApplicationPreferenceAccessorImpl(
         val APP_EXTENDED_PREFERENCES =
             booleanPreferencesKey("application_extended_preferences")
         val APPLY_DATE_ON_SELECTION = booleanPreferencesKey("apply_date_on_selection")
+        val LIST_DETAIL = booleanPreferencesKey("list_detail")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
         val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
         val DASHBOARD_CHART_MODE = stringPreferencesKey("dashboard_chart_mode")

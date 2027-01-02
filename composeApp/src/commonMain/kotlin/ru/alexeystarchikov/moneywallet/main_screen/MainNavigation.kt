@@ -49,7 +49,7 @@ import org.koin.compose.koinInject
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import ru.alexeystarchikov.moneywallet.AppSnackbarHost
-import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
@@ -182,7 +182,7 @@ fun MainNavigation(
     }
 
     // Read synchronously, as the PIN flag in App, so the layout doesn't flip after the first frame
-    val listDetailFlow = koinInject<ListDetailExperimentAccessor>().enabledFlow
+    val listDetailFlow = koinInject<ApplicationPreferenceAccessor>().listDetailFlow
     val listDetailEnabled by listDetailFlow
         .collectAsState(initial = remember { runBlocking { listDetailFlow.first() } })
 
