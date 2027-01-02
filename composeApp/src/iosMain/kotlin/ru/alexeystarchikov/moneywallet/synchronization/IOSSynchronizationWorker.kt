@@ -90,44 +90,47 @@ class IOSSynchronizationWorker(
     private var showWithResultsOnly = false
 
     fun run() {
-        runBlocking {
-            Log.d("", "run ${this@IOSSynchronizationWorker::class.qualifiedName}")
-            val startDate = currentLocalDateTime()
+        runBlocking { RunningSyncs.shared.track { doWork() } }
+    }
 
-            val lastWork = wdb.workDao.lastTaskWorkSingle(
-                this@IOSSynchronizationWorker::class.qualifiedName ?: ""
-            )
+    private suspend fun doWork() {
+        Log.d("", "run ${this@IOSSynchronizationWorker::class.qualifiedName}")
+        val startDate = currentLocalDateTime()
 
-            Log.d("", "run. Checking condition with lastWork=${lastWork}")
-            if (!canDoWork(lastWork))
-                return@runBlocking
+        val lastWork = wdb.workDao.lastTaskWorkSingle(
+            this@IOSSynchronizationWorker::class.qualifiedName ?: ""
+        )
 
-            val work = Work(
-                id = Uuid.new(),
-                name = this@IOSSynchronizationWorker::class.qualifiedName,
-                startDate = startDate,
-                type = getLaunchType()
-            )
-            wdb.workDao.add(work)
+        Log.d("", "run. Checking condition with lastWork=${lastWork}")
+        if (!canDoWork(lastWork))
+            return
+
+        val work = Work(
+            id = Uuid.new(),
+            name = this@IOSSynchronizationWorker::class.qualifiedName,
+            startDate = startDate,
+            type = getLaunchType()
+        )
+        wdb.workDao.add(work)
 //            for (kv in inputData.keyValueMap) {
-            wdb.worklogDao.add(
-                Worklog(
-                    id = Uuid.new(),
-                    parentId = work.id,
-                    name = "syncType",
-                    value = options.syncType.toString(),
-                    type = "inputData"
-                )
+        wdb.worklogDao.add(
+            Worklog(
+                id = Uuid.new(),
+                parentId = work.id,
+                name = "syncType",
+                value = options.syncType.toString(),
+                type = "inputData"
             )
-            wdb.worklogDao.add(
-                Worklog(
-                    id = Uuid.new(),
-                    parentId = work.id,
-                    name = "jobType",
-                    value = options.jobType,
-                    type = "inputData"
-                )
+        )
+        wdb.worklogDao.add(
+            Worklog(
+                id = Uuid.new(),
+                parentId = work.id,
+                name = "jobType",
+                value = options.jobType,
+                type = "inputData"
             )
+        )
 //            }
 //            if (tags.isNotEmpty())
 //                wdb.worklogDao.add(
@@ -140,35 +143,34 @@ class IOSSynchronizationWorker(
 //                    )
 //                )
 
-            try {
-                processWork(wdb, work)
-            } catch (e: Throwable) {
-                if (e !is kotlin.coroutines.cancellation.CancellationException)
-                    crashLogger.logError(e, "BackgroundWorker")
-                work.apply {
-                    finishDate = currentLocalDateTime()
-                    status = Status.Failure
-                }
-                wdb.workDao.update(work)
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = Uuid.new(),
-                        parentId = work.id,
-                        name = "doWork.exception.message",
-                        value = e.message
-                    )
+        try {
+            processWork(wdb, work)
+        } catch (e: Throwable) {
+            if (e !is kotlin.coroutines.cancellation.CancellationException)
+                crashLogger.logError(e, "BackgroundWorker")
+            work.apply {
+                finishDate = currentLocalDateTime()
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "doWork.exception.message",
+                    value = e.message
                 )
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = Uuid.new(),
-                        parentId = work.id,
-                        name = "doWork.exception.stackTrace",
-                        value = e.stackTraceToString()
-                    )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "doWork.exception.stackTrace",
+                    value = e.stackTraceToString()
                 )
+            )
 
 //                onException(e)
-            }
         }
     }
 

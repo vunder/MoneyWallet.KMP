@@ -32,5 +32,8 @@ interface SynchronizationStatusProvider {
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 
+    /** Cancels the running sync and waits for its end. Throws if it does not end in time. */
+    suspend fun stopRunning()
+
     fun syncWithOptions(options: NotificationSyncConflictResolution): Job
 }

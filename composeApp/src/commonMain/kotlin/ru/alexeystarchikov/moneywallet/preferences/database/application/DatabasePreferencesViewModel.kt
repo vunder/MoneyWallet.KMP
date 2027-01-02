@@ -71,6 +71,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.SQLITE_HEADER
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -93,7 +94,8 @@ class DatabasePreferencesViewModel(
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
     private val crashLogger: CrashLogger,
-    private val dataStoreFactory: DataStoreFactory
+    private val dataStoreFactory: DataStoreFactory,
+    private val syncStatusProvider: SynchronizationStatusProvider
 ) : ViewModel() {
     data class RestoreError(
         val error: DatabaseHelper.Error,
@@ -374,6 +376,8 @@ class DatabasePreferencesViewModel(
         try {
             syncPreferenceAccessor.setAutoSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
+            // After disabling it, so that no other sync starts meanwhile
+            syncStatusProvider.stopRunning()
             isRestartRequired = true
             // Open screens would query the closed database when the preferences are restored
             dataStoreFactory.stopUpdates()

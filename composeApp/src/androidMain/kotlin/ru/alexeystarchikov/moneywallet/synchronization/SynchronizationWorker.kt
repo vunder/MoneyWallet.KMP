@@ -124,7 +124,7 @@ class SynchronizationWorker(
         val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
         appTracerConfigurator.init(crashReports, analyticReports)
 
-        return super.doWork()
+        return RunningSyncs.shared.track { super.doWork() } ?: Result.failure()
     }
 
     override val resultDataBuilder: Data.Builder

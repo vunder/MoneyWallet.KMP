@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ensureInterruptedRestoreRecovered
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 import ru.alexeystarchikov.moneywallet.synchronization.IOSSynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.RunningSyncs
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
@@ -188,6 +189,8 @@ class IOSSynchronizationStatusProvider(
     override fun cancelPeriodical() {
         cancelPeriodicSynchronizationFunction()
     }
+
+    override suspend fun stopRunning() = RunningSyncs.shared.stop()
 
     override fun syncWithOptions(options: NotificationSyncConflictResolution) =
         CoroutineScope(Dispatchers.IO).launch {

@@ -64,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -90,6 +91,7 @@ class DatabaseRestoreDbTest {
     private val appPreferences = mock<ApplicationPreferenceAccessor>(MockMode.autofill)
     private val appServices = mock<AppServices>(MockMode.autofill)
     private val widgetHelper = mock<WidgetHelper>(MockMode.autofill)
+    private val syncStatusProvider = mock<SynchronizationStatusProvider>(MockMode.autofill)
     private val reportStorage = mock<CustomReportStorageProvider>()
     private var syncEnabled = true
     private var autoSyncEnabled = true
@@ -154,7 +156,8 @@ class DatabaseRestoreDbTest {
             dashboardStorage = mock(MockMode.autofill),
             widgetHelper = widgetHelper,
             crashLogger = mock(MockMode.autofill),
-            dataStoreFactory = dataStoreFactory
+            dataStoreFactory = dataStoreFactory,
+            syncStatusProvider = syncStatusProvider
         )
     }
 
@@ -405,6 +408,30 @@ class DatabaseRestoreDbTest {
         withContext(Dispatchers.IO) { delay(300.milliseconds) }
         screen.cancel()
         assertEquals(0, reactions.value)
+    }
+
+    /** It would write to the closed database and make open screens read it (#256). */
+    @Test
+    fun `running sync is stopped after disabling sync and before closing the database`() = runTest {
+        val events = mutableListOf<String>()
+        everySuspend { syncStatusProvider.stopRunning() } calls { _ -> events += "stopped, enabled=$syncEnabled" }
+        every { databaseMock.close() } calls { _ -> events += "closed" }
+
+        assertEquals(true, restore())
+
+        assertEquals(listOf("stopped, enabled=false", "closed"), events)
+    }
+
+    @Test
+    fun `database stays open when the running sync cannot be stopped`() = runTest {
+        everySuspend { syncStatusProvider.stopRunning() } throws IllegalStateException("still running")
+
+        assertEquals(false, restore())
+        sut.onRestoreErrorDismissed()
+
+        verify(VerifyMode.not) { databaseMock.close() }
+        verify(VerifyMode.not) { appServices.restartApp() }
+        assertPreviousDatabaseInUse()
     }
 
     /** Makes sure the rollback tests below do not pass just because nothing is overwritten. */
