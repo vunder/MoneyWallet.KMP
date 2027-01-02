@@ -14,13 +14,19 @@ class DataStoreFactoryImpl(
         cache.getOrPut(
             key = storageName,
             defaultValue = {
-                PreferenceDataStoreFactory.createWithPath(
-                    produceFile = { fileManager.getPreferencePath(storageName).toString().toPath() }
+                updates.stoppable(
+                    PreferenceDataStoreFactory.createWithPath(
+                        produceFile = { fileManager.getPreferencePath(storageName).toString().toPath() }
+                    )
                 )
             }
         )
 
+    override fun stopUpdates() = updates.stop()
+
     private companion object {
+        // Shared, as the app creates many instances of the factory
         val cache = mutableMapOf<String, DataStore<Preferences>>()
+        val updates = PreferenceUpdates()
     }
 }

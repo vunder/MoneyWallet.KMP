@@ -285,6 +285,8 @@ val viewModelsModule = module {
             getAll<PreferenceBackupRestore>(),
             get(),
             get(),
+            get(),
+            get(),
             get()
         )
     }

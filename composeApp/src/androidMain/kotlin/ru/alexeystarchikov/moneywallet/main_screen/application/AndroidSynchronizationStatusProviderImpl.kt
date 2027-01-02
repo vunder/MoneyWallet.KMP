@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
+import ru.alexeystarchikov.moneywallet.synchronization.RunningSyncs
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.concurrent.ExecutionException
 import kotlin.math.max
@@ -98,6 +99,8 @@ class AndroidSynchronizationStatusProvider(
     override fun cancelPeriodical() {
         SynchronizationWorker.cancelPeriodically(context)
     }
+
+    override suspend fun stopRunning() = RunningSyncs.shared.stop()
 
     override fun syncWithOptions(options: NotificationSyncConflictResolution) =
         CoroutineScope(Dispatchers.IO).launch {

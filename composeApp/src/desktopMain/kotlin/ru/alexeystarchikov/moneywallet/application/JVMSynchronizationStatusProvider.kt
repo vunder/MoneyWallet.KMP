@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 import ru.alexeystarchikov.moneywallet.synchronization.JVMSynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.RunningSyncs
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
@@ -157,6 +158,8 @@ class JVMSynchronizationStatusProvider(
 
     override fun cancelPeriodical() {
     }
+
+    override suspend fun stopRunning() = RunningSyncs.shared.stop()
 
     override fun syncWithOptions(options: NotificationSyncConflictResolution) =
         CoroutineScope(Dispatchers.IO).launch {

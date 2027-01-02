@@ -136,7 +136,9 @@ class DatabasePreferencesViewModelUnitTest {
             preferencesToRestore = emptyList(),
             dashboardStorage = dashboardStorageMock,
             widgetHelper = mock(),
-            crashLogger = mock(MockMode.autofill)
+            crashLogger = mock(MockMode.autofill),
+            dataStoreFactory = mock(MockMode.autofill),
+            syncStatusProvider = mock(MockMode.autofill)
         )
     }
 
