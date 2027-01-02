@@ -86,7 +86,13 @@ val customLightColors = CustomColorScheme(
     budgetWarningTrackColor = Color(0xFFFEF3C7),
     budgetWarningTextColor = Color(0xFFB45309),
     budgetOverspentColor = Color(0xFFDC2626),
-    budgetOverspentTextColor = Color(0xFFB91C1C)
+    budgetOverspentTextColor = Color(0xFFB91C1C),
+    scheduleOverdueColor = Color(0xFFB91C1C),
+    scheduleOverdueContainerColor = Color(0xFFFEE2E2),
+    scheduleTodayColor = Color(0xFF9A3412),
+    scheduleTodayContainerColor = Color(0xFFFFEDD5),
+    scheduleSoonColor = Color(0xFF166534),
+    scheduleSoonContainerColor = Color(0xFFDCFCE7)
 )
 
 val customDarkColors = CustomColorScheme(
@@ -107,7 +113,13 @@ val customDarkColors = CustomColorScheme(
     budgetWarningTrackColor = Color(0xFF4D3A10),
     budgetWarningTextColor = Color(0xFFFCD34D),
     budgetOverspentColor = Color(0xFFF87171),
-    budgetOverspentTextColor = Color(0xFFFCA5A5)
+    budgetOverspentTextColor = Color(0xFFFCA5A5),
+    scheduleOverdueColor = Color(0xFFFCA5A5),
+    scheduleOverdueContainerColor = Color(0xFF5F1D1D),
+    scheduleTodayColor = Color(0xFFFCD34D),
+    scheduleTodayContainerColor = Color(0xFF5C3A0C),
+    scheduleSoonColor = Color(0xFF86EFAC),
+    scheduleSoonContainerColor = Color(0xFF14432A)
 )
 
 var customColors = customLightColors

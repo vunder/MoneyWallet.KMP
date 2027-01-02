@@ -26,6 +26,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
@@ -62,6 +64,10 @@ import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
+
+/** Color of the day in a date tile, for tests */
+internal val DateTileColorKey = SemanticsPropertyKey<Color>("DateTileColor")
+private var SemanticsPropertyReceiver.dateTileColor: Color by DateTileColorKey
 
 internal val TileWidth = 52.dp
 private val TileGap = 12.dp
@@ -164,6 +170,7 @@ private fun DateTile(
     Column(
         modifier = Modifier
             .width(TileWidth)
+            .semantics { dateTileColor = color }
             .then(
                 if (isRepeat) Modifier.dashedBorder(outline, 12.dp)
                 else Modifier.clip(shape).background(
