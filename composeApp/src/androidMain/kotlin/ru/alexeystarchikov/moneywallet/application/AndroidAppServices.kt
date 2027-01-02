@@ -8,6 +8,8 @@ import android.os.Process
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -123,8 +125,13 @@ class AndroidAppServices(private val context: Context) : AppServices {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         }
-        context.startActivity(intent)
-        Runtime.getRuntime().exit(0)
+        // The system launches the new activity into this process at first. Blocking the main thread
+        // until the exit keeps it from being resumed here: the system would then consider it running
+        // and drop it together with the process, instead of launching it again in a new one.
+        runBlocking(Dispatchers.Main.immediate) {
+            context.startActivity(intent)
+            Runtime.getRuntime().exit(0)
+        }
         // Recreating app main activity when changing theme
 //        TaskStackBuilder.create(context)
 //            .addNextIntent(Intent(context, MainActivity::class.java))
