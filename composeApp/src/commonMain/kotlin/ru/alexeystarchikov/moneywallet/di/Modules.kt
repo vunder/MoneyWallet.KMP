@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.getPlatform
+import ru.alexeystarchikov.moneywallet.helpers.AppDispatchers
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -130,6 +131,7 @@ val sharedModule = module {
     // Internal infrastructure
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
+    single { AppDispatchers() }
     singleOf(::TimeServiceImpl).bind<TimeService>()
     single {
         TempFileSaver(

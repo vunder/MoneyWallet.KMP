@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
@@ -15,16 +17,16 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.map
 import kotlinx.io.files.Path
@@ -45,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.AppDispatchers
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -61,7 +64,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -95,10 +97,11 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var _sut: TransactionEditViewModelBase
 
     protected val testDispatcher = UnconfinedTestDispatcher()
+    protected val dispatchers = AppDispatchers(io = testDispatcher)
 
     @BeforeTest
     open fun setup() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(testDispatcher)
         savedStateHandle = SavedStateHandle()
 
         transactionAutoFillFlow = MutableStateFlow(false)
@@ -175,7 +178,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         databaseMock = mock {
             every { tagDao } returns tagDaoMock
             every { accountDao } returns accountDaoMock
-            every { accountRepo } returns AccountRepository(accountDaoMock)
+            every { accountRepo } returns AccountRepository(accountDaoMock, testDispatcher)
             every { transactionDao } returns transactionDaoMock
             every { scheduledTransactionDao } returns scheduledTransactionDaoMock
             every { historyScheduledTransactionDao } returns historyScheduledTransactionDaoMock
@@ -195,7 +198,18 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @AfterTest
     fun tearDown() {
-        Dispatchers.resetMain()
+        try {
+            if (::_sut.isInitialized) clear(_sut)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** Clears the view model and waits for its coroutines: one left running would break the next test. */
+    protected fun clear(viewModel: TransactionEditViewModelBase) {
+        val job = viewModel.viewModelScope.coroutineContext.job
+        ViewModelStore().apply { put("sut", viewModel) }.clear()
+        runBlocking { withTimeout(5.seconds) { job.join() } }
     }
 
     @Test
@@ -359,9 +373,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(Uuid.new()).join()
         _sut.amount = BigDecimal.fromDouble(-3.2)
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertTrue(_sut.isNegative)
     }
 
@@ -379,9 +390,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(null).join()
         _sut.amount = BigDecimal.fromDouble(40.2)
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertFalse(_sut.isNegative)
     }
 
@@ -391,9 +399,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(Uuid.new()).join()
         _sut.amount = BigDecimal.fromDouble(10.2)
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertFalse(_sut.isNegative)
     }
 
@@ -403,9 +408,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(Uuid.new()).join()
         _sut.amount = BigDecimal.fromDouble(10.2)
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertFalse(_sut.isNegative)
     }
 
@@ -415,9 +417,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(Uuid.new()).join()
         _sut.amount = BigDecimal.ZERO
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertTrue(_sut.isNegative)
     }
 
@@ -427,9 +426,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.setCategoryId(Uuid.new()).join()
         _sut.amount = BigDecimal.ZERO
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertFalse(_sut.isNegative)
     }
 
@@ -610,9 +606,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
         everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "8032689064"
 
         _sut.setAccountId(Uuid.new()).join()
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
 
         val currentNumber = _sut.numberText.first()
         assertEquals("8032689065", currentNumber)
@@ -742,13 +735,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         awaitSplits { it.size == splitAmounts.size }
     }
 
-    // editSplit runs on Dispatchers.IO outside the test scheduler, so wait on real time
     private suspend fun awaitSplits(predicate: (List<BigDecimal>) -> Boolean): List<BigDecimal> =
-        withContext(Dispatchers.Default) {
-            withTimeout(5.seconds) {
-                _sut.splits.map { l -> l.map { it.amount.value } }.first(predicate)
-            }
-        }
+        _sut.splits.map { l -> l.map { it.amount.value } }.first(predicate)
 
     @Test
     fun `ShareSplit - should share non-divisible remainder over three splits`() = runTest {

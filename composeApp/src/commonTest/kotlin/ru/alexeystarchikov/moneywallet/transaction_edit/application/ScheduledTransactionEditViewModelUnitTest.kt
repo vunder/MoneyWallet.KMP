@@ -10,12 +10,9 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.domain.Location
@@ -31,16 +28,11 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.cancel
-import androidx.lifecycle.viewModelScope
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -78,7 +70,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         mock(),
         mock(),
         fileManagerMock,
-        crashLoggerMock
+        crashLoggerMock,
+        dispatchers
     )
 
     @Test
@@ -364,7 +357,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             saved = x
         }
         sut.setId(schedule.id)
-        withContext(Dispatchers.Default) { withTimeout(5.seconds) { sut.scheduleType.first { it == schedule.type } } }
         return { saved }
     }
 
@@ -496,8 +488,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
 
             sut.setId(Uuid.new())
-            // the account check runs on Dispatchers.IO; wait for it rather than a fixed delay
-            withContext(Dispatchers.Default) { withTimeout(5.seconds) { _sut.hasChanges.first { it } } }
 
             assertTrue(_sut.hasChanges.value)
         }
@@ -509,15 +499,13 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
                 Account(id = Uuid.new(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
             // a VM built before this emit can combine the loaded id with the setup's stale account list and mark changed
-            _sut.viewModelScope.cancel()
+            clear(_sut)
             _sut = createSut()
             everySuspend { scheduledTransactionDaoMock.get(any()) } returns ScheduledTransaction(
                 accountId = account.id
             )
 
             sut.setId(Uuid.new())
-            // load runs on Dispatchers.IO; let it settle before reading hasChanges
-            withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
             assertFalse(_sut.hasChanges.first())
         }
@@ -541,7 +529,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         lastUsedAccountFlow.emit(id2)
         everySuspend { scheduledTransactionDaoMock.get(any()) } returns null
         sut.setId(Uuid.new())
-        withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
         assertEquals(id2, _sut.account.first().id)
     }
@@ -568,9 +555,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 
-        withContext(Dispatchers.Default) {
-            delay(500.milliseconds)
-        }
         assertEquals(id1, _sut.account.first().id)
     }
 
@@ -595,9 +579,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 
-        withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
-        }
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
 
@@ -632,7 +613,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         allAccountsFlow.emit(listOf(account))
 
         sut.setId(id)
-        withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
         assertEquals(otherAccountId.asString(), savedStateHandle["other-account"])
     }
