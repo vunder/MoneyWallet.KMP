@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.number
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_bolt_24
@@ -50,6 +52,7 @@ import moneywallet.composeapp.generated.resources.baseline_repeat_24
 import moneywallet.composeapp.generated.resources.baseline_today_24
 import moneywallet.composeapp.generated.resources.dashboard_missed_times
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
 import moneywallet.composeapp.generated.resources.recurring_execute_automatically
 import moneywallet.composeapp.generated.resources.schedule_repeat
 import org.jetbrains.compose.resources.painterResource
@@ -90,8 +93,16 @@ internal fun ScheduleRow(
     modifier: Modifier = Modifier
 ) {
     val isRepeat = !row.isNearest && !isOverdue
-    PaymentRow(row, today, isOverdue, isRepeat, onClick, modifier) {
-        DateTile(row.model.date.value.date, today, isOverdue, isRepeat, isMonthShown)
+    PaymentRow(
+        row = row,
+        today = today,
+        isOverdue = isOverdue,
+        isRepeat = isRepeat,
+        onClick = onClick,
+        modifier = modifier,
+        overdueColor = customColors.scheduleOverdueColor
+    ) {
+        DateTile(row.model.date.value.date, today, isRepeat, isMonthShown)
     }
 }
 
@@ -104,6 +115,7 @@ internal fun PaymentRow(
     isRepeat: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    overdueColor: Color = customColors.dashboardAmountNegativeColor,
     tile: @Composable () -> Unit
 ) {
     val model = row.model
@@ -141,7 +153,7 @@ internal fun PaymentRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                Details(row, today, isOverdue, Modifier.padding(end = 8.dp))
+                Details(row, today, isOverdue, overdueColor, Modifier.padding(end = 8.dp))
                 RepeatRule(model)
             }
             if (!isRepeat) Extras(model)
@@ -149,39 +161,37 @@ internal fun PaymentRow(
     }
 }
 
+private data class TileColors(val container: Color, val content: Color)
+
+/** Overdue, today, and tomorrow with the day after it stand out, as in Next 7 days of the dashboard */
+@Composable
+private fun tileColors(daysLeft: Int): TileColors = when {
+    daysLeft < 0 -> TileColors(customColors.scheduleOverdueContainerColor, customColors.scheduleOverdueColor)
+    daysLeft == 0 -> TileColors(customColors.scheduleTodayContainerColor, customColors.scheduleTodayColor)
+    daysLeft <= 2 -> TileColors(customColors.scheduleSoonContainerColor, customColors.scheduleSoonColor)
+    else -> TileColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 @Composable
 private fun DateTile(
     date: LocalDate,
     today: LocalDate,
-    isOverdue: Boolean,
     isRepeat: Boolean,
     isMonthShown: Boolean
 ) {
     val shape = RoundedCornerShape(12.dp)
-    val isToday = date == today
-    val overdueColor = customColors.dashboardAmountNegativeColor
-    val outline = MaterialTheme.colorScheme.outline
-    val color = when {
-        isRepeat -> MaterialTheme.colorScheme.onSurfaceVariant
-        isOverdue -> overdueColor
-        isToday -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val daysLeft = today.daysUntil(date)
+    val (container, color) = tileColors(daysLeft)
+    val outline = if (daysLeft <= 2) color else MaterialTheme.colorScheme.outline
     Column(
         modifier = Modifier
             .width(TileWidth)
             .semantics { dateTileColor = color }
             .then(
                 if (isRepeat) Modifier.dashedBorder(outline, 12.dp)
-                else Modifier.clip(shape).background(
-                    when {
-                        isOverdue -> overdueColor.copy(alpha = .12f)
-                        isToday -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    }
-                )
+                else Modifier.clip(shape).background(container)
             )
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 2.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -192,12 +202,15 @@ private fun DateTile(
         )
         Text(
             text = when {
-                isToday -> stringResource(Res.string.notifications_schedule_reminder_today)
+                daysLeft == 0 -> stringResource(Res.string.notifications_schedule_reminder_today)
+                daysLeft == 1 -> stringResource(Res.string.notifications_schedule_reminder_tomorrow)
                 isMonthShown -> currentPlatform.getShortMonthNames()[date.month.number - 1]
                 else -> currentPlatform.getShortWeekNames()[date.dayOfWeek.ordinal]
             },
             style = MaterialTheme.typography.labelSmall,
             color = color,
+            // "Tomorrow" is almost as wide as the tile
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = .5.sp),
             letterSpacing = 0.sp,
             maxLines = 1,
             softWrap = false
@@ -219,13 +232,12 @@ internal fun Modifier.dashedBorder(color: Color, cornerRadius: Dp): Modifier = d
 
 /** How late it is, the receiver and the account */
 @Composable
-private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, modifier: Modifier) {
+private fun Details(row: NextDaysRow, today: LocalDate, isOverdue: Boolean, overdueColor: Color, modifier: Modifier) {
     val late = if (isOverdue) daysLateText(row.model.date.value.date, today) else null
     val missed =
         if (row.missed > 1) stringResource(Res.string.dashboard_missed_times, row.missed) else null
     val other = listOfNotNull(row.model.receiverText(), row.model.accountText())
     if (late == null && other.isEmpty()) return
-    val overdueColor = customColors.dashboardAmountNegativeColor
     Text(
         modifier = modifier,
         text = buildAnnotatedString {
