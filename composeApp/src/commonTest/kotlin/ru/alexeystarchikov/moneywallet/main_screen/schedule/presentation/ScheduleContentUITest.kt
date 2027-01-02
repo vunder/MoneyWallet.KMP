@@ -31,6 +31,7 @@ import moneywallet.composeapp.generated.resources.budget_edit
 import moneywallet.composeapp.generated.resources.calendar_planned_open
 import moneywallet.composeapp.generated.resources.dashboard_missed_times
 import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
 import moneywallet.composeapp.generated.resources.recurring_no_items
 import moneywallet.composeapp.generated.resources.schedule_days_late
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
@@ -58,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleSumma
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleTabUiState
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @OptIn(ExperimentalTestApi::class)
@@ -96,7 +98,7 @@ class ScheduleContentUITest {
                 Res.string.transaction_duplicate, Res.string.schedule_show_history, Res.string.schedule_repeat,
                 Res.string.schedule_execute_title, Res.string.schedule_postpone_custom, Res.string.dialog_ok,
                 Res.string.schedule_postpone_wrong_date_title, Res.string.recurring_no_items,
-                Res.string.calendar_planned_open
+                Res.string.calendar_planned_open, Res.string.notifications_schedule_reminder_tomorrow
             ).associateWith { stringResource(it) }
             twoWeeksLate = pluralStringResource(Res.plurals.schedule_days_late, 14, 14)
             missedTwice = stringResource(Res.string.dashboard_missed_times, 2)
@@ -139,6 +141,40 @@ class ScheduleContentUITest {
         setSchedules(week(row(17, "Groceries")))
 
         listOf("-$1,593", "$800", "$2,393", "-$42").forEach { onNodeWithText(it, substring = true).assertIsDisplayed() }
+    }
+
+    private fun ComposeUiTest.tileColor(name: String) =
+        onNodeWithText(name, substring = true).fetchSemanticsNode().config[DateTileColorKey]
+
+    @Test
+    fun dateTileColorShowsHowSoonThePaymentIs() = runComposeUiTest {
+        setSchedules(
+            overdue(row(14, "Utilities")),
+            week(row(15, "Groceries"), row(16, "Streaming"), row(17, "Phone"), row(18, "Gym"))
+        )
+
+        assertEquals(customColors.scheduleOverdueColor, tileColor("Utilities"))
+        assertEquals(customColors.scheduleTodayColor, tileColor("Groceries"))
+        assertEquals(customColors.scheduleSoonColor, tileColor("Streaming"))
+        assertEquals(customColors.scheduleSoonColor, tileColor("Phone"))
+        val later = tileColor("Gym")
+        assertTrue(later !in listOf(customColors.scheduleOverdueColor, customColors.scheduleTodayColor, customColors.scheduleSoonColor))
+    }
+
+    @Test
+    fun repeatsHaveTheSameDateTileColors() = runComposeUiTest {
+        setSchedules(week(row(16, "Streaming", isNearest = false), row(18, "Gym", isNearest = false)))
+
+        assertEquals(customColors.scheduleSoonColor, tileColor("Streaming"))
+        assertTrue(tileColor("Gym") != customColors.scheduleSoonColor)
+    }
+
+    @Test
+    fun dateTileOfTomorrowSaysSo() = runComposeUiTest {
+        setSchedules(week(row(16, "Streaming"), row(17, "Phone")))
+
+        onAllNodesWithText(text(Res.string.notifications_schedule_reminder_tomorrow), substring = true)
+            .assertCountEquals(1)
     }
 
     @Test

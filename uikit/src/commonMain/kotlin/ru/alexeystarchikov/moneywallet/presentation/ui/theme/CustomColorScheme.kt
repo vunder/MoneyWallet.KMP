@@ -20,5 +20,11 @@ data class CustomColorScheme(
     val budgetWarningTrackColor: Color,
     val budgetWarningTextColor: Color,
     val budgetOverspentColor: Color,
-    val budgetOverspentTextColor: Color
+    val budgetOverspentTextColor: Color,
+    val scheduleOverdueColor: Color,
+    val scheduleOverdueContainerColor: Color,
+    val scheduleTodayColor: Color,
+    val scheduleTodayContainerColor: Color,
+    val scheduleSoonColor: Color,
+    val scheduleSoonContainerColor: Color
 )

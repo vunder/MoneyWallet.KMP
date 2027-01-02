@@ -201,7 +201,7 @@ private fun GroupLabel(group: ScheduleGroup, isOverdue: Boolean, modifier: Modif
         is ScheduleGroup.LaterGroup -> Res.string.schedule_group_later
     }
     val color =
-        if (isOverdue) customColors.dashboardAmountNegativeColor else MaterialTheme.colorScheme.onSurfaceVariant
+        if (isOverdue) customColors.scheduleOverdueColor else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
